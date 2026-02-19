@@ -43,8 +43,10 @@ def main():
         print(f"  생성된 분자 {len(samples)}개:")
         for i, mol in enumerate(samples, 1):
             if isinstance(mol, dict):
+                score = mol.get("score", 0)
+                score_text = f"{score:.4f}" if isinstance(score, (int, float)) else str(score)
                 print(f"    {i:2d}. {mol.get('sample', '?'):50s}  "
-                      f"similarity={mol.get('score', '?'):.4f}")
+                      f"similarity={score_text}")
             else:
                 print(f"    {i:2d}. {mol}")
     except Exception as e:
@@ -66,8 +68,10 @@ def main():
         print(f"  생성된 분자 {len(generated)}개:")
         for i, mol in enumerate(generated, 1):
             if isinstance(mol, dict):
+                score = mol.get("score", 0)
+                score_text = f"{score:.4f}" if isinstance(score, (int, float)) else str(score)
                 print(f"    {i:2d}. {mol.get('sample', mol.get('smiles', '?')):50s}  "
-                      f"{args.property}={mol.get('score', '?'):.4f}")
+                      f"{args.property}={score_text}")
             else:
                 print(f"    {i:2d}. {mol}")
     except Exception as e:
@@ -90,8 +94,10 @@ def main():
         print(f"  생성된 분자 {len(generated_plogp)}개:")
         for i, mol in enumerate(generated_plogp, 1):
             if isinstance(mol, dict):
+                score = mol.get("score", 0)
+                score_text = f"{score:.4f}" if isinstance(score, (int, float)) else str(score)
                 print(f"    {i:2d}. {mol.get('sample', '?'):50s}  "
-                      f"plogP={mol.get('score', '?'):.4f}")
+                      f"plogP={score_text}")
             else:
                 print(f"    {i:2d}. {mol}")
     except Exception as e:

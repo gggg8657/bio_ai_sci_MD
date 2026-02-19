@@ -1,3 +1,6 @@
+# Cursor (project-level MCP config with secrets)
+.cursor/
+
 # Conda
 .conda/
 *.conda

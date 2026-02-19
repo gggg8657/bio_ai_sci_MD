@@ -97,8 +97,12 @@ class DiffDockClient(NVIDIABaseClient):
         if mol is None:
             raise ValueError(f"유효하지 않은 SMILES: {smiles}")
         mol = Chem.AddHs(mol)
-        AllChem.EmbedMolecule(mol, randomSeed=42)
-        AllChem.MMFFOptimizeMolecule(mol)
+        embed_status = AllChem.EmbedMolecule(mol, randomSeed=42)
+        if embed_status != 0:
+            raise RuntimeError(f"RDKit 좌표 생성 실패 (status={embed_status}): {smiles}")
+        optimize_status = AllChem.MMFFOptimizeMolecule(mol)
+        if optimize_status not in (0, 1):
+            raise RuntimeError(f"RDKit 최적화 실패 (status={optimize_status}): {smiles}")
 
         with tempfile.NamedTemporaryFile(suffix=".sdf", mode="w", delete=False) as f:
             tmp_path = f.name

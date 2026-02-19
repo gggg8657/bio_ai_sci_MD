@@ -1,5 +1,6 @@
 #!/bin/bash
 # Test MolMIM hosted API with molmim.key (nvapi- format)
+set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 source ~/miniconda3/etc/profile.d/conda.sh 2>/dev/null
@@ -16,7 +17,7 @@ else
   echo "ERROR: No key file found in $REPO_ROOT"
   exit 1
 fi
-echo "Key prefix: ${API_KEY:0:10}..."
+echo "API key loaded"
 
 echo ""
 echo "=== Test: /generate endpoint ==="

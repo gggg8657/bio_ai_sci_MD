@@ -67,6 +67,8 @@ def main():
             for mol in generated:
                 if isinstance(mol, dict):
                     score = mol.get("score", 0)
+                    if not isinstance(score, (int, float)):
+                        continue
                     smi = mol.get("sample", mol.get("smiles", ""))
                     print(f"  {smi:50s}  {args.property}={score:.4f}")
                     if round_best is None or score > round_best.get("score", 0):

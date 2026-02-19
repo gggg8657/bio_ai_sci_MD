@@ -131,7 +131,7 @@ def validate_design_positions(
     """
     offset = 1 if one_indexed else 0
     seq_len = len(sequence)
-    max_pos = seq_len + offset - (0 if one_indexed else 1)
+    max_pos = seq_len + offset - 1
     min_pos = offset
 
     cys_pos = set(find_cys_positions(sequence, one_indexed))

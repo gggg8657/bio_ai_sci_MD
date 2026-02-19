@@ -85,6 +85,8 @@ def run_arm1():
                 iterations=3,
             )
             for mol in mols:
+                if not isinstance(mol, dict):
+                    mol = {}
                 candidate = {
                     "seed_name": name,
                     "seed_smiles": smi,

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Run all 3 MolMIM scenarios
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"

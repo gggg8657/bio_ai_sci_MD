@@ -36,8 +36,11 @@ def run_arm3():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # 바인딩 포켓 정보 로드
+    if not POCKET_JSON.exists():
+        raise FileNotFoundError(f"binding_pocket.json을 찾을 수 없습니다: {POCKET_JSON}")
+
     pocket_info = json.loads(POCKET_JSON.read_text())
-    hotspot_res = pocket_info["hotspot_res"]
+    hotspot_res = pocket_info.get("hotspot_res", [])
     rfdiff_contigs = pocket_info.get("rfdiffusion", {}).get("contigs", "B1-369/0 10-30")
 
     print("=" * 60)
@@ -155,6 +158,22 @@ def run_arm3():
                 plddt = result.get("mean_plddt", result.get("plddt", None))
                 pdb_content = result.get("pdbs", [None])[0] if "pdbs" in result else result.get("pdb", result.get("output", None))
 
+            if plddt is None:
+                print(f"    -> pLDDT 없음 (설계 제외)")
+                continue
+            if not pdb_content:
+                print(f"    -> 구조 없음 (설계 제외)")
+                continue
+
+            if isinstance(plddt, (list, tuple)):
+                plddt = sum(plddt) / len(plddt) if plddt else 0.0
+
+            try:
+                plddt = float(plddt)
+            except (TypeError, ValueError):
+                print(f"    -> pLDDT 형식 오류 ({plddt})")
+                continue
+
             ds["plddt"] = plddt
             ds["pdb_content"] = pdb_content
 
@@ -163,15 +182,11 @@ def run_arm3():
                 pdb_path.write_text(pdb_content)
                 ds["esmfold_pdb"] = str(pdb_path)
 
-            if plddt is not None and plddt >= PLDDT_THRESHOLD:
+            if plddt >= PLDDT_THRESHOLD:
                 verified_designs.append(ds)
                 print(f"    -> PASS (pLDDT={plddt:.1f})")
-            elif plddt is not None:
-                print(f"    -> FAIL (pLDDT={plddt:.1f} < {PLDDT_THRESHOLD})")
             else:
-                # pLDDT 추출 못 해도 구조가 있으면 일단 포함
-                verified_designs.append(ds)
-                print(f"    -> 구조 생성됨 (pLDDT 미확인)")
+                print(f"    -> FAIL (pLDDT={plddt:.1f} < {PLDDT_THRESHOLD})")
 
         except Exception as e:
             print(f"    -> 오류: {e}")

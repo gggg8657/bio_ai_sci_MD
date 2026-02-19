@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # SSTR2 Virtual Screening Pipeline - All 3 Arms
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"

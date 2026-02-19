@@ -62,10 +62,15 @@ def run_arm2():
     try:
         import pyrosetta  # noqa: F401
         HAS_PYROSETTA = True
+        pyrosetta.init(extra_options="-mute all")
         print("PyRosetta 감지됨 — FlexPepDock 모드로 실행합니다.")
     except ImportError:
         print("PyRosetta 미설치 — 변이체 서열 분석 모드로 실행합니다.")
         print("(FlexPepDock 실행은 PyRosetta 설치 후 가능)")
+    except Exception:
+        HAS_PYROSETTA = False
+        print("PyRosetta 초기화 실패 — 변이체 서열 분석 모드로 실행합니다.")
+        print("(FlexPepDock 실행은 PyRosetta 정상 초기화 후 가능)")
 
     if HAS_PYROSETTA:
         from pyrosetta import pose_from_pdb
@@ -91,10 +96,11 @@ def run_arm2():
 
                     # Chain A (펩타이드) 서열 변이
                     if seq != WILDTYPE and len(seq) == len(WILDTYPE):
+                        chain_a_start = pose.chain_begin(1)
                         for i, (wt_aa, mut_aa) in enumerate(zip(WILDTYPE, seq)):
                             if wt_aa != mut_aa:
                                 from pyrosetta.rosetta.protocols.simple_moves import MutateResidue
-                                mutator = MutateResidue(i + 1, mut_aa)  # 1-indexed
+                                mutator = MutateResidue(chain_a_start + i, mut_aa)
                                 mutator.apply(pose)
 
                     # FlexPepDock

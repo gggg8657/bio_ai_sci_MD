@@ -45,6 +45,11 @@ def analyze_binding_pocket():
     structure = parser.get_structure("sstr2_complex", str(PDB_PATH))
     model = structure[0]
 
+    if LIGAND_CHAIN not in model:
+        raise KeyError(f"체인 {LIGAND_CHAIN}를 찾을 수 없습니다: {PDB_PATH}")
+    if RECEPTOR_CHAIN not in model:
+        raise KeyError(f"체인 {RECEPTOR_CHAIN}를 찾을 수 없습니다: {PDB_PATH}")
+
     chain_a = model[LIGAND_CHAIN]    # Somatostatin
     chain_b = model[RECEPTOR_CHAIN]  # SSTR2
 
