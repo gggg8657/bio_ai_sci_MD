@@ -1,33 +1,45 @@
-# Silo B - Human-in-the-Loop SST-14 Mutant Generation
+# Silo B — HIL SST-14 Mutant Generation
 
-## 개요
-Silo B는 SST-14 (`AGCKNFFWKTFTSC`)을 기준으로 SSTR2 결합성을 개선한 돌연변이 후보를 생성하고, Human-in-the-Loop(HIL) 기반으로 점진적으로 정제하는 시스템이다.
-핵심 설계는 `Approach B(15초/후보 Mutate→Dock)`로 대량 탐색한 뒤, 성능이 유망한 후보만 `Approach A(142초/후보 정밀)`로 최종 정교화한다.
+SST-14 (`AGCKNFFWKTFTSC`)을 템플릿으로 SSTR2 결합성을 개선한 돌연변이 후보를 생성하고,
+Human-in-the-Loop(HIL) 3단계 게이트로 정제하는 파이프라인.
 
-## 디렉토리 구조
-- `pipelines/silo_b/docs/`
-  - `ARCHITECTURE.md`: 6-layer 아키텍처, 3-Phase 파이프라인, HIL Gate, 문제 대응 지도, 기술 스택
-  - `METHODOLOGY.md`: 10단계 실행 흐름, 전략 의사결정 트리, 점수식, 재현성 규약
-- `pipelines/silo_b/configs/`
-  - `sst14_mutation_default.yaml`: 기본 실행 설정(즉시 사용 가능)
-  - `schema.md`: YAML 스키마 정의, validation 규칙, 예제
-- `pipelines/silo_b/src/`
-  - `__init__.py`: 패키지 진입점
-- `pipelines/silo_b/tests/`
-  - `__init__.py`: 테스트 패키지 진입점
+## 실행 흐름
 
-## Quick Start
-1. 설정 파일 검토
-   - `pipelines/silo_b/configs/sst14_mutation_default.yaml`
-2. 스키마 확인
-   - `pipelines/silo_b/configs/schema.md`
-3. 아키텍처/메서드 사전 읽기
-   - `pipelines/silo_b/docs/ARCHITECTURE.md`
-   - `pipelines/silo_b/docs/METHODOLOGY.md`
-4. 구현 단계에서의 실행 기본 순서
-   - config 로드 → 제약 컴파일 → 후보 생성 → pre-dock 필터 → 도킹 → HIL Gate 통과 후보 정제
+```
+Config → Constraint Compiler → Generator → Drugability Filter
+  → Docking → Stability Estimator → Multi-Objective Scoring
+  → HIL Gate 1 (static) → Gate 2 (docking triage) → Gate 3 (human)
+  → Top Candidates
+```
 
-## 참조 문서
-- [Architecture](docs/ARCHITECTURE.md)
-- [Methodology](docs/METHODOLOGY.md)
-- [Config Schema](configs/schema.md)
+## 모듈 구조
+
+| 모듈 | 파일 | 역할 |
+|------|------|------|
+| **Config** | `src/config.py` | Pydantic 기반 YAML 스키마 (30+ 모델, `extra=forbid`) |
+| **Constraint** | `src/constraint_compiler.py` | frozen/pharmacophore/pairwise 제약 컴파일 + 시퀀스 검증 |
+| **Generator** | `src/generator.py` | enumerate/sampling/GA-BO 전략 자동 선택, Hamming distance 기반 중복 제거 |
+| **Filter** | `src/filters.py` | NG/DG deamidation, Met 산화, aggregation 필터 |
+| **Docking** | `src/docking.py` | `DockingRunner` ABC — `PyRosettaDockingRunner` (FlexPepDock) + `MockDockingRunner` |
+| **Stability** | `src/stability.py` | `StabilityEstimator` ABC — `SequenceStabilityEstimator` (Kyte-Doolittle 5지표) + `PyRosettaStabilityEstimator` (FastRelax ddG) |
+| **Scoring** | `src/scoring.py` | dG/stability/druggability/diversity/HIL confidence 가중합 + violation 감점 |
+| **Gates** | `src/gates.py` | 3단계 HIL 게이트 (static filter → docking triage → human review) |
+| **Orchestrator** | `src/orchestrator.py` | 전체 파이프라인 오케스트레이션 + manifest 생성 |
+
+## 설정
+
+기본 설정: `configs/sst14_mutation_default.yaml`
+스키마 문서: `configs/schema.md`
+
+## 테스트
+
+```bash
+python3 -m pytest pipelines/silo_b/tests/ -q   # 24 tests
+```
+
+## 참조
+
+- [Architecture](docs/ARCHITECTURE.md) — 6-layer 아키텍처, 3-Phase 파이프라인
+- [Methodology](docs/METHODOLOGY.md) — 10단계 실행 흐름, 전략 의사결정 트리
+- [Config Schema](configs/schema.md) — YAML 스키마 정의
+- [System Architecture](../../docs/SYSTEM_ARCHITECTURE.md) — 전체 시스템 아키텍처

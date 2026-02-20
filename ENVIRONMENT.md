@@ -65,6 +65,10 @@ jupyter notebook notebooks/SSTR2_SST14_demo.ipynb
 ## TEST / SMOKE (최소 1개)
 
 ```bash
+# 파이프라인 유닛 테스트 (권장)
+python3 -m pytest pipelines/silo_a/tests/ -q   # 9 tests
+python3 -m pytest pipelines/silo_b/tests/ -q   # 24 tests
+
 # BioNeMo 클라이언트 import 테스트 (API 키 불필요)
 python -c "
 from bionemo import MolMIMClient, DiffDockClient, ESMFoldClient
@@ -73,10 +77,7 @@ print('All BioNeMo clients imported OK')
 "
 
 # 구문 검사
-python -m compileall bionemo/ scripts/ -q
-
-# CI와 동일한 flake8 검사
-flake8 . --select=E9,F63,F7,F82 --exclude=.git,__pycache__,.venv
+python -m compileall bionemo/ scripts/ pipelines/ -q
 ```
 
 ## API KEY 설정

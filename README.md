@@ -1,8 +1,14 @@
 # PRST_N_FM
 
-**PyRosetta + FoldMason + BioNeMo** 기반 단백질 구조 분석 & Drug Discovery 파이프라인
+**SSTR2 타겟 방사선의약품 후보 탐색 — AI Co-Scientist 파이프라인**
 
-AlphaFold3 예측 구조를 FoldMason으로 정렬/평가하고, NVIDIA NIM API(MolMIM, DiffDock, RFdiffusion, ProteinMPNN, ESMFold)로 가상 스크리닝을 수행하는 워크플로우.
+SSTR2(P30874)에 대한 SST-14 기반 변이/대체 리간드 탐색을 자동화하는 dual-silo 파이프라인.
+- **Silo A**: 3-Arm 가상 스크리닝 (소분자 MolMIM, 펩타이드 FlexPep, de novo RFdiffusion)
+- **Silo B**: HIL SST-14 돌연변이 생성 (제약 컴파일 → 필터 → 도킹 → 안정성 → 다목적 스코어링 → 게이트)
+
+두 파이프라인은 YAML config 기반 오케스트레이션, NVIDIA NIM API 클라이언트 추상화, 가중치 기반 점수 정합을 공유한다.
+
+> 상세 아키텍처: [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md)
 
 ---
 
@@ -68,9 +74,11 @@ bash scripts/setup_ubuntu2204.sh
 
 ---
 
-## SSTR2 Virtual Screening Pipeline
+## Silo A — 3-Arm Virtual Screening Pipeline
 
-SSTR2(Somatostatin Receptor Type 2)에 대해 기존 리간드(Somatostatin-14)보다 더 강하게 결합하는 분자를 3가지 경로로 병렬 탐색:
+> 코드: [`pipelines/silo_a/`](pipelines/silo_a/) | 설정: [`sstr2_a_default.yaml`](pipelines/silo_a/configs/sstr2_a_default.yaml)
+
+SSTR2에 대해 기존 리간드(SST-14)보다 더 강하게 결합하는 분자를 3가지 경로로 병렬 탐색:
 
 ```
                       AlphaFold3 복합체
@@ -98,6 +106,11 @@ SSTR2(Somatostatin Receptor Type 2)에 대해 기존 리간드(Somatostatin-14)�
 | 3 | De Novo (RFdiff + MPNN + ESMFold) | 16 | pLDDT=81.4 (최고) | 완료 |
 | **통합** | **FastDesign + De Novo 통합 파이프라인** | **20** | **가중합 스코어 랭킹** | **완료** |
 
+```bash
+# 테스트 실행
+python3 -m pytest pipelines/silo_a/tests/ -q   # 9 tests
+```
+
 ### 노트북
 
 | 노트북 | 설명 |
@@ -108,6 +121,39 @@ SSTR2(Somatostatin Receptor Type 2)에 대해 기존 리간드(Somatostatin-14)�
 | [`presentation_sstr2_pipeline.ipynb`](notebooks/presentation_sstr2_pipeline.ipynb) | 발표용 결과 대시보드 |
 
 > 상세 보고서: [experiments/00_FULL_REPORT.md](experiments/00_FULL_REPORT.md)
+
+---
+
+## Silo B — HIL SST-14 Mutant Generation Pipeline
+
+> 코드: [`pipelines/silo_b/`](pipelines/silo_b/) | 설정: [`sst14_mutation_default.yaml`](pipelines/silo_b/configs/sst14_mutation_default.yaml)
+
+SST-14 (`AGCKNFFWKTFTSC`)를 템플릿으로 SSTR2 결합성을 개선한 돌연변이 후보를 생성하고, Human-in-the-Loop(HIL) 3단계 게이트로 정제하는 시스템.
+
+```
+Config → Constraint Compiler → Generator → Drugability Filter
+  → Docking (PyRosetta FlexPepDock) → Stability Estimator
+  → Multi-Objective Scoring → HIL Gate 1/2/3 → Top Candidates
+```
+
+| 모듈 | 파일 | 역할 |
+|------|------|------|
+| Config | `src/config.py` | Pydantic 기반 YAML 스키마 (30+ 모델) |
+| Constraint | `src/constraint_compiler.py` | frozen/pharmacophore/pairwise 제약 컴파일 |
+| Generator | `src/generator.py` | enumerate/sampling/GA-BO 전략 자동 선택 |
+| Filter | `src/filters.py` | NG/DG 모티프, Met 산화, aggregation |
+| Docking | `src/docking.py` | PyRosettaDockingRunner + MockDockingRunner |
+| Stability | `src/stability.py` | SequenceStabilityEstimator (Kyte-Doolittle 5지표) |
+| Scoring | `src/scoring.py` | dG/stability/druggability/diversity/HIL confidence 가중합 |
+| Gates | `src/gates.py` | 3단계 HIL 게이트 (static → docking triage → human) |
+| Orchestrator | `src/orchestrator.py` | 전체 파이프라인 실행 + manifest 생성 |
+
+```bash
+# 테스트 실행
+python3 -m pytest pipelines/silo_b/tests/ -q   # 24 tests
+```
+
+> 상세 설계: [pipelines/silo_b/docs/ARCHITECTURE.md](pipelines/silo_b/docs/ARCHITECTURE.md)
 
 ---
 
@@ -155,79 +201,44 @@ SVG 버전: [docs/pipeline_orchestration.svg](docs/pipeline_orchestration.svg)
 
 ```
 PRST_N_FM/
-├── README.md                       # 이 파일
-├── environment-bio-tools.yml       # conda 환경 정의
-├── pipeline_orchestration.mermaid  # 파이프라인 다이어그램 소스
-├── molmim.key / ngc.key            # API 키 (.gitignore)
+├── README.md                        # 이 파일
+├── ENVIRONMENT.md                   # 환경 재현 SSOT
+├── environment-bio-tools.yml        # conda 환경 정의
 │
-├── bionemo/                        # NVIDIA NIM API 클라이언트 & 파이프라인
-│   ├── README.md                  # BioNeMo 모듈 상세 문서
-│   ├── api_base.py                # 공통 API 베이스 클래스
-│   ├── molmim_client.py           # MolMIM 클라이언트
-│   ├── diffdock_client.py         # DiffDock 클라이언트
-│   ├── rfdiffusion_client.py      # RFdiffusion 클라이언트
-│   ├── proteinmpnn_client.py      # ProteinMPNN 클라이언트
-│   ├── esmfold_client.py          # ESMFold 클라이언트
-│   ├── 01_embedding_similarity.py # MolMIM 시나리오 1
-│   ├── 02_molecule_generation.py  # MolMIM 시나리오 2
-│   ├── 03_property_optimization.py# MolMIM 시나리오 3
-│   ├── 04_sstr2_pocket_analysis.py# Step 0: 바인딩 포켓 분석
-│   ├── 05_sstr2_smallmol_screen.py# Arm 1: 소분자 스크리닝
-│   ├── 06_sstr2_flexpep_dock.py   # Arm 2: 펩타이드 변이체
-│   └── 07_sstr2_denovo_binder.py  # Arm 3: De Novo 바인더
+├── pipelines/                       # ★ 핵심 파이프라인 코드
+│   ├── silo_a/                      # Silo A: 3-Arm Virtual Screening
+│   │   ├── configs/sstr2_a_default.yaml
+│   │   ├── src/                     # config, models, clients, arms, scoring, orchestrator
+│   │   └── tests/                   # unit 9개
+│   └── silo_b/                      # Silo B: HIL SST-14 Mutant Generation
+│       ├── configs/sst14_mutation_default.yaml
+│       ├── src/                     # config, constraint_compiler, generator, filters,
+│       │                            #   docking, stability, scoring, gates, orchestrator
+│       ├── tests/                   # unit 24개
+│       └── docs/                    # ARCHITECTURE.md, METHODOLOGY.md
 │
-├── data/
-│   └── fold_test1/                 # AlphaFold3 예측 결과
-│       ├── *_model_{0-4}.cif/pdb   # 5개 모델
-│       ├── *_full_data_{0-4}.json  # 전체 예측 데이터
-│       ├── *_summary_confidences_*.json
-│       ├── msas/                   # MSA (paired/unpaired)
-│       └── templates/              # 템플릿 구조
+├── bionemo/                         # NVIDIA NIM API 클라이언트 & 레거시 스크립트
+│   ├── api_base.py                  # 공통 API 베이스 (NVIDIABaseClient)
+│   ├── molmim_client.py             # MolMIM 소분자 생성
+│   ├── diffdock_client.py           # DiffDock 도킹
+│   ├── rfdiffusion_client.py        # RFdiffusion 백본 설계
+│   ├── proteinmpnn_client.py        # ProteinMPNN 역접힘
+│   ├── esmfold_client.py            # ESMFold 구조 예측
+│   └── 04~07_sstr2_*.py             # 레거시 arm 스크립트 (→ pipelines/silo_a로 이관됨)
 │
-├── notebooks/                      # Jupyter 노트북 & 실험 결과
-│   ├── SSTR2_SST14_demo.ipynb     # FastDesign 펩타이드 최적화 (메인)
-│   ├── demo_sstr2_virtual_screening.ipynb  # 3-Arm 결과 시각화
-│   ├── unified_sstr2_binder_discovery.ipynb # 통합 파이프라인
-│   ├── presentation_sstr2_pipeline.ipynb   # 발표용 대시보드
-│   ├── candidates/                # FastDesign 후보 PDB (최신 실행)
-│   ├── candidates_all_not_passed/ # 검증 실패 후보 PDB
-│   └── candidates_all_same_fault/ # 동일 결함 후보 PDB
+├── data/fold_test1/                 # AlphaFold3 예측 구조 (PDB/CIF/MSA/Templates)
+├── results/sstr2_docking/           # 도킹 결과 (arm1~3, binding_pocket.json)
+├── notebooks/                       # Jupyter 노트북 & 실험 결과
+├── experiments/                     # 실험 기록 (00~05)
+├── scripts/                         # 유틸리티 & 실행 스크립트 (23개)
 │
-├── results/
-│   ├── foldmason/                  # FoldMason 결과
-│   │   ├── result_foldmason.html   # 대화형 MSA 뷰어
-│   │   ├── result_foldmason_aa.fa  # AA 기반 MSA
-│   │   ├── result_foldmason_3di.fa # 3Di 기반 MSA
-│   │   └── result_foldmason.nw     # 가이드 트리
-│   └── sstr2_docking/              # SSTR2 도킹 결과
-│       ├── binding_pocket.json     # 바인딩 포켓 잔기
-│       ├── sstr2_receptor.pdb      # SSTR2 단독 PDB
-│       ├── arm1_smallmol/          # DiffDock 도킹 결과
-│       ├── arm2_flexpep/           # 변이체 분석
-│       └── arm3_denovo/            # RFdiffusion + ESMFold
-│
-├── experiments/                    # 실험 기록
-│   ├── 00_FULL_REPORT.md          # 전체 종합 보고서
-│   ├── 01_cif_to_pdb.md
-│   ├── 02_foldmason_msa.md
-│   ├── 03_pymol_visualization.md
-│   ├── 04_pyrosetta_setup.md
-│   └── 05_sstr2_virtual_screening.md
-│
-├── scripts/                        # 유틸리티 & 실행 스크립트
-│   └── (23개 스크립트 -- 아래 표 참고)
-│
-└── docs/                           # 참조 문서
-    ├── BIONEMO_REFERENCE.md        # BioNeMo/NVIDIA NIM 가이드
+└── docs/                            # 참조 문서
+    ├── SYSTEM_ARCHITECTURE.md       # ★ 시스템 아키텍처 전체 문서
+    ├── BIONEMO_REFERENCE.md
+    ├── PYROSETTA_REFERENCE.md
     ├── FOLDMASON_REFERENCE.md
     ├── PYMOL_REFERENCE.md
-    ├── PYROSETTA_REFERENCE.md
-    ├── ENV_COMPATIBILITY.md
-    ├── PDB_VISUALIZATION_TOOLS.md
-    ├── pipeline_comparison.md      # 4가지 파이프라인 비교 분석
-    ├── sstr2_demo_version_comparison.md  # 데모 노트북 버전 비교
-    ├── sstr2_scientific_comparison.md    # 과학적 비교 분석
-    └── pipeline_orchestration.svg
+    └── ...
 ```
 
 ---
@@ -280,6 +291,9 @@ PRST_N_FM/
 ---
 
 ## 참고 문서
+
+### 아키텍처
+- [시스템 아키텍처](docs/SYSTEM_ARCHITECTURE.md) -- Silo A/B 전체 구조, 데이터 흐름, ASCII 다이어그램
 
 ### 실험 보고서
 - [전체 실험 보고서](experiments/00_FULL_REPORT.md)
