@@ -45,6 +45,11 @@ arm2:
   enabled: true
   wildtype: AGCKNFFWKTFTSC
   use_pyrosetta: true
+  complex_pdb: data/fold_test1/fold_test1_model_0.pdb
+  peptide_chain: B
+  relax_after_dock: true
+  disulfide_positions: [3, 14]
+  pharmacophore_positions: [7, 8, 9, 10]
   variants:
     # Alanine scanning of pharmacophore-adjacent residues
     - name: F6A

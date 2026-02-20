@@ -106,6 +106,7 @@ class Arm2FlexPepRunner(ArmRunner):
         started = datetime.utcnow()
         candidates = []
         errors = []
+        warnings = []
 
         if not cfg.enabled:
             return ArmResult(
@@ -114,17 +115,40 @@ class Arm2FlexPepRunner(ArmRunner):
                 config_hash=config_hash(config),
             )
 
-        has_pyrosetta = False
-        if cfg.use_pyrosetta:
+        docking_runner = None
+        complex_relaxer = None
+
+        if cfg.use_pyrosetta and cfg.complex_pdb:
             try:
-                import pyrosetta  # noqa: F401
-                has_pyrosetta = True
+                from pipelines.silo_b.src.docking import PyRosettaDockingRunner
+                docking_runner = PyRosettaDockingRunner(
+                    complex_pdb_path=cfg.complex_pdb,
+                )
             except ImportError:
-                errors.append("PyRosetta not available, falling back to analysis-only mode")
+                warnings.append("PyRosetta not available for docking, using sequence analysis only")
+            except Exception as exc:
+                errors.append(f"Failed to init PyRosettaDockingRunner: {exc}")
+
+            if docking_runner and cfg.relax_after_dock:
+                try:
+                    from pipelines.silo_b.src.relax import PyRosettaComplexRelaxer
+                    complex_relaxer = PyRosettaComplexRelaxer(
+                        complex_pdb_path=cfg.complex_pdb,
+                        peptide_chain=cfg.peptide_chain,
+                        disulfide_positions=tuple(cfg.disulfide_positions),
+                        pharmacophore_positions=tuple(cfg.pharmacophore_positions),
+                    )
+                except Exception as exc:
+                    warnings.append(f"Complex relaxer unavailable, skipping relax: {exc}")
+        elif cfg.use_pyrosetta and not cfg.complex_pdb:
+            warnings.append("complex_pdb not set; PyRosetta docking disabled")
 
         for variant in cfg.variants:
             if len(variant.sequence) != len(cfg.wildtype):
-                errors.append(f"Length mismatch: {variant.name} ({len(variant.sequence)}) != wildtype ({len(cfg.wildtype)})")
+                errors.append(
+                    f"Length mismatch: {variant.name} "
+                    f"({len(variant.sequence)}) != wildtype ({len(cfg.wildtype)})"
+                )
                 continue
 
             mutations = [
@@ -135,9 +159,26 @@ class Arm2FlexPepRunner(ArmRunner):
 
             features: dict[str, float] = {"mutation_count": float(len(mutations))}
 
-            if has_pyrosetta:
-                features["delta_energy"] = 0.0
-                features["dock_success"] = 1.0
+            if docking_runner:
+                dock_result = docking_runner.dock_candidate(
+                    variant.sequence, receptor_pdb=cfg.complex_pdb
+                )
+                features["delta_energy"] = dock_result.dg if dock_result.success else 0.0
+                features["dock_success"] = 1.0 if dock_result.success else 0.0
+                features["dock_wall_time"] = dock_result.wall_time_s
+
+                if dock_result.success and complex_relaxer:
+                    relax_result = complex_relaxer.relax(variant.sequence, docked_pose_tag="")
+                    if relax_result.success:
+                        features["delta_energy"] = relax_result.relaxed_dg
+                        features["clash_score"] = relax_result.clash_score
+                        features["interface_energy"] = relax_result.interface_energy
+                        features["backbone_rmsd"] = relax_result.backbone_rmsd
+                        features["relax_wall_time"] = relax_result.wall_time_s
+                    else:
+                        warnings.append(f"Relax failed for {variant.name}: {relax_result.error_msg}")
+                elif not dock_result.success:
+                    warnings.append(f"Docking failed for {variant.name}: {dock_result.error_msg}")
             else:
                 features["dock_success"] = 0.0
 
@@ -152,7 +193,7 @@ class Arm2FlexPepRunner(ArmRunner):
             arm=self.name, run_id=run_id, status=status,
             started_at=started, finished_at=datetime.utcnow(),
             config_hash=config_hash(config),
-            candidates=candidates, errors=errors,
+            candidates=candidates, errors=errors, warnings=warnings,
         )
 
 

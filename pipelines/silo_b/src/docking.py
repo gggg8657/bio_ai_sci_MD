@@ -17,6 +17,11 @@ class DockingResult:
     wall_time_s: float
     success: bool
     error_msg: str | None
+    relaxed_dg: float | None = None
+    clash_score: float | None = None
+    interface_energy: float | None = None
+    backbone_rmsd: float | None = None
+    energy_components: dict | None = None
 
 
 class DockingRunner(ABC):

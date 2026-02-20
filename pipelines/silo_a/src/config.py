@@ -51,6 +51,11 @@ class Arm2Config(BaseModel):
     wildtype: str
     variants: List[PeptideVariant]
     use_pyrosetta: bool = True
+    complex_pdb: str = ""
+    peptide_chain: str = "B"
+    relax_after_dock: bool = True
+    disulfide_positions: List[int] = []
+    pharmacophore_positions: List[int] = []
 
     model_config = {"extra": "forbid"}
 

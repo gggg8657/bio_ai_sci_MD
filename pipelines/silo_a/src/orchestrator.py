@@ -6,10 +6,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
+from pipelines.shared.models import Modality, Silo, UnifiedCandidate
+
 from .arms import Arm1SmallMolRunner, Arm2FlexPepRunner, Arm3DeNovoRunner, ArmRunner
 from .clients import NimClientBundle
 from .config import SiloAConfig, config_hash, load_config
-from .models import ArmResult, CandidateRecord, RunStatus
+from .models import ArmName, ArmResult, CandidateRecord, RunStatus
 from .scoring import UnifiedScorer
 
 
@@ -78,3 +80,50 @@ class SiloAOrchestrator:
             ranked_candidates=ranked,
             manifest=manifest,
         )
+
+    _ARM_TO_MODALITY = {
+        ArmName.SMALL_MOL: Modality.SMALL_MOL,
+        ArmName.FLEXPEP: Modality.PEPTIDE_VARIANT,
+        ArmName.DENOVO: Modality.DE_NOVO,
+    }
+
+    @classmethod
+    def to_unified(cls, result: PipelineResult) -> List[UnifiedCandidate]:
+        """Convert Silo A ranked candidates to UnifiedCandidate for cross-silo comparison."""
+        unified = []
+        for i, cand in enumerate(result.ranked_candidates):
+            modality = cls._ARM_TO_MODALITY.get(cand.arm, Modality.SMALL_MOL)
+
+            raw_scores = dict(cand.features)
+            if cand.score is not None:
+                raw_scores["unified_score"] = cand.score
+
+            bridge: Dict[str, float] = {}
+            if "delta_energy" in cand.features:
+                bridge["dg_est"] = cand.features["delta_energy"]
+            if "dock_confidence" in cand.features:
+                bridge["dg_est"] = bridge.get("dg_est", -cand.features["dock_confidence"] * 10)
+            if "clash_score" in cand.features:
+                bridge["clash"] = cand.features["clash_score"]
+            if "plddt" in cand.features:
+                bridge["stability"] = cand.features["plddt"] / 100.0
+            bridge["feasibility"] = cand.features.get("qed", 0.5)
+
+            confidence = cand.features.get("dock_success", 0.0)
+
+            unified.append(UnifiedCandidate(
+                id=f"silo_a_{i:04d}",
+                silo=Silo.SILO_A,
+                modality=modality,
+                structure=cand.value,
+                raw_scores=raw_scores,
+                bridge_metrics=bridge,
+                confidence=confidence,
+                provenance={
+                    "config_hash": result.config_hash,
+                    "run_id": result.run_id,
+                    "arm": cand.arm.value,
+                    "source": cand.source,
+                },
+            ))
+        return unified
