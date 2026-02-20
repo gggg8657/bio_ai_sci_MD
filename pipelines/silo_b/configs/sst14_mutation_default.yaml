@@ -81,6 +81,7 @@ constraints:
     8: [W]
     9: [K]
     10: [T]
+    # Thr excluded at pos 11 to avoid T-T stacking with pharmacophore Thr10
     11: [A, R, N, D, E, Q, G, H, I, L, K, M, F, P, S, V, W, Y]
     12: [A, R, N, D, E, Q, G, H, I, L, K, M, F, P, S, T, V, W, Y]
     13: [A, R, N, D, E, Q, G, H, I, L, K, M, F, P, S, T, V, W, Y]
