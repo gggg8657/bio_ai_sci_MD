@@ -24,11 +24,14 @@ class MultiObjectiveScorer:
             return len(violations)
         return 0
 
-    def _normalize_objective(self, value: float, metric: object, maximize: bool) -> float:
+    def _normalize_objective(self, value: float, metric: object) -> float:
         if metric is None:
             return 0.0
-        clip_min = float(getattr(metric, "clip", None).min if getattr(metric, "clip", None) else 0.0)
-        clip_max = float(getattr(metric, "clip", None).max if getattr(metric, "clip", None) else 1.0)
+        clip = getattr(metric, "clip", None)
+        clip_min = float(clip.min if clip else 0.0)
+        clip_max = float(clip.max if clip else 1.0)
+        goal = getattr(metric, "goal", "maximize")
+        maximize = goal != "minimize"
         normalized = self.normalize(value, clip_min, clip_max)
         return normalized if maximize else (1.0 - normalized)
 
@@ -48,11 +51,11 @@ class MultiObjectiveScorer:
         diversity_cfg = self.config.auxiliary.diversity
         hil_cfg = self.config.auxiliary.hil_confidence
 
-        docking_score = self._normalize_objective(dg, docking_cfg, maximize=False)
-        stability_score = self._normalize_objective(stability, stability_cfg, maximize=True)
-        druggability_score = self._normalize_objective(druggability, drug_cfg, maximize=True)
-        diversity_score = self._normalize_objective(diversity, diversity_cfg, maximize=True)
-        hil_score = self._normalize_objective(hil_confidence, hil_cfg, maximize=True)
+        docking_score = self._normalize_objective(dg, docking_cfg)
+        stability_score = self._normalize_objective(stability, stability_cfg)
+        druggability_score = self._normalize_objective(druggability, drug_cfg)
+        diversity_score = self._normalize_objective(diversity, diversity_cfg)
+        hil_score = self._normalize_objective(hil_confidence, hil_cfg)
 
         raw = (
             docking_cfg.weight * docking_score
@@ -62,9 +65,12 @@ class MultiObjectiveScorer:
             + hil_cfg.weight * hil_score
         )
         hard_count = self._violation_count(hard_violations)
-        soft_count = self._violation_count(soft_violations)
         penalty = hard_count * self.config.penalties.hard_violation
-        penalty += soft_count * self.config.penalties.soft_violation_per_rule
+        if isinstance(soft_violations, (list, tuple)) and soft_violations and isinstance(soft_violations[0], (list, tuple)):
+            penalty += sum(float(w) for _, w in soft_violations) * self.config.penalties.soft_violation_per_rule
+        else:
+            soft_count = self._violation_count(soft_violations)
+            penalty += soft_count * self.config.penalties.soft_violation_per_rule
         return raw - penalty
 
     def rank_candidates(self, candidates: list[dict]) -> list[dict]:

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List
 
@@ -13,6 +14,8 @@ from .clients import NimClientBundle
 from .config import SiloAConfig, config_hash, load_config
 from .models import ArmName, ArmResult, CandidateRecord, RunStatus
 from .scoring import UnifiedScorer
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -41,14 +44,26 @@ class SiloAOrchestrator:
         return [Arm1SmallMolRunner(), Arm2FlexPepRunner(), Arm3DeNovoRunner()]
 
     def execute(self) -> PipelineResult:
-        run_id = f"silo_a_{datetime.utcnow():%Y%m%d_%H%M%S}"
+        run_id = f"silo_a_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}"
         self.output_root.mkdir(parents=True, exist_ok=True)
 
         arm_results: Dict[str, ArmResult] = {}
         all_candidates: List[CandidateRecord] = []
 
         for arm in self._build_arms():
-            result = arm.run(self.config, self.clients)
+            try:
+                result = arm.run(self.config, self.clients)
+            except Exception as exc:
+                logger.error("Arm %s failed during run: %s", arm.name.value, exc, exc_info=True)
+                result = ArmResult(
+                    arm=arm.name,
+                    run_id=run_id,
+                    status=RunStatus.FAILED,
+                    started_at=datetime.now(timezone.utc),
+                    finished_at=datetime.now(timezone.utc),
+                    config_hash=config_hash(self.config),
+                    errors=[f"{type(exc).__name__}: {exc}"],
+                )
             arm_results[arm.name.value] = result
             all_candidates.extend(result.candidates)
 
@@ -58,7 +73,7 @@ class SiloAOrchestrator:
             "run_id": run_id,
             "config_path": self.config_path,
             "config_hash": config_hash(self.config),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "arm_summary": {
                 name: {
                     "status": r.status.value,

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict, dataclass
 from typing import Dict, List
+
+logger = logging.getLogger(__name__)
 
 from pipelines.shared.models import Modality, Silo, UnifiedCandidate
 
@@ -36,6 +39,8 @@ class SiloBOrchestrator:
     ):
         self.config_path = config_path
         self.config = load_config(config_path)
+        if docking_runner is None:
+            logger.warning("No DockingRunner provided — using MockDockingRunner. Results will be synthetic.")
         self.docking_runner = docking_runner or MockDockingRunner()
         self.gates = gate_impl or DefaultHILGate()
         self.stability_estimator = stability_estimator or SequenceStabilityEstimator()
@@ -47,8 +52,11 @@ class SiloBOrchestrator:
         return [self.validator.validate_sequence(candidate) for candidate in candidates]
 
     def _run_docking(self, sequences: List[str]) -> List[DockingResult]:
-        receptor = self.config.sequence_metadata.receptor.name
-        return self.docking_runner.dock_batch(sequences, receptor_pdb=receptor)
+        receptor_cfg = self.config.sequence_metadata.receptor
+        receptor_pdb = getattr(receptor_cfg, "pdb_path", None) or receptor_cfg.name
+        if receptor_pdb == receptor_cfg.name:
+            logger.warning("No receptor PDB path configured — using receptor name '%s' as fallback", receptor_pdb)
+        return self.docking_runner.dock_batch(sequences, receptor_pdb=receptor_pdb)
 
     def _run_relax(self, dock_results: List[DockingResult]) -> List[DockingResult]:
         """Apply post-dock complex relaxation and enrich DockingResult with
@@ -94,14 +102,17 @@ class SiloBOrchestrator:
         return round(max(0.0, min(1.0, score)), 4)
 
     def _diversity_metric(self, sequence: str, existing: List[str]) -> float:
+        if not sequence:
+            return 0.0
         if not existing:
             return 1.0
+        seq_len = len(sequence)
         distances = []
         for previous in existing:
-            if len(previous) != len(sequence):
-                return 0.0
+            if len(previous) != seq_len:
+                continue
             distance = sum(a != b for a, b in zip(sequence, previous))
-            distances.append(distance / float(len(sequence)))
+            distances.append(distance / float(seq_len))
         return min(distances) if distances else 1.0
 
     def run(self) -> OrchestratorResult:
