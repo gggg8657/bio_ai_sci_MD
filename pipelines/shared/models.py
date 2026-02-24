@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional
 class Silo(str, Enum):
     SILO_A = "silo_a"
     SILO_B = "silo_b"
+    SILO_C = "silo_c"
 
 
 class Modality(str, Enum):
