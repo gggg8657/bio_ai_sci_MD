@@ -1,0 +1,6 @@
+rank,seq_id,ddg,total_score,clash_score,constraint_violations,lddt,refined_pdb
+1,var_111,-38.4,-429.88,2.0,0,0.0,/Users/kimsoyeon/ai4sci_kaeri/runs/live_run_001/06_rosetta/refined_var_111.pdb
+2,var_102,-9.7,67.71,9.0,0,0.0,/Users/kimsoyeon/ai4sci_kaeri/runs/live_run_001/06_rosetta/refined_var_102.pdb
+3,var_115,-4.5,-397.92,3.0,0,0.0,/Users/kimsoyeon/ai4sci_kaeri/runs/live_run_001/06_rosetta/refined_var_115.pdb
+4,var_090,0.1,-374.18,5.0,0,0.0,/Users/kimsoyeon/ai4sci_kaeri/runs/live_run_001/06_rosetta/refined_var_090.pdb
+5,var_082,15.9,-379.85,1.0,0,0.0,/Users/kimsoyeon/ai4sci_kaeri/runs/live_run_001/06_rosetta/refined_var_082.pdb

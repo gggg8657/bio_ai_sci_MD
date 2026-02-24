@@ -1,0 +1,241 @@
+# =============================================================================
+# SSTR2 Peptide Binder Design Pipeline - 주요 파이프라인 설정
+# SSTR2 (Somatostatin Receptor Type 2) 펩타이드 바인더 아젠틱 설계 흐름
+# =============================================================================
+
+# --- Run Identification ---
+# 실행 식별자: YYYYMMDD_HHMM_iterXX 형식 사용
+run_id_format: "YYYYMMDD_HHMM_iterXX"
+run_id_example: "20260217_1430_iter01"
+
+# --- Iteration Parameters (반복 실험 파라미터) ---
+iteration:
+  n_backbone: 10            # RFdiffusion으로 생성할 바이오포머 백본 수
+  k_seq_per_backbone: 8     # ProteinMPNN이 백본당 생성할 시퀀스 수
+  top_m_rosetta: 10         # Rosetta 정제(refinement)에 넘길 후보 수
+  max_iterations: 5         # 전체 자동 반복 횟수 상한
+  adaptive_enabled: true           # 적응형 반복 활성화
+  convergence_min_candidates: 3    # 수렴 판정을 위한 최소 우수 후보 수 (ddG 기준)
+  convergence_ddg_threshold: -30.0 # "우수" 후보 ddG 임계값
+  no_improvement_patience: 2       # N회 연속 개선 없으면 조기 종료
+  min_iterations: 2                # 최소 반복 횟수 (수렴 판정 전 필수 실행)
+  mutation_rate_increase: 0.5      # 반복마다 변이 다양성 증가율
+
+# --- Receptor Configuration (수용체 설정: SSTR2) ---
+receptor:
+  name: "SSTR2"
+  full_name: "Somatostatin Receptor Type 2"
+  chain: "B"
+  # 포켓(활성 부위) 잔기 목록 - PDB 번호 기준
+  pocket_residues:
+    - 119  # TM2 helix
+    - 120
+    - 122  # hotspot
+    - 123
+    - 124
+    - 127  # hotspot
+    - 180
+    - 181
+    - 184  # hotspot
+    - 185
+    - 193
+    - 197  # hotspot
+    - 200
+    - 201
+    - 205  # hotspot
+    - 268
+    - 269
+    - 272  # hotspot
+    - 290
+    - 294  # hotspot
+    - 295
+    - 298
+
+# --- Reference Peptide (DOTATATE 기준 서열) ---
+reference_peptide:
+  name: "DOTATATE"
+  full_name: "DOTA-[Tyr3]-octreotate"
+  sequence: "AGCKNFFWKTFTSC"    # 14-aa DOTATATE peptide (1-letter code)
+  length: 14
+  cys_positions: [3, 14]         # Disulfide bond: Cys3-Cys14 (original DOTATATE)
+  frozen_residues: ["C3", "C14", "F7", "W8", "K9", "T10"]  # Fixed residues during ProteinMPNN design
+  notes: "Cyclic somatostatin analogue targeting SSTR2. The Cys3-Cys14 disulfide is essential for bioactivity. Positions 7-10 (FWKT) are the binding hotspot core."
+
+# --- Sequence Constraints (서열 고정 잔기 제약조건) ---
+# ProteinMPNN 설계 시 고정할 잔기 위치 (1-indexed)
+sequence_constraints:
+  enabled: true
+  fixed_positions:          # position (1-indexed): amino acid (1-letter code)
+    3: "C"                  # Cys3 - 이황화 결합 앵커 (disulfide bond)
+    14: "C"                 # Cys14 - 이황화 결합 앵커 (original DOTATATE)
+    7: "F"                  # Phe7 - 체내 결합 핫스팟 (binding hotspot)
+    8: "W"                  # Trp8 - 체내 결합 핫스팟 (binding hotspot)
+    9: "K"                  # Lys9 - 체내 결합 핫스팟 (binding hotspot)
+    10: "T"                 # Thr10 - 체내 결합 핫스팟 (binding hotspot)
+  disulfide_pairs:          # 이황화 결합 쌍 (1-indexed)
+    - [3, 14]               # Original DOTATATE: Cys3-Cys14
+  notes: "Positions 3,14=C for disulfide bond stability (original DOTATATE). Positions 7-10=FWKT for binding hotspot."
+
+# --- RFdiffusion Contigs (backbone 설계 영역 정의) ---
+# B1-369: 수용체 체인 B 전체 고정
+# 0: 수용체와 바인더 사이 gap
+# 10-30: 바인더 펩타이드 길이 범위 (10~30 잔기)
+contigs: "B1-369/0 10-30"
+
+# --- Hotspot Residues (핫스팟 잔기: 바인더가 반드시 접촉해야 할 수용체 잔기) ---
+hotspot_res:
+  - "B122"
+  - "B127"
+  - "B184"
+  - "B197"
+  - "B205"
+  - "B272"
+  - "B294"
+
+# --- Off-Target Receptors (오프타깃 수용체: 선택성 스크리닝) ---
+# SSTR2에는 강하게, 아래 수용체에는 약하게 결합하는 후보를 선별
+off_target_receptors:
+  - name: "SSTR1"
+    full_name: "Somatostatin Receptor Type 1"
+    pdb_source: "alphafold"          # alphafold | openfold3 | existing_pdb
+    uniprot_id: "P30872"
+    chain: "A"
+    notes: "SSTR 서브타입 중 SSTR2와 가장 유사한 포켓 구조"
+  - name: "SSTR3"
+    full_name: "Somatostatin Receptor Type 3"
+    pdb_source: "alphafold"
+    uniprot_id: "P32745"
+    chain: "A"
+    notes: "SSTR2 대비 TM6/TM7 영역 차이"
+  - name: "SSTR4"
+    full_name: "Somatostatin Receptor Type 4"
+    pdb_source: "alphafold"
+    uniprot_id: "P31391"
+    chain: "A"
+    notes: "가장 낮은 서열 유사도"
+  - name: "SSTR5"
+    full_name: "Somatostatin Receptor Type 5"
+    pdb_source: "alphafold"
+    uniprot_id: "P35346"
+    chain: "A"
+    notes: "GLP-1 유사체와의 교차 반응 주의"
+
+# --- Selectivity Screening Parameters (선택성 스크리닝 파라미터) ---
+selectivity:
+  enabled: true
+  engine: "pyrosetta"                # pyrosetta | diffdock | boltz2 (off-target docking engine)
+  top_k_for_selectivity: 20         # SSTR2 도킹 상위 K개만 off-target 도킹 수행
+  parallel_offtargets: false         # PyRosetta 순차 실행 (메모리 제약)
+  offtarget_timeout_sec: 300         # off-target 도킹 후보당 타임아웃 (초)
+
+# --- Output Directories (출력 디렉토리 구조) ---
+output_base_dir: "runs/"
+
+# 폴더 구조 템플릿: runs/{run_id}/
+folder_structure:
+  "00_config":
+    description: "복사된 파이프라인 설정 파일, 게이트 임계값, 툴 레지스트리"
+    contents:
+      - "pipeline_config.yaml"
+      - "gate_thresholds.yaml"
+      - "tool_registry.yaml"
+  "01_receptor":
+    description: "수용체 PDB 파일, 포켓 잔기 JSON"
+    contents:
+      - "{receptor_name}_clean.pdb"
+      - "pocket_residues.json"
+  "02_backbones":
+    description: "RFdiffusion 생성 백본 PDB 파일들"
+    contents:
+      - "backbone_{i:02d}.pdb"          # i = 0 .. n_backbone-1
+  "03_sequences":
+    description: "ProteinMPNN 생성 시퀀스 FASTA 파일들"
+    contents:
+      - "backbone_{i:02d}_seq_{j:02d}.fasta"
+  "04_esmfold_qc":
+    description: "ESMFold 구조 예측 결과 및 QC 리포트"
+    contents:
+      - "{seq_id}_esmfold.pdb"
+      - "qc_summary.json"
+  "05_docking":
+    description: "DiffDock / Boltz2 도킹 결과 포즈 및 점수"
+    contents:
+      - "{seq_id}_pose_{rank}.pdb"
+      - "docking_scores.json"
+  "05b_selectivity":
+    description: "Off-target(SSTR1/3/4/5) 도킹 및 선택성 스크리닝 결과"
+    contents:
+      - "{seq_id}_offtarget_{receptor_name}.json"
+      - "selectivity_scores.json"
+      - "selectivity_summary.json"
+  "06_rosetta":
+    description: "PyRosetta FlexPepDock 정제 결과 및 ddG 계산"
+    contents:
+      - "{seq_id}_refined.pdb"
+      - "rosetta_scores.json"
+  "07_analysis":
+    description: "FoldMason 구조 비교, PyMOL 렌더링, 순위 테이블"
+    contents:
+      - "rank_table.csv"
+      - "foldmason_lddt.json"
+      - "renders/"
+      - "summary.md"
+  "08_reports":
+    description: "실험 노트북(lab notebook), 결정 로그, 다음 반복 계획"
+    contents:
+      - "lab_notebook_iter{iteration:02d}.md"
+      - "decision_log_iter{iteration:02d}.md"
+      - "next_iteration_plan.yaml"
+
+# --- Approach B: BLOSUM62 Text-Level Mutation ---
+# Approach A(RFdiffusion→ProteinMPNN) 대신 텍스트 레벨 변이 생성
+# enabled: true로 변경 시 Approach B 활성화
+approach_b:
+  enabled: true
+  seed_sequence: "AGCKNFFWKTFTSC"  # 원본 DOTATATE: Cys3-Cys14 이황화결합
+  fixed_positions:
+    3: "C"       # Cys3 - 이황화 결합 앵커
+    7: "F"       # Phe7 - 결합 핫스팟
+    8: "W"       # Trp8 - 결합 핫스팟
+    9: "K"       # Lys9 - 결합 핫스팟
+    10: "T"      # Thr10 - 결합 핫스팟
+    14: "C"      # Cys14 - 이황화 결합 앵커
+  mutable_positions: [1, 2, 4, 5, 6, 11, 12, 13]
+  min_blosum_score: 0              # 최소 BLOSUM62 치환 점수
+  max_mutations_per_variant: 3     # 동시 변이 최대 수
+  max_variants: 200                # 최대 생성 변이체 수
+  strategy: "random"               # random | greedy
+  hydrophobicity_max_delta: 2.0    # Kyte-Doolittle 소수성 변화 제한
+  stability_prescreen: true        # 안정성 사전 스크리닝 활성화
+  stability_prescreen_min_hours: 0.6   # 사전 스크리닝 최소 반감기 (시간, base half-life without modifications)
+
+# --- Rosetta Configuration (PyRosetta 설정) ---
+# PyRosetta FlexPepDock 정제 및 ddG 계산 설정
+# conda_env: PyRosetta가 설치된 conda 환경 이름
+# fallback_to_simulation: PyRosetta 미설치 시 시뮬레이션 fallback 여부
+rosetta:
+  enabled: true                        # Rosetta Step06 실행 여부
+  conda_env: "bio-tools"               # PyRosetta가 설치된 conda 환경
+  protocol: "flexpep_refine"           # flexpep_refine | fast_relax
+  timeout_per_candidate_sec: 1800      # 후보당 최대 실행 시간 (30분)
+  total_timeout_sec: 7200              # Step06 전체 최대 시간 (2시간)
+  fallback_to_simulation: true         # PyRosetta 미설치 시 시뮬레이션 fallback
+  top_m_rosetta: 5                     # Rosetta에 넘길 후보 수 (Approach B 최적값)
+  fast_relax_before_dock: false        # FlexPepDock 전 FastRelax 실행 여부
+  fast_design_enabled: false           # FastDesign 서열 설계 활성화
+  fast_design_n_candidates: 20         # FastDesign 후보 수
+  fast_design_seed_base: 1000          # 재현성을 위한 랜덤 시드
+
+# --- LLM Configuration (LLM 설정) ---
+# Qwen 2.5 7B를 Ollama 또는 vLLM 백엔드로 호출
+# provider: "none" = 규칙 기반 (LLM 미사용), "ollama" = Ollama, "vllm" = vLLM
+llm:
+  provider: "ollama"                  # none | ollama | vllm
+  model: "qwen3:8b"                  # Ollama 모델명 (vLLM 예: "Qwen/Qwen3-8B")
+  base_url: "http://localhost:11434"  # Ollama: 11434, vLLM: 8000
+  api_key: null                       # vLLM API 키 (필요 시)
+  timeout: 120                        # 요청 타임아웃 (초)
+  temperature: 0.3                    # 생성 온도 (낮을수록 결정적)
+  max_tokens: 4096                    # 최대 생성 토큰 수
+  # LLM-backed 에이전트: planner, critic, reporter
+  # Code-based 에이전트: qc_ranker, diversity_manager, builder (LLM 불필요)
