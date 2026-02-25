@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -29,10 +30,135 @@ STATUS_FILE = Path(os.environ.get(
     "/tmp/ag_pipeline_status.json",
 ))
 PORT = int(os.environ.get("API_PORT", "8787"))
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 _cache_lock = Lock()
 _cache: dict = {}
 _cache_mtime: float = 0.0
+_process_lock = Lock()
+_run_process: subprocess.Popen | None = None
+_run_log_path: Path = ROOT_DIR / "runs" / "live_demo" / "latest_run.log"
+_run_log_handle = None
+
+
+def _build_run_command(payload: dict) -> list[str]:
+    pipeline_mode = str(payload.get("pipeline_mode", "nim"))
+    max_iterations = int(payload.get("max_iterations", 10))
+    llm_provider = str(payload.get("llm_provider", "ollama"))
+    llm_model = str(payload.get("llm_model", "gemma3:1b"))
+    llm_base_url = payload.get("llm_base_url")
+    llm_timeout = payload.get("llm_timeout")
+    run_id = payload.get("run_id")
+
+    if pipeline_mode == "pyrosetta":
+        # PyRosetta flow: standalone mutate-then-dock loop (no NIM API needed)
+        n_candidates = int(payload.get("n_candidates", 8))
+        seed_base = int(payload.get("seed_base", 1000))
+        conda_env = str(payload.get("conda_env", "bio-tools"))
+        template_pdb = str(payload.get("template_pdb",
+            str(ROOT_DIR / "data" / "fold_test1_model_0.pdb")))
+        objective_mode = str(payload.get("objective_mode", "auto"))
+        top_k = int(payload.get("top_k", 5))
+        rosetta_ddg_max = float(payload.get("rosetta_ddg_max", -5.0))
+        rosetta_clash_max = int(payload.get("rosetta_clash_max", 10))
+        planner_mode = str(payload.get("planner_mode", "pyrosetta-only"))
+
+        cmd = [
+            sys.executable,
+            str(ROOT_DIR / "scripts" / "run_pyrosetta_flow.py"),
+            "--input", template_pdb,
+            "--max-iterations", str(max(1, max_iterations)),
+            "--n-candidates", str(max(1, n_candidates)),
+            "--seed-base", str(seed_base),
+            "--conda-env", conda_env,
+            "--objective-mode", objective_mode,
+            "--top-k", str(max(1, top_k)),
+            "--rosetta-ddg-max", str(rosetta_ddg_max),
+            "--rosetta-clash-max", str(rosetta_clash_max),
+            "--planner-mode", planner_mode,
+        ]
+        return cmd
+
+    # Default: NIM API pipeline
+    cmd = [
+        sys.executable,
+        str(ROOT_DIR / "run_pipeline_live.py"),
+        "--max-iterations",
+        str(max(1, max_iterations)),
+        "--llm-provider",
+        llm_provider,
+        "--llm-model",
+        llm_model,
+    ]
+    if llm_base_url:
+        cmd.extend(["--llm-base-url", str(llm_base_url)])
+    if llm_timeout is not None:
+        cmd.extend(["--llm-timeout", str(int(llm_timeout))])
+    if run_id:
+        cmd.extend(["--run-id", str(run_id)])
+    return cmd
+
+
+def _start_pipeline_process(payload: dict) -> dict:
+    global _run_process, _run_log_handle
+    with _process_lock:
+        if _run_process and _run_process.poll() is None:
+            return {"ok": False, "error": "already_running", "pid": _run_process.pid}
+
+        _run_log_path.parent.mkdir(parents=True, exist_ok=True)
+        cmd = _build_run_command(payload)
+        if _run_log_handle:
+            try:
+                _run_log_handle.close()
+            except OSError:
+                pass
+        _run_log_handle = _run_log_path.open("ab")
+        _run_process = subprocess.Popen(
+            cmd,
+            cwd=str(ROOT_DIR),
+            stdout=_run_log_handle,
+            stderr=subprocess.STDOUT,
+            creationflags=0,
+        )
+        return {"ok": True, "pid": _run_process.pid, "cmd": cmd, "log": str(_run_log_path)}
+
+
+def _stop_pipeline_process() -> dict:
+    global _run_process, _run_log_handle
+    with _process_lock:
+        if not _run_process or _run_process.poll() is not None:
+            return {"ok": False, "error": "not_running"}
+        _run_process.terminate()
+        try:
+            _run_process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _run_process.kill()
+        if _run_log_handle:
+            try:
+                _run_log_handle.close()
+            except OSError:
+                pass
+            _run_log_handle = None
+        return {"ok": True}
+
+
+def _pipeline_process_status() -> dict:
+    global _run_log_handle
+    with _process_lock:
+        if not _run_process:
+            return {"running": False, "pid": None}
+        if _run_process.poll() is not None and _run_log_handle:
+            try:
+                _run_log_handle.close()
+            except OSError:
+                pass
+            _run_log_handle = None
+        return {
+            "running": _run_process.poll() is None,
+            "pid": _run_process.pid,
+            "returncode": _run_process.poll(),
+            "log": str(_run_log_path),
+        }
 
 
 def _read_status() -> dict:
@@ -64,6 +190,8 @@ class StatusHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/api/status":
             self._send_json(_read_status())
+        elif self.path == "/api/run/status":
+            self._send_json(_pipeline_process_status())
         elif self.path == "/api/health":
             self._send_json({"status": "ok", "timestamp": time.time()})
         elif self.path.startswith("/api/images/"):
@@ -84,6 +212,14 @@ class StatusHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True})
             except (json.JSONDecodeError, OSError) as exc:
                 self.send_error(400, str(exc))
+        elif self.path == "/api/run/start":
+            payload = self._read_json_body()
+            if payload is None:
+                return
+            result = _start_pipeline_process(payload)
+            self._send_json(result)
+        elif self.path == "/api/run/stop":
+            self._send_json(_stop_pipeline_process())
         else:
             self.send_error(404, "Not Found")
 
@@ -105,6 +241,15 @@ class StatusHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _read_json_body(self) -> dict | None:
+        content_length = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(content_length) if content_length > 0 else b"{}"
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError as exc:
+            self.send_error(400, str(exc))
+            return None
 
     def _serve_image(self, rel_path: str) -> None:
         """Serve image files from the runs directory."""
@@ -141,6 +286,9 @@ def main() -> None:
     print(f"\033[36m[API Server]\033[0m Endpoints:")
     print(f"  GET  /api/status  - Pipeline status (frontend polls this)")
     print(f"  POST /api/status  - Update status (pipeline pushes here)")
+    print(f"  GET  /api/run/status  - Pipeline process status")
+    print(f"  POST /api/run/start  - Start pipeline run")
+    print(f"  POST /api/run/stop   - Stop current run")
     print(f"  GET  /api/health  - Health check")
     print()
 

@@ -79,8 +79,7 @@ SYSTEM_PROMPTS: Dict[str, str] = {
 # JSON Output Schemas (에이전트별 출력 형식 명세)
 # ---------------------------------------------------------------------------
 
-OUTPUT_SCHEMAS: Dict[str, str] = {
-    "planner": """{
+_PLANNER_SCHEMA_DEFAULT = """{
   "run_id": "string (e.g., 20260218_1430_iter01)",
   "iteration": "integer",
   "hypothesis": "string (falsifiable scientific hypothesis)",
@@ -103,7 +102,22 @@ OUTPUT_SCHEMAS: Dict[str, str] = {
   "changes_from_prev": [
     {"parameter": "string", "old_value": "any", "new_value": "any", "reason": "string"}
   ]
-}""",
+}"""
+
+_PLANNER_SCHEMA_PYROSETTA_ONLY = """{
+  "iteration": "integer",
+  "hypothesis": "string (1-2 sentence testable hypothesis about mutation strategy)",
+  "mutation_strategy": "string (e.g., hydrophobic core, charge optimization)",
+  "target_positions": ["integer (mutable position indices)"],
+  "expected_ddg_improvement": "string (e.g., 2-5 kcal/mol better)",
+  "changes_from_prev": [
+    {"parameter": "string", "old_value": "any", "new_value": "any", "reason": "string"}
+  ]
+}"""
+
+OUTPUT_SCHEMAS: Dict[str, str] = {
+    "planner": _PLANNER_SCHEMA_DEFAULT,
+    "planner_pyrosetta_only": _PLANNER_SCHEMA_PYROSETTA_ONLY,
     "critic": """{
   "overall_assessment": "string (1-2 sentence summary)",
   "failure_analysis": {
@@ -157,8 +171,10 @@ def get_system_prompt(agent_name: str, planner_mode: str = "default") -> str:
     return SYSTEM_PROMPTS.get(agent_name, "You are a helpful assistant.")
 
 
-def get_output_schema(agent_name: str) -> str:
+def get_output_schema(agent_name: str, planner_mode: str = "default") -> str:
     """에이전트 이름에 해당하는 JSON 출력 스키마를 반환한다."""
+    if agent_name == "planner" and planner_mode in {"pyrosetta_only", "pyrosetta-only"}:
+        return OUTPUT_SCHEMAS.get("planner_pyrosetta_only", "{}")
     return OUTPUT_SCHEMAS.get(agent_name, "{}")
 
 
@@ -222,7 +238,7 @@ def format_planner_prompt(
         "",
         "### Output Format",
         "Respond with a JSON object matching this schema:",
-        f"```json\n{get_output_schema('planner')}\n```",
+        f"```json\n{get_output_schema('planner', planner_mode)}\n```",
     ])
 
     return "\n".join(lines)

@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 # Default configuration
 # ---------------------------------------------------------------------------
 
-DEFAULT_MODEL = "qwen3:8b"
+DEFAULT_MODEL = "gemma3:1b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_VLLM_URL = "http://localhost:8000"
 DEFAULT_TEMPERATURE = 0.3
@@ -288,7 +288,7 @@ def create_provider(config: Optional[Dict[str, Any]] = None) -> LLMProvider:
     Config structure (pipeline_config.yaml):
         llm:
           provider: "ollama" | "vllm" | "none"
-          model: "qwen3:8b"
+          model: "gemma3:1b"
           base_url: "http://localhost:11434"
           api_key: null
           timeout: 60
