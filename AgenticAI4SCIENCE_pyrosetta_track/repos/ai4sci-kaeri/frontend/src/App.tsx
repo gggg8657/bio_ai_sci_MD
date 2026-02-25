@@ -1,4 +1,4 @@
-import { FlaskConical, Wifi, WifiOff, Cpu } from 'lucide-react'
+import { FlaskConical, Wifi, WifiOff, Cpu, History, ChevronDown } from 'lucide-react'
 import { PipelineStatus } from './components/PipelineStatus'
 import { AgentMonitor } from './components/AgentMonitor'
 import { CandidateTable } from './components/CandidateTable'
@@ -6,6 +6,7 @@ import { QCGateChart } from './components/QCGateChart'
 import { ConvergenceGraph } from './components/ConvergenceGraph'
 import { RiskMatrix } from './components/RiskMatrix'
 import { VisualizationPanel } from './components/VisualizationPanel'
+import { useState } from 'react'
 import type { TimelineEvent, VisualizationImage } from './types'
 import { usePipelineStatus } from './hooks/usePipelineStatus'
 import { PIPELINE_STEPS, AGENTS, CANDIDATES, QC_GATES, CONVERGENCE_DATA, CURRENT_ITERATION, TOTAL_ITERATIONS } from './data/mockData'
@@ -98,15 +99,32 @@ function App() {
               <span className="text-slate-300 font-mono font-medium">ddG &le; -8.5</span>
             </div>
 
+            {/* Run history selector */}
+            {live.archivedRuns.length > 0 && (
+              <RunSelector
+                runs={live.archivedRuns}
+                currentRunId={live.viewingArchive ?? (isLive ? live.runId : null)}
+                isViewingArchive={!!live.viewingArchive}
+                onSwitch={live.switchRun}
+              />
+            )}
+
             {/* Connection status */}
             <div className={`flex items-center gap-2 border rounded-full px-3 py-1.5 ${
-              isLive
-                ? 'bg-slate-900 border-green-500/30'
-                : live.connected
-                  ? 'bg-slate-900 border-yellow-500/30'
-                  : 'bg-slate-900 border-slate-700'
+              live.viewingArchive
+                ? 'bg-slate-900 border-amber-500/30'
+                : isLive
+                  ? 'bg-slate-900 border-green-500/30'
+                  : live.connected
+                    ? 'bg-slate-900 border-yellow-500/30'
+                    : 'bg-slate-900 border-slate-700'
             }`}>
-              {isLive ? (
+              {live.viewingArchive ? (
+                <>
+                  <History className="w-3 h-3 text-amber-400" />
+                  <span className="text-amber-400 font-semibold text-[11px]">Archive</span>
+                </>
+              ) : isLive ? (
                 <>
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
@@ -251,24 +269,146 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
 
   return (
     <div className="space-y-3">
-      {iterations.map(iter => (
-        <details key={iter} className="border border-slate-800 rounded-lg p-3" open={iter === iterations[iterations.length - 1]}>
-          <summary className="cursor-pointer text-xs text-slate-300 font-semibold mb-2">
-            Iteration {iter}
-          </summary>
-          <div className="space-y-1.5 mt-2">
-            {grouped[iter].map((event, idx) => (
-              <div key={`${event.ts}-${idx}`} className="flex items-center gap-2 text-xs">
-                <span className={`px-2 py-0.5 rounded-full border font-semibold ${eventPill(event.status)}`}>
-                  {event.status.toUpperCase()}
+      {iterations.map(iter => {
+        const iterEvents = grouped[iter]
+        // Separate parent events from refine children (rosetta.refine.{cid})
+        const parentEvents: TimelineEvent[] = []
+        const refineChildren: TimelineEvent[] = []
+        for (const ev of iterEvents) {
+          if (ev.stage.startsWith('rosetta.refine.')) {
+            refineChildren.push(ev)
+          } else {
+            parentEvents.push(ev)
+          }
+        }
+
+        // Count refine child statuses for summary
+        const nDone = refineChildren.filter(c => c.status === 'completed').length
+        const nFailed = refineChildren.filter(c => c.status === 'failed').length
+        const nRunning = refineChildren.filter(c => c.status === 'running').length
+        const nTotal = refineChildren.length
+
+        return (
+          <details key={iter} className="border border-slate-800 rounded-lg p-3" open={iter === iterations[iterations.length - 1]}>
+            <summary className="cursor-pointer text-xs text-slate-300 font-semibold mb-2">
+              Iteration {iter}
+              {nTotal > 0 && (
+                <span className="ml-2 text-[10px] text-slate-500 font-normal">
+                  ({nDone}/{nTotal} docked{nFailed > 0 ? `, ${nFailed} failed` : ''}{nRunning > 0 ? `, ${nRunning} running` : ''})
                 </span>
-                <span className="text-slate-300 font-mono">{event.stage}</span>
-                {event.message && <span className="text-slate-500 truncate">{event.message}</span>}
-              </div>
-            ))}
-          </div>
-        </details>
-      ))}
+              )}
+            </summary>
+            <div className="space-y-1 mt-2">
+              {parentEvents.map((event, idx) => {
+                const isRefineParent = event.stage === 'rosetta.refine'
+                return (
+                  <div key={`${event.ts}-${idx}`}>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-slate-700 select-none">├─</span>
+                      <span className={`px-2 py-0.5 rounded-full border font-semibold text-[10px] ${eventPill(event.status)}`}>
+                        {event.status.toUpperCase()}
+                      </span>
+                      <span className="text-slate-300 font-mono">{event.stage}</span>
+                      {event.message && <span className="text-slate-500 truncate max-w-[400px]">{event.message}</span>}
+                    </div>
+                    {/* Render refine children as tree branches */}
+                    {isRefineParent && refineChildren.length > 0 && (
+                      <div className="ml-6 mt-1 space-y-0.5">
+                        {refineChildren.map((child, cidx) => {
+                          const candId = child.stage.replace('rosetta.refine.', '')
+                          const isLast = cidx === refineChildren.length - 1
+                          return (
+                            <div key={`${child.ts}-${cidx}`} className="flex items-center gap-2 text-xs">
+                              <span className="text-slate-700 select-none">{isLast ? '└─' : '├─'}</span>
+                              <span className={`px-1.5 py-0.5 rounded-full border font-semibold text-[9px] ${eventPill(child.status)}`}>
+                                {child.status === 'completed' ? '✓' : child.status === 'failed' ? '✗' : child.status === 'running' ? '⟳' : '·'}
+                              </span>
+                              <span className="text-slate-400 font-mono text-[10px]">{candId}</span>
+                              {child.message && (
+                                <span className={`truncate max-w-[350px] text-[10px] ${
+                                  child.status === 'failed' ? 'text-red-400' : child.status === 'completed' ? 'text-green-400/70' : 'text-slate-500'
+                                }`}>
+                                  {child.message.replace(`${candId}: `, '')}
+                                </span>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </details>
+        )
+      })}
+    </div>
+  )
+}
+
+function RunSelector({
+  runs,
+  currentRunId,
+  isViewingArchive,
+  onSwitch,
+}: {
+  runs: { run_id: string; started_at: string; iteration: number; total_iterations: number; n_candidates: number; best_ddg: number | null }[]
+  currentRunId: string | null
+  isViewingArchive: boolean
+  onSwitch: (runId: string | null) => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="hidden md:flex items-center gap-1.5 bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-300 transition-colors"
+      >
+        <History className="w-3 h-3 text-slate-400" />
+        <span className="font-medium">Runs ({runs.length})</span>
+        <ChevronDown className="w-3 h-3 text-slate-500" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl overflow-hidden">
+          {/* Back to live */}
+          <button
+            onClick={() => { onSwitch(null); setOpen(false) }}
+            className={`w-full text-left px-3 py-2 text-xs border-b border-slate-800 transition-colors ${
+              !isViewingArchive
+                ? 'bg-green-500/10 text-green-300'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <span className="font-semibold">Live Run</span>
+            {!isViewingArchive && <span className="ml-2 text-green-400 text-[10px]">(viewing)</span>}
+          </button>
+          {/* Archived runs */}
+          {runs.map(run => {
+            const isCurrent = isViewingArchive && currentRunId === run.run_id
+            return (
+              <button
+                key={run.run_id}
+                onClick={() => { onSwitch(run.run_id); setOpen(false) }}
+                className={`w-full text-left px-3 py-2 text-xs border-b border-slate-800/50 transition-colors ${
+                  isCurrent ? 'bg-amber-500/10 text-amber-200' : 'text-slate-400 hover:bg-slate-800'
+                }`}
+              >
+                <div className="flex justify-between items-center">
+                  <span className="font-mono font-medium">{run.run_id}</span>
+                  {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
+                </div>
+                <div className="flex gap-3 mt-0.5 text-[10px] text-slate-500">
+                  <span>iter {run.iteration}/{run.total_iterations}</span>
+                  <span>{run.n_candidates} candidates</span>
+                  {run.best_ddg != null && <span>best: {run.best_ddg.toFixed(1)}</span>}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

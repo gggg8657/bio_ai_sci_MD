@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,11 @@ from typing import Any, Dict, List, Optional
 STATUS_FILE = Path(os.environ.get(
     "PIPELINE_STATUS_FILE",
     "/tmp/ag_pipeline_status.json",
+))
+
+ARCHIVE_DIR = Path(os.environ.get(
+    "PIPELINE_ARCHIVE_DIR",
+    "runs/pyrosetta_flow/archives",
 ))
 
 # Default pipeline steps matching the frontend's expected structure
@@ -72,8 +78,11 @@ class StatusEmitter:
         total_iterations: int = 5,
         status_file: Optional[Path] = None,
         llm_model: str = "NoneProvider (rule-based)",
+        archive_dir: Optional[Path] = None,
     ) -> None:
         self._file = status_file or STATUS_FILE
+        self._archive_dir = archive_dir or ARCHIVE_DIR
+        self._archive_previous_run()
         self._state: Dict[str, Any] = {
             "run_id": run_id,
             "started_at": datetime.now(timezone.utc).isoformat(),
@@ -95,6 +104,7 @@ class StatusEmitter:
             "best_candidate": None,
             "molecules": [],
             "visualization_images": [],
+            "baseline": None,
             "completed": False,
         }
         self.flush()
@@ -169,8 +179,18 @@ class StatusEmitter:
     # ── Candidate / QC updates ────────────────────────────────────────────
 
     def set_candidates(self, candidates: List[Dict[str, Any]]) -> None:
-        """Replace the full candidate list."""
-        self._state["candidates"] = candidates
+        """Accumulate candidates across iterations, re-ranking by ddG."""
+        existing = self._state.get("candidates", [])
+        existing_ids = {c["id"] for c in existing}
+        for c in candidates:
+            if c["id"] not in existing_ids:
+                existing.append(c)
+                existing_ids.add(c["id"])
+        # Re-rank by ddG ascending (lower is better)
+        existing.sort(key=lambda x: float(x.get("ddG", 999.0)))
+        for idx, c in enumerate(existing):
+            c["rank"] = idx + 1
+        self._state["candidates"] = existing
         self.flush()
 
     def set_historical_candidates(self, candidates: List[Dict[str, Any]]) -> None:
@@ -197,6 +217,11 @@ class StatusEmitter:
             "topCandidates": top_candidates,
             "converged": converged,
         })
+        self.flush()
+
+    def set_baseline(self, baseline: Dict[str, Any]) -> None:
+        """Set baseline (reference) refinement results for comparison."""
+        self._state["baseline"] = baseline
         self.flush()
 
     def set_best_candidate(self, candidate: Dict[str, Any]) -> None:
@@ -305,6 +330,36 @@ class StatusEmitter:
         self.flush()
 
     def set_completed(self) -> None:
-        """Mark the pipeline as completed."""
+        """Mark the pipeline as completed and save archive snapshot."""
         self._state["completed"] = True
         self.flush()
+        self._save_archive()
+
+    # ── Archival ─────────────────────────────────────────────────────────
+
+    def _archive_previous_run(self) -> None:
+        """If previous status file has a completed run, archive it before overwriting."""
+        if not self._file.exists():
+            return
+        try:
+            prev = json.loads(self._file.read_text(encoding="utf-8"))
+            if prev.get("completed") and prev.get("run_id"):
+                self._archive_dir.mkdir(parents=True, exist_ok=True)
+                archive_path = self._archive_dir / f'{prev["run_id"]}_dashboard.json'
+                if not archive_path.exists():
+                    archive_path.write_text(
+                        json.dumps(prev, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    def _save_archive(self) -> None:
+        """Save current completed run to archive directory."""
+        run_id = self._state.get("run_id", "unknown")
+        self._archive_dir.mkdir(parents=True, exist_ok=True)
+        archive_path = self._archive_dir / f"{run_id}_dashboard.json"
+        archive_path.write_text(
+            json.dumps(self._state, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )

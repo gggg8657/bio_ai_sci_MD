@@ -83,26 +83,18 @@ export const AGENTS: Agent[] = [
 function makeCandidates(): Candidate[] {
   const candidates: Candidate[] = []
   for (let i = 0; i < 50; i++) {
-    const pLDDT = randomInRange(60, 95, 1)
-    const dockScore = randomInRange(-12, -4, 2)
-    const ddG = randomInRange(-9, -2, 2)
-    const lDDT = randomInRange(0.55, 0.92, 3)
-    const selectivity = randomInRange(-30, -5, 1)
-    const finalScore = randomInRange(0.3, 0.95, 3)
+    const ddG = randomInRange(-45, -10, 2)
+    const totalScore = randomInRange(-700, -300, 1)
+    const clashScore = randomInRange(0, 25, 1)
+    const finalScore = Math.round(-ddG * 100) / 100
 
-    const gatePass =
-      pLDDT >= 75 &&
-      dockScore <= -7.5 &&
-      ddG <= -5 &&
-      selectivity <= -10.0
+    const gatePass = ddG <= -5 && clashScore <= 10
 
     let failReason: string | undefined
     if (!gatePass) {
       const reasons: string[] = []
-      if (pLDDT < 75) reasons.push(`pLDDT ${pLDDT} < 75`)
-      if (dockScore > -7.5) reasons.push(`Dock ${dockScore} > -7.5`)
       if (ddG > -5) reasons.push(`ddG ${ddG} > -5`)
-      if (selectivity > -10.0) reasons.push(`Selectivity ${selectivity} > -10.0`)
+      if (clashScore > 10) reasons.push(`Clash ${clashScore} > 10`)
       failReason = reasons.join('; ')
     }
 
@@ -110,18 +102,16 @@ function makeCandidates(): Candidate[] {
       rank: i + 1,
       id: `SSTR2-P${String(i + 1).padStart(3, '0')}`,
       sequence: generateSequence(12 + Math.floor(Math.random() * 6)),
-      pLDDT,
-      dockScore,
       ddG,
-      lDDT,
-      selectivity,
+      totalScore,
+      clashScore,
       finalScore,
       result: gatePass ? 'PASS' : 'FAIL',
       failReason,
     })
   }
   return candidates
-    .sort((a, b) => b.finalScore - a.finalScore)
+    .sort((a, b) => a.ddG - b.ddG)
     .map((c, idx) => ({ ...c, rank: idx + 1 }))
 }
 
@@ -129,10 +119,8 @@ export const CANDIDATES: Candidate[] = makeCandidates()
 
 // ─── QC Gates ─────────────────────────────────────────────────────────────────
 export const QC_GATES: QCGate[] = [
-  { name: 'Gate 1', criterion: 'pLDDT ≥ 75', passed: 38, failed: 12, total: 50 },
-  { name: 'Gate 2', criterion: 'Top 20% Docking', passed: 28, failed: 10, total: 38 },
-  { name: 'Gate 3', criterion: 'ddG ≤ -5', passed: 19, failed: 9, total: 28 },
-  { name: 'Gate 4', criterion: 'Selectivity', passed: 14, failed: 5, total: 19 },
+  { name: 'Rosetta ddG', criterion: 'ddG ≤ -5.0 kcal/mol', passed: 32, failed: 18, total: 50 },
+  { name: 'Rosetta Clash', criterion: 'Clash ≤ 10 REU', passed: 28, failed: 4, total: 32 },
 ]
 
 // ─── Convergence Data ─────────────────────────────────────────────────────────

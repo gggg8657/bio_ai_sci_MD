@@ -58,14 +58,47 @@ def _read_status() -> dict:
         return {"error": str(exc), "connected": False}
 
 
+ARCHIVE_DIR = Path(os.environ.get(
+    "PIPELINE_ARCHIVE_DIR",
+    str(Path(__file__).parent.parent / "runs" / "pyrosetta_flow" / "archives"),
+))
+
+
+def _list_archived_runs() -> dict:
+    """List all archived dashboard snapshots."""
+    if not ARCHIVE_DIR.exists():
+        return {"runs": []}
+    runs = []
+    for f in sorted(ARCHIVE_DIR.glob("*_dashboard.json"), reverse=True):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            runs.append({
+                "run_id": data.get("run_id", f.stem),
+                "started_at": data.get("started_at", ""),
+                "completed": data.get("completed", False),
+                "iteration": data.get("iteration", 0),
+                "total_iterations": data.get("total_iterations", 0),
+                "n_candidates": len(data.get("candidates", [])),
+                "best_ddg": min((c.get("ddG", 999) for c in data.get("candidates", [])), default=None),
+            })
+        except (json.JSONDecodeError, OSError):
+            continue
+    return {"runs": runs}
+
+
 class StatusHandler(BaseHTTPRequestHandler):
-    """Handles GET /api/status and POST /api/status."""
+    """Handles GET /api/status, POST /api/status, GET /api/runs."""
 
     def do_GET(self) -> None:
         if self.path == "/api/status":
             self._send_json(_read_status())
         elif self.path == "/api/health":
             self._send_json({"status": "ok", "timestamp": time.time()})
+        elif self.path == "/api/runs":
+            self._send_json(_list_archived_runs())
+        elif self.path.startswith("/api/runs/"):
+            run_id = self.path[len("/api/runs/"):]
+            self._serve_archived_run(run_id)
         elif self.path.startswith("/api/images/"):
             self._serve_image(self.path[len("/api/images/"):])
         else:
@@ -105,6 +138,18 @@ class StatusHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _serve_archived_run(self, run_id: str) -> None:
+        """Serve a specific archived run dashboard."""
+        archive_path = ARCHIVE_DIR / f"{run_id}_dashboard.json"
+        if not archive_path.exists():
+            self.send_error(404, f"Run {run_id} not found")
+            return
+        try:
+            data = json.loads(archive_path.read_text(encoding="utf-8"))
+            self._send_json(data)
+        except (json.JSONDecodeError, OSError) as exc:
+            self.send_error(500, str(exc))
 
     def _serve_image(self, rel_path: str) -> None:
         """Serve image files from the runs directory."""

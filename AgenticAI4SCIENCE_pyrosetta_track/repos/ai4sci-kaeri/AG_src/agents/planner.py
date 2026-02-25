@@ -289,6 +289,14 @@ class PlannerAgent(BaseAgent):
         if "custom_gates" in constraints:
             gates.update(constraints["custom_gates"])
 
+        # Default empty mutation guidance for rule-based fallback
+        params["mutation_guidance"] = {
+            "focus_positions": [],
+            "suggested_mutations": {},
+            "n_guided": 0,
+            "strategy": "random",
+        }
+
         steps = [
             StepConfig(
                 step_id=s["step_id"],
@@ -373,6 +381,14 @@ class PlannerAgent(BaseAgent):
         params = copy.deepcopy(prev_plan.parameters if prev_plan else _DEFAULT_PARAMETERS)
         gates = copy.deepcopy(prev_plan.gates if prev_plan else _DEFAULT_GATES)
         changes_applied: list[str] = []
+
+        # Default empty mutation guidance for rule-based fallback
+        params["mutation_guidance"] = {
+            "focus_positions": [],
+            "suggested_mutations": {},
+            "n_guided": 0,
+            "strategy": "random",
+        }
 
         # Critic 제안 변경사항 적용 (최대 2개 제한)
         proposed = critic_feedback.get("proposed_changes", [])
@@ -540,6 +556,8 @@ class PlannerAgent(BaseAgent):
             params = copy.deepcopy(_DEFAULT_PARAMETERS)
             if "parameters" in result:
                 params.update(result["parameters"])
+            if "mutation_guidance" in result:
+                params["mutation_guidance"] = result["mutation_guidance"]
 
             steps = [
                 StepConfig(

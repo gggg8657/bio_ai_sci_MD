@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import random
+import shutil
 import statistics
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -16,7 +19,7 @@ except ModuleNotFoundError:  # pragma: no cover
 
 from AG_src.agents.critic import ScientistCriticAgent
 from AG_src.agents.planner import PlannerAgent
-from AG_src.agents.qc_ranker import Candidate, QCRankerAgent
+from AG_src.agents.qc_ranker import Candidate, PYROSETTA_ONLY_WEIGHTS, QCRankerAgent
 from AG_src.agents.reporter import ReporterAgent
 from AG_src.llm import create_provider
 from backend.status_emitter import StatusEmitter
@@ -24,6 +27,7 @@ from backend.status_emitter import StatusEmitter
 from .adapter import (
     candidate_to_dict,
     choose_objective_mode,
+    generate_guided_mutant,
     generate_random_mutant,
     notebook_mapping,
     validate_config,
@@ -66,13 +70,13 @@ def _candidate_to_qc(candidate: CandidateResult, seq_id: int, objective_mode: st
         backbone_id=0,
         seq_id=seq_id,
         sequence=candidate.sequence,
-        plddt_mean=85.0 if objective_mode == "ddg_only" else 80.0,
-        plddt_interface=82.0 if objective_mode == "ddg_only" else 78.0,
-        dock_score=-8.0 - min(0.0, candidate.ddg) * 0.1,
+        plddt_mean=0.0,     # Not available in PyRosetta-only mode
+        plddt_interface=0.0, # Not available in PyRosetta-only mode
+        dock_score=0.0,      # Not available in PyRosetta-only mode
         ddg=candidate.ddg,
         clash_count=int(candidate.clash_score),
         constraint_violations=0,
-        lddt=0.75,
+        lddt=0.0,            # Not available in PyRosetta-only mode
     )
 
 
@@ -106,20 +110,27 @@ def _summarize_iteration(
     )
 
 
-def _emit_candidates(emitter: StatusEmitter, candidates: List[CandidateResult]) -> None:
+def _emit_candidates(
+    emitter: StatusEmitter,
+    candidates: List[CandidateResult],
+    ddg_threshold: float = -5.0,
+) -> None:
     emitter.set_candidates(
         [
             {
                 "rank": idx + 1,
                 "id": c.candidate_id,
                 "sequence": c.sequence,
-                "pLDDT": 85.0 if c.objective_mode == "ddg_only" else 80.0,
-                "dockScore": round(-8.0 - min(0.0, c.ddg) * 0.1, 3),
                 "ddG": round(c.ddg, 3),
-                "lDDT": 0.75,
-                "selectivity": 0.0,
+                "totalScore": round(c.total_score, 3),
+                "clashScore": round(c.clash_score, 1),
                 "finalScore": round(-c.ddg, 3),
-                "result": "PASS" if c.selected else "FAIL",
+                "result": (
+                    "PASS" if c.selected else
+                    "PASS" if (c.ddg <= ddg_threshold and c.ddg < 900) else
+                    "FAIL"
+                ),
+                "failReason": c.fail_reason if c.fail_reason else "",
             }
             for idx, c in enumerate(sorted(candidates, key=lambda x: x.ddg))
         ]
@@ -144,23 +155,64 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
     planner = PlannerAgent(llm_provider=llm, planner_mode=config.planner_mode)
     critic = ScientistCriticAgent(llm_provider=llm)
     reporter = ReporterAgent(runs_base_dir=str(repo_root / config.output_dir), llm_provider=llm)
-    qcranker = QCRankerAgent(llm_provider="none")
+    qcranker = QCRankerAgent(weights=PYROSETTA_ONLY_WEIGHTS, llm_provider="none")
     emitter.set_historical_candidates(build_historical_candidates(load_experiment_records(exp_log_path)))
 
     t_baseline = emitter.start_step("step06")
     t_prepare0 = emitter.start_rosetta_substep("step06_prepare")
-    emitter.append_timeline_event(0, "rosetta.prepare", "running", "Preparing baseline reference pose")
+    n_baseline_trials = 3
+    emitter.append_timeline_event(0, "rosetta.prepare", "running", f"Preparing baseline ({n_baseline_trials} trials, best-of)")
     baseline_out = flow_dir / "baseline_refined.pdb"
     baseline: Dict[str, Any] = {}
     try:
-        baseline = _run_script(
-            flexpep_script,
-            ["--input", config.template_pdb, "--output", str(baseline_out), "--protocol", "flexpep_refine"],
-            config.conda_env,
-            repo_root,
-        )
+        # Run multiple baseline refinements and pick best by ddG
+        best_baseline: Dict[str, Any] = {}
+        best_baseline_ddg = float("inf")
+        for trial_idx in range(n_baseline_trials):
+            trial_out = flow_dir / f"baseline_trial_{trial_idx}.pdb"
+            trial_result = _run_script(
+                flexpep_script,
+                [
+                    "--input", config.template_pdb,
+                    "--output", str(trial_out),
+                    "--protocol", "flexpep_refine",
+                    "--peptide-chain", str(config.peptide_chain),
+                ],
+                config.conda_env,
+                repo_root,
+            )
+            trial_ddg = float(trial_result.get("ddg", 999.0))
+            print(f"  [baseline] trial {trial_idx + 1}/{n_baseline_trials}: ddG={trial_ddg:.3f} total={float(trial_result.get('total_score', 0)):.3f}", file=sys.stderr)
+            if trial_ddg < best_baseline_ddg:
+                best_baseline_ddg = trial_ddg
+                best_baseline = trial_result
+                # Copy best trial PDB to canonical baseline path
+                shutil.copy2(str(trial_out), str(baseline_out))
+        baseline = best_baseline
         emitter.complete_rosetta_substep("step06_prepare", t_prepare0)
-        emitter.append_timeline_event(0, "rosetta.prepare", "completed", "Baseline reference ready")
+        emitter.append_timeline_event(0, "rosetta.prepare", "completed", f"Baseline ready (best of {n_baseline_trials}: ddG={best_baseline_ddg:.1f})")
+        baseline_ddg = float(baseline.get("ddg", 0.0))
+        baseline_total = float(baseline.get("total_score", 0.0))
+        baseline_clash = float(baseline.get("clash_score", 0.0))
+        emitter.set_baseline({
+            "sequence": config.original_sequence,
+            "pdb": str(baseline_out),
+            "ddg": baseline_ddg,
+            "total_score": baseline_total,
+            "clash_score": baseline_clash,
+        })
+        # Add baseline as reference candidate in the ranking table
+        emitter.set_candidates([{
+            "rank": 0,
+            "id": "baseline_SST14",
+            "sequence": config.original_sequence,
+            "ddG": round(baseline_ddg, 3),
+            "totalScore": round(baseline_total, 3),
+            "clashScore": round(baseline_clash, 1),
+            "finalScore": round(-baseline_ddg, 3),
+            "result": "REF",
+            "failReason": "",
+        }])
         emitter.complete_step("step06", t_baseline)
     except Exception as exc:
         emitter.fail_rosetta_substep("step06_prepare", t_prepare0)
@@ -184,13 +236,24 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
         emitter.append_timeline_event(iteration, "planner", "running", "Planner generating hypothesis")
         emitter.update_agent("planner", status="active", message=f"Iteration {iteration} planning")
+        prev_results = {"objective_mode": objective_mode}
+        if final_selected:
+            prev_results["top_candidates"] = [
+                {"sequence": c.sequence, "ddg": c.ddg, "id": c.candidate_id}
+                for c in sorted(final_selected, key=lambda x: x.ddg)[:5]
+            ]
+            prev_results["best_ddg"] = min(c.ddg for c in final_selected)
         plan = planner.execute(
             {
                 "iteration": iteration,
                 "receptor_config": {"name": "SSTR2", "chain": "A"},
-                "constraints": {"max_iterations": config.max_iterations},
+                "constraints": {
+                    "max_iterations": config.max_iterations,
+                    "reference_sequence": config.original_sequence,
+                    "design_positions": config.design_positions,
+                },
                 "critic_feedback": critic_feedback,
-                "previous_results": {"objective_mode": objective_mode},
+                "previous_results": prev_results,
             }
         ).get("plan")
         hypothesis = getattr(plan, "hypothesis", f"Iteration {iteration} mutate->dock optimization")
@@ -222,14 +285,25 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
         emitter.append_timeline_event(iteration, "rosetta.mutate", "running", "Generating peptide mutants")
         try:
             candidate_jobs: List[Dict[str, Any]] = []
+            guidance = getattr(plan, "parameters", {}).get("mutation_guidance", {})
+            n_guided = min(guidance.get("n_guided", config.n_candidates), config.n_candidates)
+
             for idx in range(1, config.n_candidates + 1):
                 mutant = config.original_sequence
                 for trial in range(20):
-                    proposal = generate_random_mutant(
-                        config.original_sequence,
-                        config.design_positions,
-                        rng=random.Random(config.seed_base + iteration * 1000 + idx * 100 + trial),
-                    )
+                    if idx <= n_guided and guidance.get("focus_positions"):
+                        proposal = generate_guided_mutant(
+                            config.original_sequence,
+                            config.design_positions,
+                            guidance,
+                            rng=random.Random(config.seed_base + iteration * 1000 + idx * 100 + trial),
+                        )
+                    else:
+                        proposal = generate_random_mutant(
+                            config.original_sequence,
+                            config.design_positions,
+                            rng=random.Random(config.seed_base + iteration * 1000 + idx * 100 + trial),
+                        )
                     if proposal not in seen_sequences:
                         mutant = proposal
                         seen_sequences.add(proposal)
@@ -251,10 +325,25 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             )
 
             t_refine = emitter.start_rosetta_substep("step06_refine")
-            emitter.append_timeline_event(iteration, "rosetta.refine", "running", "Running FlexPepDock refinement")
+            n_jobs = len(candidate_jobs)
+            max_workers = min(n_jobs, config.max_parallel_workers, os.cpu_count() or 4)
+            emitter.append_timeline_event(
+                iteration, "rosetta.refine", "running",
+                f"Running FlexPepDock refinement ({n_jobs} candidates, {max_workers} parallel workers)",
+            )
+
+            # Emit per-candidate "running" events
+            for job in candidate_jobs:
+                cid = f"iter{iteration:02d}_cand{int(job['idx']):03d}"
+                emitter.append_timeline_event(
+                    iteration, f"rosetta.refine.{cid}", "running",
+                    f"{cid}: {job['mutant']}",
+                )
 
             iteration_failures: List[str] = []
-            for job in candidate_jobs:
+            completed_count = 0
+
+            def _dock_one(job: Dict[str, Any]) -> CandidateResult:
                 idx = int(job["idx"])
                 mutant = str(job["mutant"])
                 out_pdb = Path(job["out_pdb"])
@@ -263,54 +352,62 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                     result = _run_script(
                         flexpep_script,
                         [
-                            "--input",
-                            config.template_pdb,
-                            "--output",
-                            str(out_pdb),
-                            "--protocol",
-                            "flexpep_refine",
-                            "--reference-complex",
-                            config.template_pdb,
-                            "--target-sequence",
-                            mutant,
-                            "--peptide-chain",
-                            str(config.peptide_chain),
+                            "--input", config.template_pdb,
+                            "--output", str(out_pdb),
+                            "--protocol", "flexpep_refine",
+                            "--reference-complex", config.template_pdb,
+                            "--target-sequence", mutant,
+                            "--peptide-chain", str(config.peptide_chain),
                         ],
                         config.conda_env,
                         repo_root,
                     )
-                    candidates.append(
-                        CandidateResult(
-                            iteration=iteration,
-                            candidate_id=candidate_id,
-                            sequence=mutant,
-                            ddg=float(result.get("ddg", 0.0)),
-                            total_score=float(result.get("total_score", 0.0)),
-                            clash_score=float(result.get("clash_score", 0.0)),
-                            objective_mode=objective_mode,
-                        )
+                    return CandidateResult(
+                        iteration=iteration,
+                        candidate_id=candidate_id,
+                        sequence=mutant,
+                        ddg=float(result.get("ddg", 0.0)),
+                        total_score=float(result.get("total_score", 0.0)),
+                        clash_score=float(result.get("clash_score", 0.0)),
+                        objective_mode=objective_mode,
                     )
                 except Exception as cand_exc:
-                    failure_msg = f"{candidate_id} refine failed: {cand_exc}"
-                    iteration_failures.append(failure_msg)
-                    candidates.append(
-                        CandidateResult(
-                            iteration=iteration,
-                            candidate_id=candidate_id,
-                            sequence=mutant,
-                            ddg=999.0,
-                            total_score=999.0,
-                            clash_score=999.0,
-                            objective_mode=objective_mode,
-                            fail_reason=str(cand_exc),
+                    return CandidateResult(
+                        iteration=iteration,
+                        candidate_id=candidate_id,
+                        sequence=mutant,
+                        ddg=999.0,
+                        total_score=999.0,
+                        clash_score=999.0,
+                        objective_mode=objective_mode,
+                        fail_reason=str(cand_exc),
+                    )
+
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                future_to_job = {
+                    executor.submit(_dock_one, job): job for job in candidate_jobs
+                }
+                for future in as_completed(future_to_job):
+                    cand_result = future.result()
+                    candidates.append(cand_result)
+                    completed_count += 1
+                    cid = cand_result.candidate_id
+
+                    if cand_result.fail_reason:
+                        failure_msg = f"{cid} refine failed: {cand_result.fail_reason}"
+                        iteration_failures.append(failure_msg)
+                        emitter.append_timeline_event(
+                            iteration, f"rosetta.refine.{cid}", "failed",
+                            f"{cid}: FAILED ({cand_result.fail_reason[:120]})",
                         )
-                    )
-                    emitter.append_timeline_event(
-                        iteration,
-                        "rosetta.refine_candidate",
-                        "failed",
-                        failure_msg[:240],
-                    )
+                    else:
+                        emitter.append_timeline_event(
+                            iteration, f"rosetta.refine.{cid}", "completed",
+                            f"{cid}: ddG={cand_result.ddg:.2f} seq={cand_result.sequence}",
+                        )
+
+                    # Stream completed candidate to UI immediately
+                    _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max)
 
             emitter.complete_rosetta_substep("step06_refine", t_refine)
             if iteration_failures:
@@ -367,13 +464,13 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
         qc_candidates = [_candidate_to_qc(c, i + 1, objective_mode) for i, c in enumerate(candidates)]
         thresholds = {
             "gates_enabled": {
-                "plddt": objective_mode != "ddg_only",
-                "docking": objective_mode != "ddg_only",
-                "rosetta": True,
-                "selectivity": False,
+                "plddt": False,       # ESMFold 필요 → OFF
+                "docking": False,     # DiffDock/Boltz2 필요 → OFF
+                "rosetta": True,      # 로컬 PyRosetta → ON
+                "selectivity": False, # off-target 구조 필요 → OFF
             },
             "rosetta_ddg_max": config.rosetta_ddg_max,
-            "rosetta_clash_max": config.rosetta_clash_max if objective_mode != "ddg_only" else 999,
+            "rosetta_clash_max": config.rosetta_clash_max,
             "rosetta_constraint_violations_max": 0,
             "ranking_mode": "ddg_primary",
             "top_k_by_ddg": config.top_k,
@@ -401,7 +498,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 c.selected = True
                 selected.append(c)
 
-        _emit_candidates(emitter, candidates)
+        _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max)
         now_iso = datetime.now(timezone.utc).isoformat()
         run_records.extend(
             [
@@ -413,12 +510,9 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                     "candidate_id": c.candidate_id,
                     "sequence": c.sequence,
                     "ddg": c.ddg,
+                    "total_score": c.total_score,
                     "clash": c.clash_score,
                     "selected": c.selected,
-                    "plddt": 85.0 if c.objective_mode == "ddg_only" else 80.0,
-                    "dock_score": round(-8.0 - min(0.0, c.ddg) * 0.1, 3),
-                    "lddt": 0.75,
-                    "selectivity": 0.0,
                     "final_score": round(-c.ddg, 3),
                     "error_summary": c.fail_reason,
                     "ts": now_iso,
@@ -583,8 +677,8 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             {
                 "id": best.candidate_id,
                 "sequence": best.sequence,
-                "plddt": 85.0 if best.objective_mode == "ddg_only" else 80.0,
-                "dockScore": round(-8.0 - min(0.0, best.ddg) * 0.1, 3),
+                "ddG": round(best.ddg, 3),
+                "totalScore": round(best.total_score, 3),
             }
         )
     emitter.set_completed()
