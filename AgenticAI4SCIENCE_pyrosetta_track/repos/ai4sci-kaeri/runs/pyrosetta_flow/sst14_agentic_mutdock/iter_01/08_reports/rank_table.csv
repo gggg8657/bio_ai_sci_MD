@@ -1,2 +1,7 @@
 rank,backbone_id,seq_id,candidate_id,sequence,plddt_mean,plddt_interface,dock_score,ddg,clash_count,constraint_violations,lddt,final_score,pass_gates,fail_reasons
-1,0,1,iter01_cand001,AECKNFFWTTFTSC,85.00,82.00,-4.8877,-31.1226,6,0,0.7500,1.000000,True,
+1,0,3,iter01_cand005,YSCKNFFWKTFTSN,0.00,0.00,0.0000,-40.1785,0,0,0.0000,0.700000,True,
+2,0,5,iter01_cand002,AGCKNFFWKTITSC,0.00,0.00,0.0000,-33.0208,0,0,0.0000,0.541890,True,
+3,0,7,iter01_cand008,AMCKNFIWKAFTSC,0.00,0.00,0.0000,-27.6821,0,0,0.0000,0.423960,True,
+4,0,4,iter01_cand004,AHCKNFFGKTFTSI,0.00,0.00,0.0000,-25.5608,0,0,0.0000,0.377102,True,
+5,0,6,iter01_cand006,AGCKNFGWKTFTSC,0.00,0.00,0.0000,-9.3728,10,0,0.0000,0.019516,True,
+6,0,2,iter01_cand001,AGCKNDFWKTITSC,0.00,0.00,0.0000,-8.4893,2,0,0.0000,0.000000,True,
