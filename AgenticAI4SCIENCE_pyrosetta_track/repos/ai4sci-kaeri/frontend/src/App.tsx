@@ -1,5 +1,4 @@
-﻿import { useEffect, useState } from 'react'
-import { FlaskConical, Wifi, WifiOff, Cpu } from 'lucide-react'
+import { FlaskConical, Wifi, WifiOff, Cpu, History, ChevronDown } from 'lucide-react'
 import { PipelineStatus } from './components/PipelineStatus'
 import { AgentMonitor } from './components/AgentMonitor'
 import { CandidateTable } from './components/CandidateTable'
@@ -7,53 +6,26 @@ import { QCGateChart } from './components/QCGateChart'
 import { ConvergenceGraph } from './components/ConvergenceGraph'
 import { RiskMatrix } from './components/RiskMatrix'
 import { VisualizationPanel } from './components/VisualizationPanel'
+import { useState } from 'react'
 import type { TimelineEvent, VisualizationImage } from './types'
 import { usePipelineStatus } from './hooks/usePipelineStatus'
-import {
-  PIPELINE_STEPS,
-  AGENTS,
-  CANDIDATES,
-  QC_GATES,
-  CONVERGENCE_DATA,
-  CURRENT_ITERATION,
-  TOTAL_ITERATIONS,
-} from './data/mockData'
+import { PIPELINE_STEPS, AGENTS, CANDIDATES, QC_GATES, CONVERGENCE_DATA, CURRENT_ITERATION, TOTAL_ITERATIONS } from './data/mockData'
 import './index.css'
-
-interface RunControlStatus {
-  running: boolean
-  pid: number | null
-  returncode?: number | null
-  log?: string
-}
 
 function App() {
   const live = usePipelineStatus(2000)
-  const [pipelineMode, setPipelineMode] = useState<'pyrosetta' | 'nim'>('pyrosetta')
-  const [maxIterationsInput, setMaxIterationsInput] = useState(5)
-  const [modelInput, setModelInput] = useState('gemma3:1b')
-  const [providerInput, setProviderInput] = useState<'none' | 'ollama' | 'vllm'>('ollama')
-  const [nCandidates, setNCandidates] = useState(8)
-  const [seedBase, setSeedBase] = useState(1000)
-  const [objectiveMode, setObjectiveMode] = useState<'auto' | 'ddg_only' | 'ddg_plus_constraints'>('auto')
-  const [runStatus, setRunStatus] = useState<RunControlStatus>({ running: false, pid: null })
-  const [runBusy, setRunBusy] = useState(false)
-  const [runMessage, setRunMessage] = useState('')
-
   const isLive = live.connected && live.steps.length > 0
-  const currentRunFailed =
-    isLive &&
-    (live.steps.some(step => step.status === 'failed') ||
-      live.timeline.some(event => event.status === 'failed'))
-  const showHistoricalFallback =
-    isLive && currentRunFailed && live.candidates.length === 0 && live.historicalCandidates.length > 0
+  const currentRunFailed = isLive && (
+    live.steps.some(step => step.status === 'failed') ||
+    live.timeline.some(event => event.status === 'failed')
+  )
+  const showHistoricalFallback = isLive && currentRunFailed && live.candidates.length === 0 && live.historicalCandidates.length > 0
 
+  // Use live data when connected, fallback to mock
   const steps = isLive ? live.steps : PIPELINE_STEPS
   const agents = isLive ? live.agents : AGENTS
   const candidates = isLive
-    ? showHistoricalFallback
-      ? live.historicalCandidates
-      : live.candidates
+    ? (showHistoricalFallback ? live.historicalCandidates : live.candidates)
     : CANDIDATES
   const qcGates = isLive ? live.qcGates : QC_GATES
   const convergence = isLive ? live.convergence : CONVERGENCE_DATA
@@ -63,87 +35,17 @@ function App() {
   const rosettaSubsteps = isLive ? live.rosettaSubsteps : []
   const timeline = isLive ? live.timeline : []
 
-  const visualizationImages: VisualizationImage[] =
-    isLive && live.visualizationImages ? live.visualizationImages : []
+  const visualizationImages: VisualizationImage[] = isLive && live.visualizationImages
+    ? live.visualizationImages
+    : []
 
-  const timeSince = isLive && live.updatedAt ? formatTimeSince(live.updatedAt) : '--'
-
-  useEffect(() => {
-    let mounted = true
-    const fetchRunStatus = async () => {
-      try {
-        const res = await fetch('/api/run/status')
-        if (!res.ok) return
-        const data = await res.json()
-        if (mounted) setRunStatus(data)
-      } catch {
-        // ignore control-plane errors
-      }
-    }
-
-    fetchRunStatus()
-    const id = setInterval(fetchRunStatus, 2000)
-    return () => {
-      mounted = false
-      clearInterval(id)
-    }
-  }, [])
-
-  const startRun = async () => {
-    setRunBusy(true)
-    setRunMessage('')
-    try {
-      const payload: Record<string, unknown> = {
-        pipeline_mode: pipelineMode,
-        max_iterations: maxIterationsInput,
-        llm_provider: providerInput,
-        llm_model: modelInput,
-      }
-      if (pipelineMode === 'pyrosetta') {
-        payload.n_candidates = nCandidates
-        payload.seed_base = seedBase
-        payload.objective_mode = objectiveMode
-      }
-      const res = await fetch('/api/run/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await res.json()
-      if (!res.ok || data.ok === false) {
-        setRunMessage(data.error ? `Start failed: ${data.error}` : `Start failed (HTTP ${res.status})`)
-      } else {
-        setRunStatus(prev => ({ ...prev, running: true, pid: data.pid ?? null, log: data.log }))
-        setRunMessage(`Started PID ${data.pid}`)
-      }
-    } catch {
-      setRunMessage('Start failed: request error')
-    } finally {
-      setRunBusy(false)
-    }
-  }
-
-  const stopRun = async () => {
-    setRunBusy(true)
-    setRunMessage('')
-    try {
-      const res = await fetch('/api/run/stop', { method: 'POST' })
-      const data = await res.json()
-      if (!res.ok || data.ok === false) {
-        setRunMessage(data.error ? `Stop failed: ${data.error}` : `Stop failed (HTTP ${res.status})`)
-      } else {
-        setRunStatus(prev => ({ ...prev, running: false }))
-        setRunMessage('Run stopped')
-      }
-    } catch {
-      setRunMessage('Stop failed: request error')
-    } finally {
-      setRunBusy(false)
-    }
-  }
+  const timeSince = isLive && live.updatedAt
+    ? formatTimeSince(live.updatedAt)
+    : '—'
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      {/* ── Header ── */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
         <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -155,18 +57,17 @@ function App() {
                 AI-Scientist: SSTR2 Peptide Binder Design Pipeline
               </h1>
               <p className="text-[11px] text-slate-500 leading-tight">
-                Agentic Multi-Step Optimization · AG_src Monitor
+                Agentic Multi-Step Optimization &middot; AG_src Monitor
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-5 text-xs flex-shrink-0">
+            {/* LLM Model Info */}
             {isLive && live.llmModel && (
               <div className="hidden md:flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
                 <Cpu className="w-3 h-3 text-purple-400" />
-                <span className="text-[10px] text-purple-300 font-medium">
-                  {live.llmModel.split('(')[0].trim()}
-                </span>
+                <span className="text-[10px] text-purple-300 font-medium">{live.llmModel.split('(')[0].trim()}</span>
               </div>
             )}
 
@@ -176,10 +77,16 @@ function App() {
               </div>
             )}
 
+            {/* Live API badges */}
             {isLive && (
               <div className="hidden sm:flex gap-1.5">
                 <ApiBadge name="ESMFold" status={live.liveApis.esmfold} />
                 <ApiBadge name="MolMIM" status={live.liveApis.molmim} />
+                {live.executionMode === 'pyrosettaOnly' && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
+                    PyRosetta-only
+                  </span>
+                )}
               </div>
             )}
 
@@ -192,16 +99,32 @@ function App() {
               <span className="text-slate-300 font-mono font-medium">ddG &le; -8.5</span>
             </div>
 
-            <div
-              className={`flex items-center gap-2 border rounded-full px-3 py-1.5 ${
-                isLive
+            {/* Run history selector */}
+            {live.archivedRuns.length > 0 && (
+              <RunSelector
+                runs={live.archivedRuns}
+                currentRunId={live.viewingArchive ?? (isLive ? live.runId : null)}
+                isViewingArchive={!!live.viewingArchive}
+                onSwitch={live.switchRun}
+              />
+            )}
+
+            {/* Connection status */}
+            <div className={`flex items-center gap-2 border rounded-full px-3 py-1.5 ${
+              live.viewingArchive
+                ? 'bg-slate-900 border-amber-500/30'
+                : isLive
                   ? 'bg-slate-900 border-green-500/30'
                   : live.connected
                     ? 'bg-slate-900 border-yellow-500/30'
                     : 'bg-slate-900 border-slate-700'
-              }`}
-            >
-              {isLive ? (
+            }`}>
+              {live.viewingArchive ? (
+                <>
+                  <History className="w-3 h-3 text-amber-400" />
+                  <span className="text-amber-400 font-semibold text-[11px]">Archive</span>
+                </>
+              ) : isLive ? (
                 <>
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
@@ -221,34 +144,13 @@ function App() {
         </div>
       </header>
 
+      {/* ── Main Dashboard ── */}
       <main className="max-w-[1800px] mx-auto px-5 py-5 space-y-4">
-        <RunControlPanel
-          running={runStatus.running}
-          pid={runStatus.pid}
-          busy={runBusy}
-          pipelineMode={pipelineMode}
-          maxIterations={maxIterationsInput}
-          model={modelInput}
-          provider={providerInput}
-          nCandidates={nCandidates}
-          seedBase={seedBase}
-          objectiveMode={objectiveMode}
-          message={runMessage}
-          onPipelineModeChange={setPipelineMode}
-          onMaxIterationsChange={setMaxIterationsInput}
-          onModelChange={setModelInput}
-          onProviderChange={setProviderInput}
-          onNCandidatesChange={setNCandidates}
-          onSeedBaseChange={setSeedBase}
-          onObjectiveModeChange={setObjectiveMode}
-          onStart={startRun}
-          onStop={stopRun}
-        />
 
+        {/* Row 1: Pipeline Status (full width) */}
         <section className="card border border-slate-800/80">
           <p className="text-xs text-slate-300">
-            Iteration loop:{' '}
-            <span className="font-mono text-blue-300">mutate -&gt; dock -&gt; QC -&gt; Critic -&gt; Reporter</span>
+            Iteration loop: <span className="font-mono text-blue-300">mutate -&gt; dock -&gt; QC -&gt; Critic -&gt; Reporter</span>
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
             Each iteration records reporter output and critic hypotheses before advancing to the next cycle.
@@ -266,43 +168,54 @@ function App() {
 
         {showHistoricalFallback && (
           <section className="card border border-amber-500/40 bg-amber-500/10">
-            <p className="text-xs text-amber-200">Current run failed; showing historical ranking.</p>
+            <p className="text-xs text-amber-200">
+              Current run failed; showing historical ranking.
+            </p>
           </section>
         )}
 
         {executionMode === 'pyrosettaOnly' && timeline.length > 0 && (
           <section className="card">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Loop Timeline</h2>
+              <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
+                Loop Timeline
+              </h2>
               <span className="text-[11px] text-slate-500">{timeline.length} events</span>
             </div>
             <LoopTimeline events={timeline} />
           </section>
         )}
 
+        {/* Row 1.5: Visualization (shown when images available) */}
         {visualizationImages.length > 0 && (
           <VisualizationPanel images={visualizationImages} iteration={iteration} />
         )}
 
+        {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
           <AgentMonitor agents={agents} />
           <CandidateTable candidates={candidates} />
         </div>
 
+        {/* Row 3: QC Gate Chart + Convergence Graph */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <QCGateChart gates={qcGates} />
           <ConvergenceGraph data={convergence} />
         </div>
 
+        {/* Row 4: Risk Matrix (full width) */}
         <RiskMatrix />
       </main>
 
+      {/* ── Footer ── */}
       <footer className="border-t border-slate-800/60 mt-6">
         <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between text-[11px] text-slate-600">
-          <span>AI4SCI KAERI · Agentic Pipeline Monitor v0.2</span>
+          <span>AI4SCI KAERI &middot; Agentic Pipeline Monitor v0.2</span>
           <span className="flex items-center gap-2">
-            {isLive && live.runId && <span className="text-slate-500">Run: {live.runId}</span>}
-            <span>SSTR2 Peptide Binder Design · 2026</span>
+            {isLive && live.runId && (
+              <span className="text-slate-500">Run: {live.runId}</span>
+            )}
+            <span>SSTR2 Peptide Binder Design &middot; 2026</span>
           </span>
         </div>
       </footer>
@@ -310,174 +223,12 @@ function App() {
   )
 }
 
-function RunControlPanel({
-  running,
-  pid,
-  busy,
-  pipelineMode,
-  maxIterations,
-  model,
-  provider,
-  nCandidates,
-  seedBase,
-  objectiveMode,
-  message,
-  onPipelineModeChange,
-  onMaxIterationsChange,
-  onModelChange,
-  onProviderChange,
-  onNCandidatesChange,
-  onSeedBaseChange,
-  onObjectiveModeChange,
-  onStart,
-  onStop,
-}: {
-  running: boolean
-  pid: number | null
-  busy: boolean
-  pipelineMode: 'pyrosetta' | 'nim'
-  maxIterations: number
-  model: string
-  provider: 'none' | 'ollama' | 'vllm'
-  nCandidates: number
-  seedBase: number
-  objectiveMode: 'auto' | 'ddg_only' | 'ddg_plus_constraints'
-  message: string
-  onPipelineModeChange: (value: 'pyrosetta' | 'nim') => void
-  onMaxIterationsChange: (value: number) => void
-  onModelChange: (value: string) => void
-  onProviderChange: (value: 'none' | 'ollama' | 'vllm') => void
-  onNCandidatesChange: (value: number) => void
-  onSeedBaseChange: (value: number) => void
-  onObjectiveModeChange: (value: 'auto' | 'ddg_only' | 'ddg_plus_constraints') => void
-  onStart: () => void
-  onStop: () => void
-}) {
-  return (
-    <section className="card border border-cyan-600/30 bg-cyan-500/5">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-slate-400 uppercase tracking-wider">Pipeline Mode</label>
-          <select
-            value={pipelineMode}
-            onChange={e => onPipelineModeChange(e.target.value as 'pyrosetta' | 'nim')}
-            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"
-          >
-            <option value="pyrosetta">PyRosetta Flow</option>
-            <option value="nim">NIM API Pipeline</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-slate-400 uppercase tracking-wider">Iterations (N)</label>
-          <input
-            type="number"
-            min={1}
-            value={maxIterations}
-            onChange={e => onMaxIterationsChange(Math.max(1, Number(e.target.value || 1)))}
-            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm w-20"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-slate-400 uppercase tracking-wider">LLM Provider</label>
-          <select
-            value={provider}
-            onChange={e => onProviderChange(e.target.value as 'none' | 'ollama' | 'vllm')}
-            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"
-          >
-            <option value="ollama">ollama</option>
-            <option value="vllm">vllm</option>
-            <option value="none">none</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1 min-w-[160px]">
-          <label className="text-[11px] text-slate-400 uppercase tracking-wider">LLM Model</label>
-          <input
-            type="text"
-            value={model}
-            onChange={e => onModelChange(e.target.value)}
-            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"
-            placeholder="gemma3:1b"
-          />
-        </div>
-
-        {pipelineMode === 'pyrosetta' && (
-          <>
-            <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-slate-400 uppercase tracking-wider">Candidates/Iter</label>
-              <input
-                type="number"
-                min={1}
-                max={50}
-                value={nCandidates}
-                onChange={e => onNCandidatesChange(Math.max(1, Number(e.target.value || 1)))}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm w-20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-slate-400 uppercase tracking-wider">Objective</label>
-              <select
-                value={objectiveMode}
-                onChange={e => onObjectiveModeChange(e.target.value as 'auto' | 'ddg_only' | 'ddg_plus_constraints')}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm"
-              >
-                <option value="auto">auto</option>
-                <option value="ddg_only">ddG only</option>
-                <option value="ddg_plus_constraints">ddG + constraints</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-slate-400 uppercase tracking-wider">Seed</label>
-              <input
-                type="number"
-                value={seedBase}
-                onChange={e => onSeedBaseChange(Number(e.target.value || 1000))}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-sm w-24"
-              />
-            </div>
-          </>
-        )}
-
-        <button
-          onClick={onStart}
-          disabled={busy || running}
-          className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-400 rounded px-3 py-1.5 text-sm font-semibold"
-        >
-          Start Run
-        </button>
-        <button
-          onClick={onStop}
-          disabled={busy || !running}
-          className="bg-rose-700 hover:bg-rose-600 disabled:bg-slate-700 disabled:text-slate-400 rounded px-3 py-1.5 text-sm font-semibold"
-        >
-          Stop
-        </button>
-
-        <div className="text-xs text-slate-400">
-          Process: <span className="font-mono text-slate-200">{running ? `running (pid=${pid ?? '-'})` : 'idle'}</span>
-        </div>
-      </div>
-      {message && <p className="text-xs text-cyan-200 mt-2">{message}</p>}
-      <p className="text-[11px] text-slate-500 mt-1">
-        {pipelineMode === 'pyrosetta'
-          ? 'PyRosetta Flow: mutate → FlexPepDock → QC → Critic → Report (no NIM API needed)'
-          : 'NIM API Pipeline: ESMFold + DiffDock + PyRosetta (requires NVIDIA_NIM_API_KEY)'}
-      </p>
-    </section>
-  )
-}
-
 function ApiBadge({ name, status }: { name: string; status: string }) {
-  const color =
-    status === 'live'
-      ? 'bg-green-500/15 text-green-400 border-green-500/30'
-      : status === 'failed'
-        ? 'bg-red-500/15 text-red-400 border-red-500/30'
-        : 'bg-slate-800 text-slate-500 border-slate-700'
+  const color = status === 'live'
+    ? 'bg-green-500/15 text-green-400 border-green-500/30'
+    : status === 'failed'
+      ? 'bg-red-500/15 text-red-400 border-red-500/30'
+      : 'bg-slate-800 text-slate-500 border-slate-700'
 
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${color}`}>
@@ -514,28 +265,150 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
     acc[event.iteration].push(event)
     return acc
   }, {})
-  const iterations = Object.keys(grouped)
-    .map(Number)
-    .sort((a, b) => a - b)
+  const iterations = Object.keys(grouped).map(Number).sort((a, b) => a - b)
 
   return (
     <div className="space-y-3">
-      {iterations.map(iter => (
-        <details key={iter} className="border border-slate-800 rounded-lg p-3" open={iter === iterations[iterations.length - 1]}>
-          <summary className="cursor-pointer text-xs text-slate-300 font-semibold mb-2">Iteration {iter}</summary>
-          <div className="space-y-1.5 mt-2">
-            {grouped[iter].map((event, idx) => (
-              <div key={`${event.ts}-${idx}`} className="flex items-center gap-2 text-xs">
-                <span className={`px-2 py-0.5 rounded-full border font-semibold ${eventPill(event.status)}`}>
-                  {event.status.toUpperCase()}
+      {iterations.map(iter => {
+        const iterEvents = grouped[iter]
+        // Separate parent events from refine children (rosetta.refine.{cid})
+        const parentEvents: TimelineEvent[] = []
+        const refineChildren: TimelineEvent[] = []
+        for (const ev of iterEvents) {
+          if (ev.stage.startsWith('rosetta.refine.')) {
+            refineChildren.push(ev)
+          } else {
+            parentEvents.push(ev)
+          }
+        }
+
+        // Count refine child statuses for summary
+        const nDone = refineChildren.filter(c => c.status === 'completed').length
+        const nFailed = refineChildren.filter(c => c.status === 'failed').length
+        const nRunning = refineChildren.filter(c => c.status === 'running').length
+        const nTotal = refineChildren.length
+
+        return (
+          <details key={iter} className="border border-slate-800 rounded-lg p-3" open={iter === iterations[iterations.length - 1]}>
+            <summary className="cursor-pointer text-xs text-slate-300 font-semibold mb-2">
+              Iteration {iter}
+              {nTotal > 0 && (
+                <span className="ml-2 text-[10px] text-slate-500 font-normal">
+                  ({nDone}/{nTotal} docked{nFailed > 0 ? `, ${nFailed} failed` : ''}{nRunning > 0 ? `, ${nRunning} running` : ''})
                 </span>
-                <span className="text-slate-300 font-mono">{event.stage}</span>
-                {event.message && <span className="text-slate-500 truncate">{event.message}</span>}
-              </div>
-            ))}
-          </div>
-        </details>
-      ))}
+              )}
+            </summary>
+            <div className="space-y-1 mt-2">
+              {parentEvents.map((event, idx) => {
+                const isRefineParent = event.stage === 'rosetta.refine'
+                return (
+                  <div key={`${event.ts}-${idx}`}>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-slate-700 select-none">├─</span>
+                      <span className={`px-2 py-0.5 rounded-full border font-semibold text-[10px] ${eventPill(event.status)}`}>
+                        {event.status.toUpperCase()}
+                      </span>
+                      <span className="text-slate-300 font-mono">{event.stage}</span>
+                      {event.message && <span className="text-slate-500 truncate max-w-[400px]">{event.message}</span>}
+                    </div>
+                    {/* Render refine children as tree branches */}
+                    {isRefineParent && refineChildren.length > 0 && (
+                      <div className="ml-6 mt-1 space-y-0.5">
+                        {refineChildren.map((child, cidx) => {
+                          const candId = child.stage.replace('rosetta.refine.', '')
+                          const isLast = cidx === refineChildren.length - 1
+                          return (
+                            <div key={`${child.ts}-${cidx}`} className="flex items-center gap-2 text-xs">
+                              <span className="text-slate-700 select-none">{isLast ? '└─' : '├─'}</span>
+                              <span className={`px-1.5 py-0.5 rounded-full border font-semibold text-[9px] ${eventPill(child.status)}`}>
+                                {child.status === 'completed' ? '✓' : child.status === 'failed' ? '✗' : child.status === 'running' ? '⟳' : '·'}
+                              </span>
+                              <span className="text-slate-400 font-mono text-[10px]">{candId}</span>
+                              {child.message && (
+                                <span className={`truncate max-w-[350px] text-[10px] ${
+                                  child.status === 'failed' ? 'text-red-400' : child.status === 'completed' ? 'text-green-400/70' : 'text-slate-500'
+                                }`}>
+                                  {child.message.replace(`${candId}: `, '')}
+                                </span>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </details>
+        )
+      })}
+    </div>
+  )
+}
+
+function RunSelector({
+  runs,
+  currentRunId,
+  isViewingArchive,
+  onSwitch,
+}: {
+  runs: { run_id: string; started_at: string; iteration: number; total_iterations: number; n_candidates: number; best_ddg: number | null }[]
+  currentRunId: string | null
+  isViewingArchive: boolean
+  onSwitch: (runId: string | null) => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="hidden md:flex items-center gap-1.5 bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-300 transition-colors"
+      >
+        <History className="w-3 h-3 text-slate-400" />
+        <span className="font-medium">Runs ({runs.length})</span>
+        <ChevronDown className="w-3 h-3 text-slate-500" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl overflow-hidden">
+          {/* Back to live */}
+          <button
+            onClick={() => { onSwitch(null); setOpen(false) }}
+            className={`w-full text-left px-3 py-2 text-xs border-b border-slate-800 transition-colors ${
+              !isViewingArchive
+                ? 'bg-green-500/10 text-green-300'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <span className="font-semibold">Live Run</span>
+            {!isViewingArchive && <span className="ml-2 text-green-400 text-[10px]">(viewing)</span>}
+          </button>
+          {/* Archived runs */}
+          {runs.map(run => {
+            const isCurrent = isViewingArchive && currentRunId === run.run_id
+            return (
+              <button
+                key={run.run_id}
+                onClick={() => { onSwitch(run.run_id); setOpen(false) }}
+                className={`w-full text-left px-3 py-2 text-xs border-b border-slate-800/50 transition-colors ${
+                  isCurrent ? 'bg-amber-500/10 text-amber-200' : 'text-slate-400 hover:bg-slate-800'
+                }`}
+              >
+                <div className="flex justify-between items-center">
+                  <span className="font-mono font-medium">{run.run_id}</span>
+                  {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
+                </div>
+                <div className="flex gap-3 mt-0.5 text-[10px] text-slate-500">
+                  <span>iter {run.iteration}/{run.total_iterations}</span>
+                  <span>{run.n_candidates} candidates</span>
+                  {run.best_ddg != null && <span>best: {run.best_ddg.toFixed(1)}</span>}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { cn } from '../lib/utils'
 import type { Candidate, PassFail } from '../types'
 import { ChevronUp, ChevronDown, ChevronsUpDown, Info } from 'lucide-react'
 
-type SortKey = keyof Pick<Candidate, 'rank' | 'pLDDT' | 'dockScore' | 'ddG' | 'lDDT' | 'selectivity' | 'finalScore'>
+type SortKey = keyof Pick<Candidate, 'rank' | 'ddG' | 'totalScore' | 'clashScore' | 'finalScore'>
 type SortDir = 'asc' | 'desc'
 
 function ResultBadge({
@@ -24,7 +24,9 @@ function ResultBadge({
           'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide',
           result === 'PASS'
             ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-            : 'bg-red-500/15 text-red-400 border border-red-500/30'
+            : result === 'REF'
+              ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
+              : 'bg-red-500/15 text-red-400 border border-red-500/30'
         )}
       >
         {result}
@@ -62,22 +64,18 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
 }
 
 const METRIC_DESCRIPTIONS: Record<string, string> = {
-  rank: 'Composite ranking based on weighted Final Score',
-  pLDDT: 'Predicted Local Distance Difference Test (ESMFold confidence, 0-100). Higher = more confident structure prediction. Gate: >= 50',
-  dockScore: 'DiffDock binding affinity prediction. More negative = stronger predicted binding. Unit: kcal/mol',
+  rank: 'Composite ranking by ddG (lower = better binding)',
   ddG: 'PyRosetta interface binding energy (InterfaceAnalyzerMover). More negative = stronger binding. Gate: <= -5.0 kcal/mol',
-  lDDT: 'Local Distance Difference Test (FoldMason structural comparison, 0-1). Higher = closer to reference structure',
-  selectivity: 'SSTR2 selectivity margin = ddG(SSTR2) - ddG(best off-target). More negative = more selective for SSTR2. Gate: <= -10.0',
-  finalScore: 'Weighted composite: 15% pLDDT + 25% DockScore + 25% ddG + 15% lDDT + 20% Selectivity. Higher = better overall candidate',
+  totalScore: 'PyRosetta total Rosetta score after FlexPepDock refinement. More negative = more favorable overall energy',
+  clashScore: 'Steric clash score (fa_rep). Lower = fewer atomic clashes. Gate: <= 10',
+  finalScore: 'Ranking metric derived from ddG. More positive = stronger binding',
 }
 
 const COLUMNS: { key: SortKey; label: string; unit?: string; description: string }[] = [
-  { key: 'rank',        label: 'Rank',        description: METRIC_DESCRIPTIONS.rank },
-  { key: 'pLDDT',      label: 'pLDDT',       description: METRIC_DESCRIPTIONS.pLDDT },
-  { key: 'dockScore',  label: 'Dock Score', unit: 'kcal/mol', description: METRIC_DESCRIPTIONS.dockScore },
-  { key: 'ddG',        label: 'ddG',        unit: 'kcal/mol', description: METRIC_DESCRIPTIONS.ddG },
-  { key: 'lDDT',       label: 'lDDT',        description: METRIC_DESCRIPTIONS.lDDT },
-  { key: 'selectivity',label: 'Selectivity',  description: METRIC_DESCRIPTIONS.selectivity },
+  { key: 'rank',       label: 'Rank',         description: METRIC_DESCRIPTIONS.rank },
+  { key: 'ddG',        label: 'ddG',          unit: 'kcal/mol', description: METRIC_DESCRIPTIONS.ddG },
+  { key: 'totalScore', label: 'Total Score',  unit: 'REU',      description: METRIC_DESCRIPTIONS.totalScore },
+  { key: 'clashScore', label: 'Clash',        unit: 'REU',      description: METRIC_DESCRIPTIONS.clashScore },
   { key: 'finalScore', label: 'Final Score',  description: METRIC_DESCRIPTIONS.finalScore },
 ]
 
@@ -93,6 +91,18 @@ function ScoreCell({ value, min, max, invert = false }: { value: number; min: nu
   )
 }
 
+/** ddG cell: no fixed range — lower (more negative) is always greener. */
+function DdGCell({ value }: { value: number }) {
+  // sigmoid-like mapping: -40 → deep green, 0 → red, unbounded
+  const t = Math.max(0, Math.min(1, -value / 40))
+  const hue = t * 120
+  return (
+    <span style={{ color: `hsl(${hue}, 70%, 65%)` }} className="font-mono text-xs tabular-nums">
+      {value.toFixed(2)}
+    </span>
+  )
+}
+
 interface CandidateTableProps {
   candidates: Candidate[]
 }
@@ -100,7 +110,7 @@ interface CandidateTableProps {
 export function CandidateTable({ candidates }: CandidateTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
-  const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL'>('all')
+  const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
   const [page, setPage] = useState(0)
   const PAGE_SIZE = 12
 
@@ -127,6 +137,7 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
   const totalPages = Math.ceil(sorted.length / PAGE_SIZE)
   const passCount = candidates.filter(c => c.result === 'PASS').length
   const failCount = candidates.filter(c => c.result === 'FAIL').length
+  const refCount = candidates.filter(c => c.result === 'REF').length
 
   return (
     <section className="card flex flex-col gap-3" aria-label="Candidate Ranking Table">
@@ -141,10 +152,16 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
             <span className="text-green-400 ml-1">{passCount} pass</span>
             <span className="text-slate-500 mx-1">/</span>
             <span className="text-red-400">{failCount} fail</span>
+            {refCount > 0 && (
+              <>
+                <span className="text-slate-500 mx-1">/</span>
+                <span className="text-cyan-400">{refCount} ref</span>
+              </>
+            )}
           </p>
         </div>
         <div className="flex gap-1.5" role="group" aria-label="Filter results">
-          {(['all', 'PASS', 'FAIL'] as const).map(f => (
+          {(['all', 'PASS', 'FAIL', 'REF'] as const).map(f => (
             <button
               key={f}
               onClick={() => { setFilter(f); setPage(0) }}
@@ -153,6 +170,7 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
                 filter === f
                   ? f === 'PASS' ? 'bg-green-500/20 text-green-300 border border-green-500/40'
                     : f === 'FAIL' ? 'bg-red-500/20 text-red-300 border border-red-500/40'
+                    : f === 'REF' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                     : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
                   : 'bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600'
               )}
@@ -215,22 +233,16 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
                   )}
                 </td>
                 <td className="px-3 py-2">
-                  <ScoreCell value={c.pLDDT} min={60} max={95} />
+                  <DdGCell value={c.ddG} />
                 </td>
                 <td className="px-3 py-2">
-                  <ScoreCell value={c.dockScore} min={-12} max={-4} invert />
+                  <ScoreCell value={c.totalScore} min={-800} max={-200} invert />
                 </td>
                 <td className="px-3 py-2">
-                  <ScoreCell value={c.ddG} min={-9} max={-2} invert />
+                  <ScoreCell value={c.clashScore} min={0} max={20} invert />
                 </td>
                 <td className="px-3 py-2">
-                  <ScoreCell value={c.lDDT} min={0.55} max={0.92} />
-                </td>
-                <td className="px-3 py-2">
-                  <ScoreCell value={c.selectivity} min={-30} max={-5} invert />
-                </td>
-                <td className="px-3 py-2">
-                  <ScoreCell value={c.finalScore} min={0.3} max={0.95} />
+                  <ScoreCell value={c.finalScore} min={0} max={50} />
                 </td>
                 <td className="px-3 py-2 font-mono text-slate-400 whitespace-nowrap">{c.id}</td>
                 <td className="px-3 py-2 font-mono text-slate-300 tracking-wider whitespace-nowrap">

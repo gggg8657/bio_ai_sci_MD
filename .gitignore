@@ -54,3 +54,10 @@ bionemo/.env
 molmim.key
 ngc.key
 
+# PyRosetta experiment artifacts (large PDB/binary files, reproducible)
+AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/**/*.pdb
+AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/paper_validation/**/*.pdb
+AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/**/07_viz/
+AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_*/
+AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/frontend/node_modules/
+

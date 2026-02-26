@@ -47,17 +47,16 @@ def build_historical_candidates(records: List[Dict[str, Any]], limit: int = 200)
     for idx, row in enumerate(ranked, start=1):
         status = row.get("status", "failed")
         fail_reason = row.get("error_summary", "") if status != "success" else row.get("fail_reason", "")
+        ddg = float(row.get("ddg", 0.0))
         out.append(
             {
                 "rank": idx,
                 "id": row.get("candidate_id", f"log_{idx:03d}"),
                 "sequence": row.get("sequence", ""),
-                "pLDDT": float(row.get("plddt", 0.0)),
-                "dockScore": float(row.get("dock_score", 0.0)),
-                "ddG": float(row.get("ddg", 0.0)),
-                "lDDT": float(row.get("lddt", 0.0)),
-                "selectivity": float(row.get("selectivity", 0.0)),
-                "finalScore": float(row.get("final_score", 0.0)),
+                "ddG": ddg,
+                "totalScore": float(row.get("total_score", 0.0)),
+                "clashScore": float(row.get("clash_score", 0.0)),
+                "finalScore": round(-ddg, 3) if ddg < 0 else 0.0,
                 "result": "PASS" if status == "success" else "FAIL",
                 "failReason": fail_reason,
                 "runId": row.get("run_id", ""),

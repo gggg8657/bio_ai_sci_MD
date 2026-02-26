@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List
 import random
 
 from .schema import CandidateResult, FlowConfig
@@ -48,6 +48,50 @@ def generate_random_mutant(
         current = seq[idx]
         candidates = [aa for aa in AA_NO_CYS if aa != current]
         seq[idx] = rng.choice(candidates)
+    return "".join(seq)
+
+
+def generate_guided_mutant(
+    original_seq: str,
+    design_positions: List[int],
+    guidance: Dict[str, Any],
+    rng: random.Random,
+) -> str:
+    """Planner guidance를 반영한 mutation 생성.
+
+    guidance = {
+        "focus_positions": [5, 6],
+        "suggested_mutations": {"5": ["W", "F"], "6": ["E", "D"]},
+    }
+    """
+    seq = list(original_seq)
+    focus = guidance.get("focus_positions", [])
+    suggestions = guidance.get("suggested_mutations", {})
+
+    # focus_positions 중 design_positions에 있는 것만 사용
+    valid_focus = [p for p in focus if p in design_positions and 1 <= p <= len(seq)]
+
+    if not valid_focus:
+        # guidance가 비어있으면 random fallback
+        return generate_random_mutant(original_seq, design_positions, rng)
+
+    # 1~3개 focus position 선택
+    n_mut = rng.randint(1, max(1, min(3, len(valid_focus))))
+    chosen = rng.sample(valid_focus, k=min(n_mut, len(valid_focus)))
+
+    for pos in chosen:
+        idx = pos - 1
+        pos_key = str(pos)
+        if pos_key in suggestions and suggestions[pos_key]:
+            # Planner가 추천한 아미노산 중 현재와 다른 것 선택
+            candidates = [aa for aa in suggestions[pos_key] if aa != seq[idx] and aa != "C"]
+            if candidates:
+                seq[idx] = rng.choice(candidates)
+                continue
+        # 추천 없으면 랜덤
+        candidates = [aa for aa in AA_NO_CYS if aa != seq[idx]]
+        seq[idx] = rng.choice(candidates)
+
     return "".join(seq)
 
 

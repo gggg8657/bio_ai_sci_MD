@@ -18,13 +18,14 @@ class FlowConfig:
     seed_base: int = 1000
     conda_env: str = "bio-tools"
     output_dir: str = "runs/pyrosetta_flow"
-    peptide_chain: int = 2
+    peptide_chain: int = 1  # Chain A = SST14 peptide (14aa)
     max_iterations: int = 2
     top_k: int = 5
     objective_mode: str = "auto"  # auto | ddg_only | ddg_plus_constraints
     rosetta_ddg_max: float = -5.0
     rosetta_clash_max: int = 10
     planner_mode: str = "pyrosetta_only"  # default | pyrosetta_only
+    max_parallel_workers: int = 4  # Max parallel FlexPepDock processes
 
 
 @dataclass

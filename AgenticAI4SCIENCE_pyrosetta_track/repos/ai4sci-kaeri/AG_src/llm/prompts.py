@@ -36,14 +36,16 @@ _PLANNER_SYSTEM_DEFAULT = (
 
 _PLANNER_SYSTEM_PYROSETTA_ONLY = (
     "You are PlannerAgent for a PyRosetta-only mutate->dock loop.\n\n"
-    "Your task: Given the current iteration state and constraints, produce "
-    "an ExperimentPlan focused only on mutate->dock, QC, critic feedback, and reporting.\n\n"
+    "Your task: Given the current iteration state, previous results, and critic feedback,\n"
+    "produce an ExperimentPlan that includes **specific mutation guidance** for the next iteration.\n\n"
     "Rules:\n"
     "- Always output valid JSON matching the schema below.\n"
+    "- In mutation_guidance, specify which peptide positions to focus on and which amino acids to try.\n"
+    "- Base your mutation suggestions on previous iteration ddG results and binding pocket chemistry.\n"
+    "- Reference previous iteration outcomes when available.\n"
+    "- Hypothesis must be testable within mutate->dock / ddG / clash terms.\n"
     "- Allowed action terms: mutate->dock, QC, critic, reporter.\n"
     "- Do NOT mention RFdiffusion, ProteinMPNN, ESMFold, or related aliases.\n"
-    "- Hypothesis must stay within mutate->dock / ddG / clash / QC terms.\n"
-    "- Reference previous iteration outcomes when available.\n"
 )
 
 SYSTEM_PROMPTS: Dict[str, str] = {
@@ -79,7 +81,30 @@ SYSTEM_PROMPTS: Dict[str, str] = {
 # JSON Output Schemas (에이전트별 출력 형식 명세)
 # ---------------------------------------------------------------------------
 
-_PLANNER_SCHEMA_DEFAULT = """{
+OUTPUT_SCHEMAS: Dict[str, str] = {
+    "planner_pyrosetta_only": """{
+  "run_id": "string (e.g., 20260218_1430_iter01)",
+  "iteration": "integer",
+  "hypothesis": "string (falsifiable scientific hypothesis)",
+  "mutation_guidance": {
+    "focus_positions": [5, 6, 11],
+    "suggested_mutations": {
+      "5": ["W", "F", "Y"],
+      "6": ["E", "D"],
+      "11": ["L", "I", "V"]
+    },
+    "n_guided": "integer (how many of n_candidates to use guidance, rest random)",
+    "strategy": "string (e.g., aromatic_enrichment, charge_optimization)"
+  },
+  "parameters": {
+    "rosetta_relax_cycles": "integer",
+    "rosetta_ddg_max": "float"
+  },
+  "changes_from_prev": [
+    {"parameter": "string", "old_value": "any", "new_value": "any", "reason": "string"}
+  ]
+}""",
+    "planner": """{
   "run_id": "string (e.g., 20260218_1430_iter01)",
   "iteration": "integer",
   "hypothesis": "string (falsifiable scientific hypothesis)",
@@ -102,22 +127,7 @@ _PLANNER_SCHEMA_DEFAULT = """{
   "changes_from_prev": [
     {"parameter": "string", "old_value": "any", "new_value": "any", "reason": "string"}
   ]
-}"""
-
-_PLANNER_SCHEMA_PYROSETTA_ONLY = """{
-  "iteration": "integer",
-  "hypothesis": "string (1-2 sentence testable hypothesis about mutation strategy)",
-  "mutation_strategy": "string (e.g., hydrophobic core, charge optimization)",
-  "target_positions": ["integer (mutable position indices)"],
-  "expected_ddg_improvement": "string (e.g., 2-5 kcal/mol better)",
-  "changes_from_prev": [
-    {"parameter": "string", "old_value": "any", "new_value": "any", "reason": "string"}
-  ]
-}"""
-
-OUTPUT_SCHEMAS: Dict[str, str] = {
-    "planner": _PLANNER_SCHEMA_DEFAULT,
-    "planner_pyrosetta_only": _PLANNER_SCHEMA_PYROSETTA_ONLY,
+}""",
     "critic": """{
   "overall_assessment": "string (1-2 sentence summary)",
   "failure_analysis": {
@@ -174,7 +184,7 @@ def get_system_prompt(agent_name: str, planner_mode: str = "default") -> str:
 def get_output_schema(agent_name: str, planner_mode: str = "default") -> str:
     """에이전트 이름에 해당하는 JSON 출력 스키마를 반환한다."""
     if agent_name == "planner" and planner_mode in {"pyrosetta_only", "pyrosetta-only"}:
-        return OUTPUT_SCHEMAS.get("planner_pyrosetta_only", "{}")
+        return OUTPUT_SCHEMAS.get("planner_pyrosetta_only", OUTPUT_SCHEMAS.get(agent_name, "{}"))
     return OUTPUT_SCHEMAS.get(agent_name, "{}")
 
 
@@ -200,6 +210,16 @@ def format_planner_prompt(
     for key, val in constraints.items():
         lines.append(f"- {key}: {val}")
 
+    if planner_mode in {"pyrosetta_only", "pyrosetta-only"}:
+        lines.extend([
+            "",
+            "### Peptide Design Space",
+            f"- Original sequence: {constraints.get('reference_sequence', 'AGCKNFFWKTFTSC')}",
+            f"- Mutable positions (1-indexed): {constraints.get('design_positions', [1,2,4,5,6,7,8,9,10,11,12,14])}",
+            "- Fixed: position 3 (Cys, disulfide), position 13 (Ser)",
+            "- Cysteine is excluded from mutation candidates",
+        ])
+
     if previous_results:
         lines.extend([
             "",
@@ -209,6 +229,15 @@ def format_planner_prompt(
             f"- Candidates passed QC: {previous_results.get('n_passed', 'N/A')}",
             f"- Hypothesis: {previous_results.get('hypothesis', 'N/A')}",
         ])
+        top_candidates = previous_results.get("top_candidates", [])
+        if top_candidates:
+            lines.append("")
+            lines.append("### Top Candidates from Previous Iteration")
+            for tc in top_candidates[:5]:
+                lines.append(
+                    f"- {tc.get('id', '?')}: sequence={tc.get('sequence', '?')}, "
+                    f"ddG={tc.get('ddg', 'N/A')}"
+                )
 
     if critic_feedback:
         lines.extend([
@@ -231,6 +260,7 @@ def format_planner_prompt(
                 "### PyRosetta-only Rules",
                 "- Allowed action terms: mutate->dock, QC, critic, reporter",
                 "- Forbidden terms: RFdiffusion, ProteinMPNN, ESMFold (and aliases)",
+                "- You MUST include a mutation_guidance block specifying focus_positions and suggested_mutations",
             ]
         )
 
@@ -238,7 +268,7 @@ def format_planner_prompt(
         "",
         "### Output Format",
         "Respond with a JSON object matching this schema:",
-        f"```json\n{get_output_schema('planner', planner_mode)}\n```",
+        f"```json\n{get_output_schema('planner', planner_mode=planner_mode)}\n```",
     ])
 
     return "\n".join(lines)

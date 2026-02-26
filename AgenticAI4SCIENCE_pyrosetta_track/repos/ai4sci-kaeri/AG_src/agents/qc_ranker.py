@@ -114,6 +114,16 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "selectivity": 0.20,
 }
 
+PYROSETTA_ONLY_WEIGHTS: dict[str, float] = {
+    "plddt": 0.0,
+    "dock_score": 0.0,
+    "ddg": 0.70,
+    "lddt": 0.0,
+    "selectivity": 0.0,
+    "total_score": 0.20,
+    "clash": 0.10,
+}
+
 
 # ---------------------------------------------------------------------------
 # QC & Ranker agent

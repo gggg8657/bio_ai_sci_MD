@@ -54,17 +54,15 @@ export interface Agent {
 }
 
 // Candidate Types
-export type PassFail = 'PASS' | 'FAIL'
+export type PassFail = 'PASS' | 'FAIL' | 'REF'
 
 export interface Candidate {
   rank: number
   id: string
   sequence: string
-  pLDDT: number
-  dockScore: number
   ddG: number
-  lDDT: number
-  selectivity: number
+  totalScore: number
+  clashScore: number
   finalScore: number
   result: PassFail
   failReason?: string

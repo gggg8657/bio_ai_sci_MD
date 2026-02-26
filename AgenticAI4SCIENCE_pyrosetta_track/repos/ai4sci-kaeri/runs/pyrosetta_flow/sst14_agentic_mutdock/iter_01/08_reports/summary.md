@@ -1,27 +1,17 @@
-# SSTR2 펩타이드 바인더 실험 요약
+# Iteration 1 Summary: sst14_mutdock_7000
 
-        - **Run ID**: `sst14_mutdock_2000`
-        - **Iteration**: 1
-        - **생성 시각**: 2026-02-24 17:12 UTC
-        - **총 통과 후보**: 1개
+            - **Run ID**: `sst14_mutdock_7000`
+            - **Iteration**: 1
+            - **생성 시각**: 2026-02-25 09:50 UTC
+            - **생성 방식**: LLM (Qwen 2.5 7B)
 
-        ## 상위 후보 랭킹 (Top 10)
+            ## Summary
 
-        | Rank | ID | pLDDT | Dock | ddG | lDDT | Score |
-|------|-----|-------|------|-----|------|-------|
-| 1 | iter01_cand001 | 85.0 | -6.16 | -18.38 | 0.750 | 1.0000 |
+            This iteration evaluated six SSTR2 peptide binder candidates, all of which passed QC gates. However, structural confidence metrics (pLDDT) were uniformly low (0.0 across all candidates), raising concerns about model reliability despite strong binding energy predictions (ddG ranging from -8.5 to -40.2). The docking scores (0.00) suggest minimal conformational sampling, likely contributing to the poor structural confidence. While ddG values indicate favorable binding, the lack of structural validation highlights sampling limitations. Further investigation is required to resolve discrepancies between energetic predictions and structural quality.
 
+            ## Recommendations
 
-        ## Scientist Critic 분석
-
-**구조적 인사이트**
-통과 후보 1개 중 최상위: iter01_cand001 (pLDDT=85.0, ddG=-18.38, dock=-6.16). 전체 평균: pLDDT=85.0, ddG=-18.38. 통과율: 50.0%.
-
-**실패 유형 분포**
-- ddG: 1
-
-**다음 Iteration 파라미터 변경 제안 (최대 2개)**
-변경 없음
-
-**다음 Iteration 가설**
-> 이전 iteration과 동일한 파라미터로 재현성 확인 및 후보 다양성 탐색.
+            - Prioritize sampling diversity to improve structural confidence metrics (pLDDT) in subsequent iterations.
+- Refine docking protocols to enhance conformational sampling and resolve structural validation discrepancies.
+- Focus on candidates with the highest ddG values (-40.2 to -27.7) while implementing additional structural validation steps.
+- Investigate QC gate parameters to ensure selectivity criteria align with both energetic and structural reliability targets.
