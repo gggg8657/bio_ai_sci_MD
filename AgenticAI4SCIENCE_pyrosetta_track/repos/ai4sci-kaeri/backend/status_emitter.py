@@ -253,6 +253,11 @@ class StatusEmitter:
         self._state["iteration"] = iteration
         self.flush()
 
+    def set_total_iterations(self, total_iterations: int) -> None:
+        """Update total iteration count shown in the dashboard."""
+        self._state["total_iterations"] = max(1, int(total_iterations))
+        self.flush()
+
     def reset_steps(self, skip_steps: Optional[List[str]] = None) -> None:
         """Reset all step statuses to pending for a new iteration."""
         skip = set(skip_steps or [])

@@ -1,0 +1,2 @@
+rank,backbone_id,seq_id,candidate_id,sequence,plddt_mean,plddt_interface,dock_score,ddg,clash_count,constraint_violations,lddt,final_score,pass_gates,fail_reasons
+1,0,2,iter02_cand002,TGCKYFFKKTFTSC,80.00,78.00,-7.2431,-7.5694,0,0,0.7500,1.000000,True,

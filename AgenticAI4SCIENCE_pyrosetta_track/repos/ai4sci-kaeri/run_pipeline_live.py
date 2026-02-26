@@ -1,14 +1,12 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 SSTR2 Peptide Binder Pipeline - Live NIM API Demo
 ==================================================
-실제 NVIDIA NIM API (ESMFold, MolMIM)를 호출하면서
-에이전트 파이프라인 전체를 실행합니다.
+?ㅼ젣 NVIDIA NIM API (ESMFold, MolMIM)瑜??몄텧?섎㈃???먯씠?꾪듃 ?뚯씠?꾨씪???꾩껜瑜??ㅽ뻾?⑸땲??
 
 Available APIs:
-  - ESMFold (200 OK) → 구조 예측 + pLDDT QC
-  - MolMIM  (200 OK) → 분자 생성/최적화
-  - DiffDock, RFdiffusion, ProteinMPNN → dry-run (mock)
+  - ESMFold (200 OK) ??援ъ“ ?덉륫 + pLDDT QC
+  - MolMIM  (200 OK) ??遺꾩옄 ?앹꽦/理쒖쟻??  - DiffDock, RFdiffusion, ProteinMPNN ??dry-run (mock)
 
 Usage:
     export NVIDIA_NIM_API_KEY="nvapi-..."
@@ -17,6 +15,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import os
@@ -55,19 +54,19 @@ BG_BLUE = "\033[44m"
 
 def p(msg, color=CYAN): print(f"{DIM}{time.strftime('%H:%M:%S')}{RESET} {color}{msg}{RESET}")
 def banner(text, char="=", width=72): print(f"\n{BOLD}{MAGENTA}{char*width}\n  {text}\n{char*width}{RESET}\n")
-def step_h(name, desc): print(f"\n  {BG_BLUE}{WHITE}{BOLD} {name} {RESET}  {desc}\n  {'─'*60}")
+def step_h(name, desc): print(f"\n  {BG_BLUE}{WHITE}{BOLD} {name} {RESET}  {desc}\n  {'-'*60}")
 def agent_h(name):
     c = {"Planner":MAGENTA,"QCRanker":GREEN,"DiversityManager":CYAN,"ScientistCritic":YELLOW,"Reporter":BLUE}.get(name,WHITE)
-    print(f"\n  {c}{BOLD}▶ Agent: {name}{RESET}")
-def ok(msg): print(f"    {GREEN}✓{RESET} {msg}")
-def fail(msg): print(f"    {RED}✗{RESET} {msg}")
-def info(msg): print(f"    {DIM}→{RESET} {msg}")
+    print(f"\n  {c}{BOLD}Agent: {name}{RESET}")
+def ok(msg): print(f"    {GREEN}[OK]{RESET} {msg}")
+def fail(msg): print(f"    {RED}[FAIL]{RESET} {msg}")
+def info(msg): print(f"    {DIM}[INFO]{RESET} {msg}")
 
 logging.basicConfig(level=logging.WARNING)
 
 
 def _run_pyrosetta_flow_if_requested() -> bool:
-    """`--enable-pyrosetta-flow`가 있으면 노트북 적합 경로만 실행한다."""
+    """`--enable-pyrosetta-flow`媛 ?덉쑝硫??명듃遺??곹빀 寃쎈줈留??ㅽ뻾?쒕떎."""
     if "--enable-pyrosetta-flow" not in sys.argv:
         return False
 
@@ -129,27 +128,27 @@ def nim_post(endpoint: str, payload: dict, timeout: int = 120) -> Optional[dict]
 
 
 def esmfold_predict(sequence: str, retries: int = 2) -> Optional[dict]:
-    """ESMFold: sequence → PDB structure (with retry)."""
+    """ESMFold: sequence ??PDB structure (with retry)."""
     for attempt in range(retries + 1):
         result = nim_post("/biology/nvidia/esmfold", {"sequence": sequence})
         if result is not None:
             return result
         if attempt < retries:
             wait = 2 * (attempt + 1)
-            info(f"  재시도 {attempt+2}/{retries+1} ({wait}s 대기...)")
+            info(f"  ?ъ떆??{attempt+2}/{retries+1} ({wait}s ?湲?..)")
             time.sleep(wait)
     return None
 
 
 def molmim_generate(smiles: str, n: int = 3) -> Optional[dict]:
-    """MolMIM: SMILES → optimized molecules."""
+    """MolMIM: SMILES ??optimized molecules."""
     return nim_post("/biology/nvidia/molmim/generate", {
         "smi": smiles, "num_molecules": n, "algorithm": "CMA-ES",
     })
 
 
 def extract_plddt_from_pdb(pdb_text: str) -> List[float]:
-    """PDB ATOM records의 B-factor 컬럼에서 pLDDT 값을 추출한다."""
+    """PDB ATOM records??B-factor 而щ읆?먯꽌 pLDDT 媛믪쓣 異붿텧?쒕떎."""
     plddts = []
     for line in pdb_text.splitlines():
         if line.startswith("ATOM") and len(line) >= 66:
@@ -161,10 +160,25 @@ def extract_plddt_from_pdb(pdb_text: str) -> List[float]:
     return plddts
 
 
+def _parse_main_args() -> argparse.Namespace:
+    """Parse CLI args for full pipeline mode."""
+    parser = argparse.ArgumentParser(
+        description="Run SSTR2 live pipeline with configurable iteration/model settings.",
+    )
+    parser.add_argument("--max-iterations", type=int, default=None)
+    parser.add_argument("--run-id", type=str, default=None)
+    parser.add_argument("--llm-provider", choices=["none", "ollama", "vllm"], default=None)
+    parser.add_argument("--llm-model", type=str, default=None)
+    parser.add_argument("--llm-base-url", type=str, default=None)
+    parser.add_argument("--llm-timeout", type=int, default=None)
+    return parser.parse_args()
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main():
+    args = _parse_main_args()
     global API_KEY
     API_KEY = os.environ.get("NVIDIA_NIM_API_KEY")
     if not API_KEY:
@@ -184,23 +198,44 @@ def main():
     if config_path.exists():
         with open(config_path, encoding="utf-8") as f:
             pipeline_cfg = yaml.safe_load(f) or {}
+
+    # Runtime overrides via CLI
+    llm_cfg = pipeline_cfg.setdefault("llm", {})
+    if args.llm_provider:
+        llm_cfg["provider"] = args.llm_provider
+    if args.llm_model:
+        llm_cfg["model"] = args.llm_model
+    if args.llm_base_url:
+        llm_cfg["base_url"] = args.llm_base_url
+    if args.llm_timeout is not None:
+        llm_cfg["timeout"] = int(args.llm_timeout)
+
+    iter_cfg = pipeline_cfg.setdefault("iteration", {})
+    if args.max_iterations is not None:
+        iter_cfg["max_iterations"] = max(1, int(args.max_iterations))
+
     approach_b_cfg = pipeline_cfg.get("approach_b", {})
     approach_b_enabled = approach_b_cfg.get("enabled", False)
     if approach_b_enabled:
         print(f"  {BOLD}{MAGENTA}Approach B (BLOSUM62 Text-Level Mutation) ENABLED{RESET}")
     else:
-        print(f"  {DIM}Approach A (RFdiffusion → ProteinMPNN) mode{RESET}")
+        print(f"  {DIM}Approach A (RFdiffusion ??ProteinMPNN) mode{RESET}")
     print()
+
+    # Resolve iteration/run metadata before emitter initialization
+    iter_cfg = pipeline_cfg.get("iteration", {})
+    max_iterations = int(iter_cfg.get("max_iterations", 5))
+    run_id = args.run_id or f"live_run_{time.strftime('%Y%m%d_%H%M%S')}"
 
     # Initialize monitoring emitter
     global emitter
-    emitter = StatusEmitter(run_id="live_run_001")
-    p("Dashboard emitter initialized → /tmp/ag_pipeline_status.json")
+    emitter = StatusEmitter(run_id=run_id, total_iterations=max_iterations)
+    p(f"Dashboard emitter initialized ??/tmp/ag_pipeline_status.json (run_id={run_id})")
 
     # ===================================================================
     # STEP 1: Health Check
     # ===================================================================
-    step_h("PHASE 1", "NIM API 헬스체크")
+    step_h("PHASE 1", "NIM API ?ъ뒪泥댄겕")
     t_health = emitter.start_step("step01")
     endpoints = {
         "ESMFold": "/biology/nvidia/esmfold",
@@ -212,10 +247,10 @@ def main():
         elapsed = time.time() - t0
         api_key_name = "esmfold" if "esmfold" in ep else "molmim"
         if result:
-            ok(f"{name:15s} → {GREEN}LIVE{RESET} ({elapsed:.2f}s)")
+            ok(f"{name:15s} ??{GREEN}LIVE{RESET} ({elapsed:.2f}s)")
             emitter.set_api_status(api_key_name, "live")
         else:
-            fail(f"{name:15s} → 연결 실패")
+            fail(f"{name:15s} ???곌껐 ?ㅽ뙣")
             emitter.set_api_status(api_key_name, "failed")
     emitter.complete_step("step01", t_health)
 
@@ -223,7 +258,6 @@ def main():
     # ITERATION CONFIG
     # ===================================================================
     iter_cfg = pipeline_cfg.get("iteration", {})
-    max_iterations = int(iter_cfg.get("max_iterations", 5))
     adaptive = iter_cfg.get("adaptive_enabled", True)
     conv_min_cands = int(iter_cfg.get("convergence_min_candidates", 3))
     conv_ddg_thresh = float(iter_cfg.get("convergence_ddg_threshold", -30.0))
@@ -322,7 +356,7 @@ def main():
             emitter.update_step("step03", "skipped")
 
             # --- STEP 03b: BLOSUM62 Mutation ---
-            step_h("STEP 03b", f"BLOSUM62 - 텍스트 레벨 시퀀스 변이 생성 ({BOLD}{MAGENTA}Approach B{RESET})")
+            step_h("STEP 03b", f"BLOSUM62 - ?띿뒪???덈꺼 ?쒗??蹂???앹꽦 ({BOLD}{MAGENTA}Approach B{RESET})")
             t_step03b = emitter.start_step("step03b")
 
             from AG_src.pipeline.step03b_blosum_mutation import (
@@ -332,21 +366,21 @@ def main():
             step03b_output = run_approach_b(pipeline_cfg)
             n_singles = sum(1 for v in step03b_output.variants if v.source == "single_mutant")
             n_combos = sum(1 for v in step03b_output.variants if v.source == "combinatorial")
-            ok(f"{step03b_output.total_generated}개 변이체 생성 (단일: {n_singles}, 조합: {n_combos})")
+            ok(f"{step03b_output.total_generated}媛?蹂?댁껜 ?앹꽦 (?⑥씪: {n_singles}, 議고빀: {n_combos})")
             for v in step03b_output.variants[:5]:
                 info(f"{v.variant_id}: {v.sequence}  mutations={v.mutations}  BLOSUM={v.blosum_total_score}")
             if step03b_output.total_generated > 5:
-                info(f"... 외 {step03b_output.total_generated - 5}개")
+                info(f"... +{step03b_output.total_generated - 5} more variants")
 
             # Fixed positions verification
             fixed_pos = step03b_output.fixed_positions
-            ok(f"고정 위치: {fixed_pos}")
+            ok(f"怨좎젙 ?꾩튂: {fixed_pos}")
             n_valid = sum(1 for v in step03b_output.variants if validate_constraints(v.sequence, fixed_pos))
-            ok(f"제약 조건 검증: {n_valid}/{step03b_output.total_generated} 통과")
+            ok(f"?쒖빟 議곌굔 寃利? {n_valid}/{step03b_output.total_generated} ?듦낵")
             emitter.complete_step("step03b", t_step03b)
 
             # --- STEP 03b-QC: Stability Pre-screening ---
-            step_h("STEP 03b-QC", f"안정성 사전 스크리닝 ({BOLD}{YELLOW}Stability-First{RESET})")
+            step_h("STEP 03b-QC", f"?덉젙???ъ쟾 ?ㅽ겕由щ떇 ({BOLD}{YELLOW}Stability-First{RESET})")
             t_step03b_qc = emitter.start_step("step03b_qc")
 
             from AG_src.pipeline.step08_stability import predict_half_life
@@ -371,10 +405,10 @@ def main():
 
             for r in sorted(passed_prescreen, key=lambda x: -x["half_life_hours"])[:5]:
                 v = r["variant"]
-                info(f"{v.variant_id}: {v.sequence}  t½={r['half_life_hours']:.1f}h  {GREEN}PASS{RESET}")
+                info(f"{v.variant_id}: {v.sequence}  t쩍={r['half_life_hours']:.1f}h  {GREEN}PASS{RESET}")
             for r in sorted(failed_prescreen, key=lambda x: x["half_life_hours"])[:3]:
                 v = r["variant"]
-                info(f"{v.variant_id}: {v.sequence}  t½={r['half_life_hours']:.1f}h  {RED}FAIL{RESET}")
+                info(f"{v.variant_id}: {v.sequence}  t쩍={r['half_life_hours']:.1f}h  {RED}FAIL{RESET}")
 
             emitter.complete_step("step03b_qc", t_step03b_qc)
 
@@ -391,15 +425,15 @@ def main():
                     "blosum_score": v.blosum_total_score,
                 })
 
-            ok(f"{len(all_sequences)}개 변이체 → ESMFold QC로 전달")
+            ok(f"{len(all_sequences)}媛?蹂?댁껜 ??ESMFold QC濡??꾨떖")
 
         else:
             # ===========================================================
-            # APPROACH A: RFdiffusion → ProteinMPNN (기존 로직)
+            # APPROACH A: RFdiffusion ??ProteinMPNN (湲곗〈 濡쒖쭅)
             # ===========================================================
 
             # --- STEP 2: Backbone generation ---
-            step_h("STEP 02", "RFdiffusion - 백본 생성 (dry-run mock)")
+            step_h("STEP 02", "RFdiffusion - 諛깅낯 ?앹꽦 (dry-run mock)")
             t_step02 = emitter.start_step("step02")
 
             n_backbone = 5
@@ -409,11 +443,11 @@ def main():
                 length = random.randint(10, 25)
                 backbones.append({"id": f"backbone_{i:02d}", "length": length, "pdb": f"MOCK-BB-{i}"})
                 info(f"backbone_{i:02d}: {length}-residue peptide (mock)")
-            ok(f"{n_backbone}개 백본 생성 (dry-run)")
+            ok(f"{n_backbone}媛?諛깅낯 ?앹꽦 (dry-run)")
             emitter.complete_step("step02", t_step02)
 
             # --- STEP 3: Sequence design ---
-            step_h("STEP 03", "ProteinMPNN - 시퀀스 설계 (dry-run mock)")
+            step_h("STEP 03", "ProteinMPNN - ?쒗???ㅺ퀎 (dry-run mock)")
             t_step03 = emitter.start_step("step03")
 
             amino_acids = "ACDEFGHIKLMNPQRSTVWY"
@@ -436,29 +470,29 @@ def main():
                         "sequence": sequence,
                     })
 
-            ok(f"{len(all_sequences)}개 시퀀스 설계 (dry-run)")
+            ok(f"{len(all_sequences)}媛??쒗???ㅺ퀎 (dry-run)")
             for s in all_sequences[:3]:
                 info(f"{s['seq_id']}: {s['sequence']}")
-            info(f"... 외 {len(all_sequences)-3}개")
+            info(f"... +{len(all_sequences) - 3} more sequences")
             emitter.complete_step("step03", t_step03)
 
         # ===============================================================
         # STEP 4: ESMFold QC (LIVE API!)
         # ===============================================================
-        step_h("STEP 04", f"ESMFold - 구조 예측 + pLDDT QC ({BOLD}{GREEN}LIVE API{RESET})")
+        step_h("STEP 04", f"ESMFold - 援ъ“ ?덉륫 + pLDDT QC ({BOLD}{GREEN}LIVE API{RESET})")
         t_step04 = emitter.start_step("step04")
 
-        # DOTATATE 원본 시퀀스를 맨 앞에 추가 (검증용 control)
+        # DOTATATE ?먮낯 ?쒗?ㅻ? 留??욎뿉 異붽? (寃利앹슜 control)
         dotatate_entry = {"seq_id": "DOTATATE_ref", "backbone_id": "ref", "sequence": DOTATATE}
         fold_list = [dotatate_entry] + all_sequences[:7]
 
         n_to_fold = len(fold_list)
-        print(f"    {YELLOW}ESMFold API 호출 중... ({n_to_fold}개 시퀀스, pLDDT gate >= {plddt_threshold}){RESET}")
+        print(f"    {YELLOW}ESMFold API ?몄텧 以?.. ({n_to_fold}媛??쒗?? pLDDT gate >= {plddt_threshold}){RESET}")
 
         for i, seq_data in enumerate(fold_list):
             seq = seq_data["sequence"]
             if i > 0:
-                time.sleep(1.5)  # rate-limit 방지
+                time.sleep(1.5)  # rate-limit 諛⑹?
             t0 = time.time()
             result = esmfold_predict(seq)
             elapsed = time.time() - t0
@@ -492,7 +526,7 @@ def main():
                     qc_results[-1]["pdb_path"] = str(pdb_path)
 
                 gate = f"{GREEN}PASS{RESET}" if passed else f"{RED}FAIL{RESET}"
-                print(f"    {GREEN}✓{RESET} {seq_data['seq_id']:15s} | "
+                print(f"    {GREEN}[OK]{RESET} {seq_data['seq_id']:15s} | "
                       f"pLDDT={mean_plddt:>5.1f} (min={min(plddts):.0f} max={max(plddts):.0f}) | "
                       f"{len(plddts)} atoms | {gate} | {elapsed:.1f}s")
             else:
@@ -500,7 +534,7 @@ def main():
                     "seq_id": seq_data["seq_id"], "sequence": seq,
                     "plddt_mean": 0, "passed": False, "elapsed": elapsed, "pdb": "",
                 })
-                fail(f"{seq_data['seq_id']}: ESMFold 실패 ({elapsed:.1f}s)")
+                fail(f"{seq_data['seq_id']}: ESMFold ?ㅽ뙣 ({elapsed:.1f}s)")
 
         n_passed = sum(1 for r in qc_results if r["passed"])
         n_failed = len(qc_results) - n_passed
@@ -523,7 +557,7 @@ def main():
         # ===============================================================
         # STEP 5: Docking scores (simulated with pLDDT-correlated mock)
         # ===============================================================
-        step_h("STEP 05", "DiffDock - 분자 도킹 (pLDDT 기반 시뮬레이션)")
+        step_h("STEP 05", "DiffDock - 遺꾩옄 ?꾪궧 (pLDDT 湲곕컲 ?쒕??덉씠??")
         t_step05 = emitter.start_step("step05")
 
         passed_qc = [r for r in qc_results if r["passed"]]
@@ -538,7 +572,7 @@ def main():
             })
 
         dock_results.sort(key=lambda x: x["dock_score"])
-        ok(f"{len(dock_results)}개 후보 도킹 완료")
+        ok(f"{len(dock_results)}媛??꾨낫 ?꾪궧 ?꾨즺")
         for dr in dock_results[:5]:
             info(f"{dr['seq_id']:15s} dock_score={dr['dock_score']:>7.2f}  conf={dr['confidence']:.2f}")
         emitter.complete_step("step05", t_step05)
@@ -554,14 +588,14 @@ def main():
         )
 
         if pyrosetta_available:
-            step_h("STEP 06", f"PyRosetta FlexPepDock - ddG 계산 ({BOLD}{GREEN}LIVE PyRosetta{RESET})")
+            step_h("STEP 06", f"PyRosetta FlexPepDock - ddG 怨꾩궛 ({BOLD}{GREEN}LIVE PyRosetta{RESET})")
         else:
-            step_h("STEP 06", f"PyRosetta FlexPepDock - ddG 계산 ({YELLOW}시뮬레이션 fallback{RESET})")
+            step_h("STEP 06", f"PyRosetta FlexPepDock - ddG 怨꾩궛 ({YELLOW}?쒕??덉씠??fallback{RESET})")
         t_step06 = emitter.start_step("step06")
 
         if pyrosetta_available:
             est_minutes = min(rosetta_top_m, len(dock_results)) * 10
-            info(f"PyRosetta 실행 중... (예상 ~{est_minutes}분, {min(rosetta_top_m, len(dock_results))}개 후보)")
+            info(f"PyRosetta ?ㅽ뻾 以?.. (?덉긽 ~{est_minutes}遺? {min(rosetta_top_m, len(dock_results))}媛??꾨낫)")
 
         if pyrosetta_available:
             from AG_src.pipeline.step06_rosetta import run_rosetta_refinement
@@ -592,7 +626,7 @@ def main():
                     sequence_map[q["seq_id"]] = q["sequence"]
 
             step06_config = {
-                "run_id": "live_run_001",
+                "run_id": run_id,
                 "output_base_dir": str(Path(__file__).parent / "runs"),
                 "gate_thresholds": {
                     "rosetta_ddg_max": float(gate_cfg.get("rosetta_ddg_max", -5.0)),
@@ -608,8 +642,8 @@ def main():
             # Optional FastRelax pre-step (energy minimization before docking)
             fast_relax_enabled = rosetta_cfg.get("fast_relax_before_dock", False)
             if fast_relax_enabled:
-                step_h("STEP 06a", f"PyRosetta FastRelax - 에너지 최소화 ({BOLD}{GREEN}LIVE{RESET})")
-                info(f"FastRelax: {len(dock_candidates)}개 후보 에너지 최소화 중...")
+                step_h("STEP 06a", f"PyRosetta FastRelax - ?먮꼫吏 理쒖냼??({BOLD}{GREEN}LIVE{RESET})")
+                info(f"FastRelax: {len(dock_candidates)}媛??꾨낫 ?먮꼫吏 理쒖냼??以?..")
                 for dc in dock_candidates:
                     if dc.pose_pdb and Path(dc.pose_pdb).exists():
                         import subprocess as _sp
@@ -625,14 +659,14 @@ def main():
                             relax_proc = _sp.run(relax_cmd, capture_output=True, text=True, timeout=600)
                             if relax_proc.returncode == 0 and relax_out.exists():
                                 dc = dc._replace(pose_pdb=str(relax_out)) if hasattr(dc, '_replace') else dc
-                                ok(f"FastRelax 완료: {dc.seq_id}")
+                                ok(f"FastRelax ?꾨즺: {dc.seq_id}")
                             else:
-                                info(f"FastRelax 건너뜀: {dc.seq_id} (returncode={relax_proc.returncode})")
+                                info(f"FastRelax 嫄대꼫?: {dc.seq_id} (returncode={relax_proc.returncode})")
                         except Exception as relax_exc:
-                            info(f"FastRelax 실패: {dc.seq_id} ({relax_exc})")
+                            info(f"FastRelax ?ㅽ뙣: {dc.seq_id} ({relax_exc})")
 
             try:
-                info(f"PyRosetta 실행 중... ({len(dock_candidates)}개 후보, receptor: {Path(receptor_pdb).name})")
+                info(f"PyRosetta ?ㅽ뻾 以?.. ({len(dock_candidates)}媛??꾨낫, receptor: {Path(receptor_pdb).name})")
                 step06_output = run_rosetta_refinement(dock_candidates, receptor_pdb, step06_config)
                 for rr in step06_output.rosetta_results:
                     rosetta_results.append({
@@ -645,11 +679,11 @@ def main():
                         "constraint_violations": rr.constraint_violations,
                         "refined_pdb": rr.refined_pdb,
                     })
-                ok(f"PyRosetta 실제 ddG 계산 완료 ({len(rosetta_results)}개)")
+                ok(f"PyRosetta ?ㅼ젣 ddG 怨꾩궛 ?꾨즺 ({len(rosetta_results)}媛?")
             except Exception as e:
-                fail(f"PyRosetta 실행 실패: {e}")
+                fail(f"PyRosetta ?ㅽ뻾 ?ㅽ뙣: {e}")
                 if rosetta_fallback:
-                    info("시뮬레이션 fallback으로 전환...")
+                    info("?쒕??덉씠??fallback?쇰줈 ?꾪솚...")
                     pyrosetta_available = False
                 else:
                     emitter.fail_step("step06", t_step06)
@@ -668,7 +702,7 @@ def main():
                     "constraint_violations": 0,
                     "refined_pdb": "",
                 })
-            info("(시뮬레이션 모드: PyRosetta 미설치 또는 비활성화)")
+            info("(?쒕??덉씠??紐⑤뱶: PyRosetta 誘몄꽕移??먮뒗 鍮꾪솢?깊솕)")
 
         for rr in rosetta_results:
             gate_pass = rr["ddg"] <= rosetta_ddg_max and rr["clash"] <= rosetta_clash_max
@@ -679,7 +713,7 @@ def main():
 
         n_ros_pass = sum(1 for r in rosetta_results if r["ddg"] <= rosetta_ddg_max and r["clash"] <= rosetta_clash_max)
         rosetta_mode_label = "LIVE" if pyrosetta_available else "simulated"
-        ok(f"Rosetta 게이트: {n_ros_pass}/{len(rosetta_results)} 통과 (ddG<=-5.0, {rosetta_mode_label})")
+        ok(f"Rosetta 寃뚯씠?? {n_ros_pass}/{len(rosetta_results)} ?듦낵 (ddG<=-5.0, {rosetta_mode_label})")
         emitter.complete_step("step06", t_step06)
 
         # ===============================================================
@@ -690,7 +724,7 @@ def main():
         sel_ot_max = float(gate_cfg.get("offtarget_max_allowed", -15.0))
 
         if pyrosetta_available and rosetta_results and any(r.get("refined_pdb") for r in rosetta_results):
-            step_h("STEP 05b", f"선택성 스크리닝 - PyRosetta off-target 도킹 ({BOLD}{GREEN}SSTR1/3/4/5{RESET})")
+            step_h("STEP 05b", f"?좏깮???ㅽ겕由щ떇 - PyRosetta off-target ?꾪궧 ({BOLD}{GREEN}SSTR1/3/4/5{RESET})")
             t_step05b = emitter.start_step("step05b")
 
             # 1. Download AlphaFold structures for off-targets
@@ -712,7 +746,7 @@ def main():
                         "chain": ot_cfg.get("chain", "A"),
                     })
                 except Exception as dl_exc:
-                    fail(f"  {ot_cfg['name']}: AlphaFold 다운로드 실패 ({dl_exc})")
+                    fail(f"  {ot_cfg['name']}: AlphaFold ?ㅼ슫濡쒕뱶 ?ㅽ뙣 ({dl_exc})")
 
             # 2. Build seq_id -> refined SSTR2 complex PDB map
             sstr2_complex_pdbs = {}
@@ -762,11 +796,11 @@ def main():
                 info(f"{sid:15s} SSTR2_ddG={sstr2_ddg:>7.1f}  worst_OT={worst_ot:>7.1f}  margin={margin:>7.1f}  {gate}")
 
             n_sel_pass = sum(1 for r in sel_results if r.passed)
-            ok(f"선택성 게이트: {n_sel_pass}/{len(sel_results)} 통과 (PyRosetta off-target)")
+            ok(f"?좏깮??寃뚯씠?? {n_sel_pass}/{len(sel_results)} ?듦낵 (PyRosetta off-target)")
             emitter.complete_step("step05b", t_step05b)
         else:
             # Fallback: estimation mode (no refined PDB available)
-            step_h("STEP 05b", "선택성 스크리닝 (추정 모드 - refined PDB 없음)")
+            step_h("STEP 05b", "?좏깮???ㅽ겕由щ떇 (異붿젙 紐⑤뱶 - refined PDB ?놁쓬)")
             t_step05b = emitter.start_step("step05b")
             for dr in dock_results[:5]:
                 random.seed(hash(dr["seq_id"] + "sel") % 2**32)
@@ -786,7 +820,7 @@ def main():
                 info(f"{sel.seq_id:15s} SSTR2={sstr2_ddg:>7.1f}  margin={sel.selectivity_margin:>7.1f}  {gate}")
 
             n_sel_pass = sum(1 for r in sel_results if r.passed)
-            ok(f"선택성 게이트: {n_sel_pass}/{len(sel_results)} 통과 (추정 모드)")
+            ok(f"?좏깮??寃뚯씠?? {n_sel_pass}/{len(sel_results)} ?듦낵 (異붿젙 紐⑤뱶)")
             emitter.complete_step("step05b", t_step05b)
 
         # Update QC gates with all results
@@ -810,7 +844,7 @@ def main():
         # ===============================================================
         step07_lddt_scores: Dict[str, float] = {}
         if pyrosetta_available and rosetta_results and any(r.get("refined_pdb") for r in rosetta_results):
-            step_h("STEP 07", f"구조 분석 & 시각화 ({BOLD}{CYAN}FoldMason + PyMOL{RESET})")
+            step_h("STEP 07", f"援ъ“ 遺꾩꽍 & ?쒓컖??({BOLD}{CYAN}FoldMason + PyMOL{RESET})")
             t_step07 = emitter.start_step("step07")
             try:
                 from AG_src.pipeline.step07_analysis import run_analysis
@@ -828,7 +862,7 @@ def main():
                 ]
 
                 step07_config = {
-                    "run_id": "live_run_001",
+                    "run_id": run_id,
                     "output_base_dir": str(Path(__file__).parent / "runs"),
                 }
                 step07_output = run_analysis(rosetta_objs, receptor_pdb, step07_config)
@@ -837,15 +871,15 @@ def main():
                     fm_data = json.loads(Path(step07_output.lddt_table_path).read_text())
                     step07_lddt_scores = fm_data.get("lddt_scores", {})
 
-                ok("구조 분석 완료")
+                ok("援ъ“ 遺꾩꽍 ?꾨즺")
                 if step07_output.rank_table_csv:
-                    info(f"순위 테이블: {step07_output.rank_table_csv}")
+                    info(f"?쒖쐞 ?뚯씠釉? {step07_output.rank_table_csv}")
                 if step07_output.summary_md:
-                    info(f"요약 보고서: {step07_output.summary_md}")
+                    info(f"?붿빟 蹂닿퀬?? {step07_output.summary_md}")
                 if step07_output.pymol_renders:
-                    ok(f"PyMOL 렌더: {list(step07_output.pymol_renders.keys())}")
+                    ok(f"PyMOL ?뚮뜑: {list(step07_output.pymol_renders.keys())}")
                 else:
-                    info("PyMOL 미설치: 렌더 건너뜀")
+                    info("PyMOL 誘몄꽕移? ?뚮뜑 嫄대꼫?")
                 emitter.complete_step("step07", t_step07)
 
                 # Emit visualization images for dashboard
@@ -864,7 +898,7 @@ def main():
                 if viz_images:
                     emitter.set_visualization_images(viz_images)
             except Exception as exc:
-                fail(f"Step07 분석 실패 (비필수 단계, 계속 진행): {exc}")
+                fail(f"Step07 遺꾩꽍 ?ㅽ뙣 (鍮꾪븘???④퀎, 怨꾩냽 吏꾪뻾): {exc}")
                 emitter.fail_step("step07", t_step07)
         else:
             emitter.update_step("step07", "skipped")
@@ -899,7 +933,7 @@ def main():
         # ===============================================================
         # AGENTS: Run all 5 agents
         # ===============================================================
-        step_h("AGENTS", f"5개 에이전트 실행 - Iteration {current_iteration} (Planner → QCRanker → DiversityMgr → Critic → Reporter)")
+        step_h("AGENTS", f"5媛??먯씠?꾪듃 ?ㅽ뻾 - Iteration {current_iteration} (Planner ??QCRanker ??DiversityMgr ??Critic ??Reporter)")
 
         # --- Planner ---
         agent_h("Planner")
@@ -911,7 +945,7 @@ def main():
             "constraints": {"n_backbone": 5, "k_seq_per_backbone": 4},
             "iteration": current_iteration,
         })
-        ok(f"실험 계획 생성 ({time.time()-t0:.3f}s)")
+        ok(f"?ㅽ뿕 怨꾪쉷 ?앹꽦 ({time.time()-t0:.3f}s)")
         plan = plan_result.get("plan")
         if plan:
             info(f"Run ID: {plan.run_id}")
@@ -967,10 +1001,10 @@ def main():
         qc_rank_result = qcranker.execute({
             "candidates": candidates,
             "thresholds": gate_cfg,
-            "run_id": "live_run_001",
+            "run_id": run_id,
             "iteration": current_iteration,
         })
-        ok(f"QC 랭킹 완료 ({time.time()-t0:.3f}s)")
+        ok(f"QC ??궧 ?꾨즺 ({time.time()-t0:.3f}s)")
         rt = qc_rank_result.get("rank_table")
         qr = qc_rank_result.get("qc_report")
         if rt:
@@ -985,7 +1019,7 @@ def main():
         t0 = time.time()
         divmgr = DiversityManagerAgent(llm_provider=llm)
         div_result = divmgr.execute({"candidates": candidates[:8], "n_select": 5, "method": "foldmason"})
-        ok(f"다양성 필터 ({time.time()-t0:.3f}s)")
+        ok(f"?ㅼ뼇???꾪꽣 ({time.time()-t0:.3f}s)")
         info(f"Clusters: {len(div_result.get('clusters', []))}")
         info(f"Selected: {len(div_result.get('diverse_candidates', []))}")
         emitter.update_agent("diversity-mgr", status="idle", message=f"{len(div_result.get('clusters',[]))} clusters found", task_count_delta=1)
@@ -999,7 +1033,7 @@ def main():
             "rank_table": rt, "qc_report": qr, "iteration": current_iteration,
             "current_params": {"n_backbone": 5, "k_seq_per_backbone": 4},
         })
-        ok(f"비평 분석 ({time.time()-t0:.3f}s)")
+        ok(f"鍮꾪룊 遺꾩꽍 ({time.time()-t0:.3f}s)")
         analysis = critic_result.get("critic_analysis")
         if analysis:
             info(f"Hypothesis: {analysis.hypothesis[:80]}...")
@@ -1029,7 +1063,7 @@ def main():
                 "receptor_pdb": "/tmp/sstr2.pdb",
                 "output_dir": str(Path(tmpdir) / "reports"),
             })
-            ok(f"보고서 생성 ({time.time()-t0:.3f}s)")
+            ok(f"蹂닿퀬???앹꽦 ({time.time()-t0:.3f}s)")
             for name, path in report_result.get("report_paths", {}).items():
                 info(f"{name}: .../{Path(path).name}")
             _summary_path = report_result.get("report_paths", {}).get("summary_md", "")
@@ -1127,7 +1161,7 @@ def main():
     # ===================================================================
     # STEP 8: GLP-1 Stability (runs ONCE after all iterations)
     # ===================================================================
-    step_h("STEP 08", "GLP-1 안정성 예측")
+    step_h("STEP 08", "GLP-1 ?덉젙???덉륫")
     t_step08 = emitter.start_step("step08")
 
     from AG_src.pipeline.step08_stability import run_stability_evaluation
@@ -1139,17 +1173,17 @@ def main():
     report = run_stability_evaluation(stab_candidates)
     for sr in report.results:
         gate = f"{GREEN}PASS{RESET}" if sr.target_met else f"{RED}FAIL{RESET}"
-        info(f"{sr.candidate_id:15s} {sr.base_half_life_hours:>5.1f}h → {sr.modified_half_life_hours:>6.1f}h  {gate}")
+        info(f"{sr.candidate_id:15s} {sr.base_half_life_hours:>5.1f}h ??{sr.modified_half_life_hours:>6.1f}h  {gate}")
         if sr.modifications[:1]:
             m = sr.modifications[0]
-            info(f"  └─ Best: {m.mod_type} at {m.original}{m.position} (+{m.half_life_gain_hours:.0f}h)")
-    ok(f"안정성 게이트: {report.n_passed}/{len(report.results)} 통과 (>={report.min_half_life}h)")
+            info(f"  ?붴? Best: {m.mod_type} at {m.original}{m.position} (+{m.half_life_gain_hours:.0f}h)")
+    ok(f"?덉젙??寃뚯씠?? {report.n_passed}/{len(report.results)} ?듦낵 (>={report.min_half_life}h)")
     emitter.complete_step("step08", t_step08)
 
     # ===================================================================
     # STEP 9: MolMIM molecular optimization (LIVE API!) - runs ONCE
     # ===================================================================
-    step_h("STEP 09", f"MolMIM - 분자 최적화 ({BOLD}{GREEN}LIVE API{RESET})")
+    step_h("STEP 09", f"MolMIM - 遺꾩옄 理쒖쟻??({BOLD}{GREEN}LIVE API{RESET})")
     t_step09 = emitter.start_step("step09")
 
     # Generate optimized variants of DOTATATE-like SMILES
@@ -1164,7 +1198,7 @@ def main():
         molecules = molmim_result["molecules"]
         if isinstance(molecules, str):
             molecules = json.loads(molecules)
-        ok(f"MolMIM: {len(molecules)}개 분자 생성 ({elapsed:.2f}s)")
+        ok(f"MolMIM: {len(molecules)}媛?遺꾩옄 ?앹꽦 ({elapsed:.2f}s)")
         mol_dashboard = []
         for i, mol in enumerate(molecules[:5]):
             smi = mol.get("sample", "?")
@@ -1174,7 +1208,7 @@ def main():
         emitter.set_molecules(mol_dashboard)
         emitter.complete_step("step09", t_step09)
     else:
-        fail(f"MolMIM 호출 실패 ({elapsed:.2f}s)")
+        fail(f"MolMIM ?몄텧 ?ㅽ뙣 ({elapsed:.2f}s)")
         emitter.fail_step("step09", t_step09)
 
     # Mark pipeline complete
@@ -1198,7 +1232,7 @@ def main():
     print()
 
     print(f"  {BOLD}Live API Calls:{RESET}")
-    print(f"    {BG_GREEN}{WHITE} ESMFold {RESET}  {final_n_to_fold} sequences folded → {final_n_passed}/{len(final_qc_results)} passed QC")
+    print(f"    {BG_GREEN}{WHITE} ESMFold {RESET}  {final_n_to_fold} sequences folded ??{final_n_passed}/{len(final_qc_results)} passed QC")
     if molmim_result:
         mols = molmim_result.get("molecules", "[]")
         n_mol = len(json.loads(mols)) if isinstance(mols, str) else len(mols)
@@ -1207,28 +1241,28 @@ def main():
     if approach_b_enabled:
         print(f"\n  {BOLD}Approach B (BLOSUM62 Mutation):{RESET}")
         if step03b_output:
-            print(f"    BLOSUM variants  → {step03b_output.total_generated} generated ({n_singles} single + {n_combos} combo)")
-            print(f"    Stability pre-screen → {len(passed_prescreen)}/{step03b_output.total_generated} passed (>={prescreen_min_hours}h)")
-        print(f"    ESMFold QC       → {final_n_passed}/{len(final_qc_results)} passed pLDDT gate")
-        print(f"    DiffDock         → {len(final_dock_results)} docking scores (simulated)")
-        print(f"    Selectivity      → {final_n_sel_pass}/{len(final_sel_results)} SSTR2-selective")
-        print(f"    PyRosetta        → {final_n_ros_pass}/{len(final_rosetta_results)} passed ddG gate ({rosetta_mode_label})")
-        print(f"    GLP-1 Stability  → {report.n_passed}/{len(report.results)} passed (>={report.min_half_life}h)")
+            print(f"    BLOSUM variants  ??{step03b_output.total_generated} generated ({n_singles} single + {n_combos} combo)")
+            print(f"    Stability pre-screen ??{len(passed_prescreen)}/{step03b_output.total_generated} passed (>={prescreen_min_hours}h)")
+        print(f"    ESMFold QC       ??{final_n_passed}/{len(final_qc_results)} passed pLDDT gate")
+        print(f"    DiffDock         ??{len(final_dock_results)} docking scores (simulated)")
+        print(f"    Selectivity      ??{final_n_sel_pass}/{len(final_sel_results)} SSTR2-selective")
+        print(f"    PyRosetta        ??{final_n_ros_pass}/{len(final_rosetta_results)} passed ddG gate ({rosetta_mode_label})")
+        print(f"    GLP-1 Stability  ??{report.n_passed}/{len(report.results)} passed (>={report.min_half_life}h)")
     else:
         print(f"\n  {BOLD}Simulated Steps:{RESET}")
-        print(f"    RFdiffusion      → {len(backbones)} backbones (dry-run)")
-        print(f"    ProteinMPNN      → {len(all_sequences)} sequences (dry-run)")
-        print(f"    DiffDock         → {len(final_dock_results)} docking scores (simulated)")
-        print(f"    Selectivity      → {final_n_sel_pass}/{len(final_sel_results)} SSTR2-selective")
-        print(f"    PyRosetta        → {final_n_ros_pass}/{len(final_rosetta_results)} passed ddG gate ({rosetta_mode_label})")
-        print(f"    GLP-1 Stability  → {report.n_passed}/{len(report.results)} passed (>={report.min_half_life}h)")
+        print(f"    RFdiffusion      ??{len(backbones)} backbones (dry-run)")
+        print(f"    ProteinMPNN      ??{len(all_sequences)} sequences (dry-run)")
+        print(f"    DiffDock         ??{len(final_dock_results)} docking scores (simulated)")
+        print(f"    Selectivity      ??{final_n_sel_pass}/{len(final_sel_results)} SSTR2-selective")
+        print(f"    PyRosetta        ??{final_n_ros_pass}/{len(final_rosetta_results)} passed ddG gate ({rosetta_mode_label})")
+        print(f"    GLP-1 Stability  ??{report.n_passed}/{len(report.results)} passed (>={report.min_half_life}h)")
 
     print(f"\n  {BOLD}Agents (5/5):{RESET}")
-    print(f"    {MAGENTA}Planner{RESET}          → Experiment plan + hypothesis")
-    print(f"    {GREEN}QCRanker{RESET}         → Multi-gate ranking")
-    print(f"    {CYAN}DiversityManager{RESET} → Cluster-based selection")
-    print(f"    {YELLOW}ScientistCritic{RESET}  → Parameter optimization")
-    print(f"    {BLUE}Reporter{RESET}         → Lab notebook generation")
+    print(f"    {MAGENTA}Planner{RESET}          ??Experiment plan + hypothesis")
+    print(f"    {GREEN}QCRanker{RESET}         ??Multi-gate ranking")
+    print(f"    {CYAN}DiversityManager{RESET} ??Cluster-based selection")
+    print(f"    {YELLOW}ScientistCritic{RESET}  ??Parameter optimization")
+    print(f"    {BLUE}Reporter{RESET}         ??Lab notebook generation")
 
     # Show best candidate
     if final_qc_results:
@@ -1247,3 +1281,4 @@ def main():
 if __name__ == "__main__":
     if not _run_pyrosetta_flow_if_requested():
         main()
+

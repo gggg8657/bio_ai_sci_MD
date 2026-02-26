@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash 2>&1)",
+      "Bash(ip route show default)",
+      "Bash(curl -fsSL https://ollama.com/install.sh | sh 2>&1)",
+      "Bash(echo '0000' | sudo -S bash -c 'curl -fsSL https://ollama.com/install.sh | sh' 2>&1)",
+      "Bash(echo '0000' | sudo -S apt-get install -y zstd 2>&1)",
+      "Bash(ollama pull:*)",
+      "Bash(ollama list:*)",
+      "Bash(python3:*)",
+      "Bash(conda run:*)",
+      "Bash(ls:*)",
+      "Bash(pkill:*)",
+      "Bash(lsof:*)"
+    ]
+  }
+}
