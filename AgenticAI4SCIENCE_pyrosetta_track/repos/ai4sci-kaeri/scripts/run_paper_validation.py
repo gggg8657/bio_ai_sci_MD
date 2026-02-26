@@ -75,15 +75,19 @@ CANDIDATES = [
         "mode": "mutate",
         "note": "L-amino acid 14-mer mapping of Octreotide pharmacophore",
     },
-    # Lanreotide core: Tyr-Trp-Lys-Val (positions 7→Y, 8→W, 9→K, 10→V).
-    # Mapped 14-mer: pos1→W(≈2-Nal), pos6→Y, pos10→V, pos11→C
+    # Cortistatin-14 (CST-14): natural SSTR2 agonist, separate gene from SST14.
+    # 14-mer, all L-amino acids, nanomolar SSTR2 binding confirmed in literature.
+    # FWKT pharmacophore aligned: CST-14 differs at pos2 (G→P) and pos12 (T→S).
+    # SST14: A G C K N F F W K T F T S C
+    # CST14: A P C K N F F W K T F S S C  (FWKT-anchored mapping)
+    # Ref: de Lecea et al. (1996) Nature 381:242; Bhatt et al. (2022) Cell Discov.
     {
         "id": "LIT-03",
-        "label": "Lanreotide-inspired 14-mer (pharmacophore-mapped)",
-        "sequence": "WGCKNYFWKVCTSC",
+        "label": "Cortistatin-14 (CST-14, FWKT-aligned 14-mer)",
+        "sequence": "APCKNFFWKTFSSC",
         "expectation": "Favorable",
         "mode": "mutate",
-        "note": "L-amino acid 14-mer mapping of Lanreotide pharmacophore",
+        "note": "Natural SSTR2 agonist, 14-mer, 2 substitutions vs SST14 (G2P, T12S)",
     },
 ]
 
