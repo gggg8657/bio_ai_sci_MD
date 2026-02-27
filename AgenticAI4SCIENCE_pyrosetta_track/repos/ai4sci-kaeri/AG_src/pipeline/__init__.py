@@ -22,6 +22,8 @@ from . import (
     step05b_selectivity,
     step06_rosetta,
     step07_analysis,
+    interface_analysis,
+    structure_validation,
 )
 from .orchestrator import PipelineOrchestrator
 
@@ -35,6 +37,9 @@ __all__ = [
     "step05b_selectivity",
     "step06_rosetta",
     "step07_analysis",
+    # enhancement modules
+    "interface_analysis",
+    "structure_validation",
     # orchestrator
     "PipelineOrchestrator",
 ]
