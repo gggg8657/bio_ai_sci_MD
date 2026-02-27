@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { cn } from '../lib/utils'
-import type { Candidate, PassFail } from '../types'
-import { ChevronUp, ChevronDown, ChevronsUpDown, Info } from 'lucide-react'
+import type { Candidate, PassFail, ValidationResult } from '../types'
+import { ChevronUp, ChevronDown, ChevronsUpDown, Info, Shield, Loader2, AlertTriangle } from 'lucide-react'
 
 type SortKey = keyof Pick<Candidate, 'rank' | 'ddG' | 'totalScore' | 'clashScore' | 'finalScore'>
 type SortDir = 'asc' | 'desc'
@@ -65,9 +65,9 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
 
 const METRIC_DESCRIPTIONS: Record<string, string> = {
   rank: 'Composite ranking by ddG (lower = better binding)',
-  ddG: 'PyRosetta interface binding energy (InterfaceAnalyzerMover). More negative = stronger binding. Gate: <= -5.0 kcal/mol',
+  ddG: 'PyRosetta interface binding energy (InterfaceAnalyzerMover). More negative = stronger binding. Gate: <= -5.0 kcal/mol. NOTE: Candidate ddG is single-trial; baseline uses best-of-3. Stdev across seeds can be ~71 kcal/mol.',
   totalScore: 'PyRosetta total Rosetta score after FlexPepDock refinement. More negative = more favorable overall energy',
-  clashScore: 'Steric clash score (fa_rep). Lower = fewer atomic clashes. Gate: <= 10',
+  clashScore: 'Steric clash score (fa_rep). Lower = fewer atomic clashes. Gate: <= 10. Amber: >5, Red: >10',
   finalScore: 'Ranking metric derived from ddG. More positive = stronger binding',
 }
 
@@ -91,28 +91,196 @@ function ScoreCell({ value, min, max, invert = false }: { value: number; min: nu
   )
 }
 
-/** ddG cell: no fixed range — lower (more negative) is always greener. */
+/** ddG cell: no fixed range — lower (more negative) is always greener.
+ *  Outlier flagging: |ddG| > 80 = red warning, |ddG| > 100 = severe outlier (Finding #3) */
 function DdGCell({ value }: { value: number }) {
+  const isOutlier = value < -80 || value > 100
+  const isSevereOutlier = value < -100 || value > 200
   // sigmoid-like mapping: -40 → deep green, 0 → red, unbounded
   const t = Math.max(0, Math.min(1, -value / 40))
   const hue = t * 120
   return (
-    <span style={{ color: `hsl(${hue}, 70%, 65%)` }} className="font-mono text-xs tabular-nums">
-      {value.toFixed(2)}
+    <span className="inline-flex items-center gap-1">
+      <span
+        style={{ color: isOutlier ? undefined : `hsl(${hue}, 70%, 65%)` }}
+        className={cn(
+          'font-mono text-xs tabular-nums',
+          isSevereOutlier && 'text-red-400 font-bold',
+          isOutlier && !isSevereOutlier && 'text-amber-400 font-bold',
+        )}
+      >
+        {value.toFixed(2)}
+      </span>
+      {isOutlier && (
+        <span title={`Outlier ddG (${isSevereOutlier ? 'severe' : 'suspect'}): value outside expected range. May indicate scoring artifact.`}>
+          <AlertTriangle className={cn('w-3 h-3', isSevereOutlier ? 'text-red-400' : 'text-amber-400')} />
+        </span>
+      )}
     </span>
+  )
+}
+
+/** Clash cell with amber (>5) / red (>10) highlighting (Finding #5) */
+function ClashCell({ value }: { value: number }) {
+  const isRed = value > 10
+  const isAmber = value > 5 && value <= 10
+  return (
+    <span className={cn(
+      'font-mono text-xs tabular-nums',
+      isRed && 'text-red-400 font-bold',
+      isAmber && 'text-amber-400 font-bold',
+      !isRed && !isAmber && 'text-green-400',
+    )}>
+      {value.toFixed(2)}
+      {isRed && <span className="text-[9px] ml-1 text-red-500">FAIL</span>}
+    </span>
+  )
+}
+
+/** Single-trial badge for candidate ddG (Finding #4) */
+function TrialBadge({ source }: { source?: 'live' | 'historical' }) {
+  if (source === 'historical') return null
+  return (
+    <span className="text-[8px] text-amber-400/70 font-semibold ml-1" title="Single-trial measurement. Baseline uses best-of-3 trials. ddG variance across seeds can be significant.">
+      1-trial
+    </span>
+  )
+}
+
+function ValidationBadge({ result }: { result?: ValidationResult }) {
+  const [showDetail, setShowDetail] = useState(false)
+
+  if (!result) return <span className="text-[10px] text-slate-600">--</span>
+  if (result.validation === 'pending') {
+    return <Loader2 className="w-3 h-3 text-slate-400 animate-spin" />
+  }
+
+  const passed = result.validation === 'pass'
+
+  return (
+    <div className="relative inline-flex items-center gap-1">
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide',
+          passed
+            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+            : result.validation === 'not_found'
+            ? 'bg-slate-700/40 text-slate-500 border border-slate-600/30'
+            : 'bg-orange-500/15 text-orange-400 border border-orange-500/30'
+        )}
+      >
+        <Shield className="w-2.5 h-2.5" />
+        {result.validation.toUpperCase()}
+      </span>
+      {result.checks.length > 0 && (
+        <button
+          className="text-slate-500 hover:text-slate-300 transition-colors"
+          onMouseEnter={() => setShowDetail(true)}
+          onMouseLeave={() => setShowDetail(false)}
+          aria-label="Validation details"
+        >
+          <Info className="w-3 h-3" />
+        </button>
+      )}
+      {showDetail && result.checks.length > 0 && (
+        <div className="absolute left-0 top-6 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed">
+          <span className="font-semibold block mb-1.5">Validation Checks:</span>
+          {result.checks.map((check, i) => (
+            <div key={i} className="flex items-center gap-1.5 mb-1">
+              <span className={check.passed ? 'text-green-400' : 'text-red-400'}>
+                {check.passed ? 'PASS' : 'FAIL'}
+              </span>
+              <span className="text-slate-400">{check.rule}</span>
+              <span className="text-slate-500 ml-auto">{check.value.toFixed(2)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+interface DdGStats {
+  count: number
+  min: number
+  median: number
+  max: number
+}
+
+function computeDdGStatsBySequence(allCandidates: Candidate[]): Map<string, DdGStats> {
+  const bySeq = new Map<string, number[]>()
+  for (const c of allCandidates) {
+    if (!c.sequence) continue
+    const vals = bySeq.get(c.sequence) ?? []
+    vals.push(c.ddG)
+    bySeq.set(c.sequence, vals)
+  }
+  const stats = new Map<string, DdGStats>()
+  for (const [seq, vals] of bySeq) {
+    if (vals.length < 2) continue
+    vals.sort((a, b) => a - b)
+    const mid = Math.floor(vals.length / 2)
+    const median = vals.length % 2 === 0 ? (vals[mid - 1] + vals[mid]) / 2 : vals[mid]
+    stats.set(seq, { count: vals.length, min: vals[0], median, max: vals[vals.length - 1] })
+  }
+  return stats
+}
+
+function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
+  const [showDetail, setShowDetail] = useState(false)
+  if (!stats) {
+    return (
+      <span className="text-[10px] text-amber-400/60 font-semibold" title="Only 1 measurement available for this sequence. Reproducibility unverified.">
+        unverified
+      </span>
+    )
+  }
+  const range = stats.max - stats.min
+  return (
+    <div className="relative inline-flex items-center gap-1">
+      <span
+        className={cn(
+          'text-[10px] font-mono tabular-nums',
+          range > 50 ? 'text-red-400' : range > 20 ? 'text-amber-400' : 'text-green-400',
+        )}
+        onMouseEnter={() => setShowDetail(true)}
+        onMouseLeave={() => setShowDetail(false)}
+      >
+        {stats.median.toFixed(1)}
+        <span className="text-[8px] text-slate-500 ml-0.5">({stats.count}x)</span>
+      </span>
+      {showDetail && (
+        <div className="absolute left-0 top-5 z-50 w-48 bg-slate-800 border border-slate-700 rounded-lg p-2 shadow-xl text-[10px] text-slate-300 leading-relaxed">
+          <span className="font-semibold block mb-1">ddG Reproducibility ({stats.count} trials):</span>
+          <div className="flex justify-between"><span>Min:</span><span className="font-mono">{stats.min.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>Median:</span><span className="font-mono">{stats.median.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>Max:</span><span className="font-mono">{stats.max.toFixed(2)}</span></div>
+          <div className="flex justify-between mt-1 border-t border-slate-700 pt-1"><span>Range:</span><span className={cn('font-mono font-bold', range > 50 ? 'text-red-400' : range > 20 ? 'text-amber-400' : 'text-green-400')}>{range.toFixed(2)}</span></div>
+        </div>
+      )}
+    </div>
   )
 }
 
 interface CandidateTableProps {
   candidates: Candidate[]
+  historicalCandidates?: Candidate[]
 }
 
-export function CandidateTable({ candidates }: CandidateTableProps) {
+export function CandidateTable({ candidates, historicalCandidates = [] }: CandidateTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
   const [page, setPage] = useState(0)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [validationResults, setValidationResults] = useState<Map<string, ValidationResult>>(new Map())
+  const [validating, setValidating] = useState(false)
   const PAGE_SIZE = 12
+
+  const ddGStats = useMemo(
+    () => computeDdGStatsBySequence([...candidates, ...historicalCandidates]),
+    [candidates, historicalCandidates],
+  )
 
   const handleSort = (key: SortKey) => {
     if (key === sortKey) {
@@ -123,6 +291,68 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
     }
     setPage(0)
   }
+
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }, [])
+
+  const toggleSelectPage = useCallback((pageIds: string[]) => {
+    setSelectedIds(prev => {
+      const allSelected = pageIds.every(id => prev.has(id))
+      const next = new Set(prev)
+      if (allSelected) {
+        pageIds.forEach(id => next.delete(id))
+      } else {
+        pageIds.forEach(id => next.add(id))
+      }
+      return next
+    })
+  }, [])
+
+  const handleValidate = useCallback(async () => {
+    if (selectedIds.size === 0) return
+    setValidating(true)
+    const ids = Array.from(selectedIds)
+
+    // Mark as pending
+    setValidationResults(prev => {
+      const next = new Map(prev)
+      ids.forEach(id => next.set(id, { id, validation: 'pending', checks: [] }))
+      return next
+    })
+
+    try {
+      const res = await fetch('/api/validate/selected', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidate_ids: ids }),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        const results: ValidationResult[] = data.results ?? []
+        setValidationResults(prev => {
+          const next = new Map(prev)
+          results.forEach(r => next.set(r.id, r))
+          return next
+        })
+      }
+    } catch {
+      // On error, clear pending state
+      setValidationResults(prev => {
+        const next = new Map(prev)
+        ids.forEach(id => next.delete(id))
+        return next
+      })
+    } finally {
+      setValidating(false)
+      setSelectedIds(new Set())
+    }
+  }, [selectedIds])
 
   const sorted = useMemo(() => {
     const filtered = filter === 'all' ? candidates : candidates.filter(c => c.result === filter)
@@ -159,8 +389,11 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
               </>
             )}
           </p>
+          <p className="text-[10px] text-amber-400/60 mt-0.5">
+            ddG: single-trial per candidate &middot; baseline: best-of-3 trials
+          </p>
         </div>
-        <div className="flex gap-1.5" role="group" aria-label="Filter results">
+        <div className="flex gap-1.5 items-center" role="group" aria-label="Filter and actions">
           {(['all', 'PASS', 'FAIL', 'REF'] as const).map(f => (
             <button
               key={f}
@@ -178,6 +411,19 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
               {f === 'all' ? 'All' : f}
             </button>
           ))}
+          <button
+            onClick={handleValidate}
+            disabled={selectedIds.size === 0 || validating}
+            className={cn(
+              'px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5',
+              selectedIds.size > 0 && !validating
+                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30'
+                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-50'
+            )}
+          >
+            {validating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Shield className="w-3 h-3" />}
+            Validate{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+          </button>
         </div>
       </div>
 
@@ -186,6 +432,15 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
         <table className="w-full text-xs" role="table" aria-label="Candidate scores">
           <thead>
             <tr className="border-b border-slate-800 bg-slate-900/80">
+              <th className="px-2 py-2.5 w-8">
+                <input
+                  type="checkbox"
+                  checked={paged.length > 0 && paged.every(c => selectedIds.has(c.id))}
+                  onChange={() => toggleSelectPage(paged.map(c => c.id))}
+                  className="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/30 focus:ring-offset-0 cursor-pointer"
+                  aria-label="Select all on page"
+                />
+              </th>
               {COLUMNS.map(col => (
                 <th
                   key={col.key}
@@ -206,6 +461,16 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap">ID</th>
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400">Sequence</th>
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400">Result</th>
+              <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap group/th relative">
+                <div className="flex items-center gap-1">
+                  <span>Repro.</span>
+                  <span className="text-slate-600 text-[9px]">(ddG)</span>
+                </div>
+                <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
+                  ddG reproducibility across multiple trials/seeds for the same sequence. Shows median and trial count. &quot;unverified&quot; = single trial only. Range &gt;50 is red, &gt;20 is amber.
+                </div>
+              </th>
+              <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap">Validation</th>
             </tr>
           </thead>
           <tbody>
@@ -215,9 +480,18 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
                 className={cn(
                   'border-b border-slate-800/50 transition-colors duration-100',
                   idx % 2 === 0 ? 'bg-slate-900/20' : 'bg-transparent',
-                  'hover:bg-slate-800/40'
+                  selectedIds.has(c.id) ? 'bg-cyan-500/5' : 'hover:bg-slate-800/40'
                 )}
               >
+                <td className="px-2 py-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(c.id)}
+                    onChange={() => toggleSelect(c.id)}
+                    className="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/30 focus:ring-offset-0 cursor-pointer"
+                    aria-label={`Select ${c.id}`}
+                  />
+                </td>
                 <td className="px-3 py-2 font-bold text-slate-300 tabular-nums">
                   {c.rank <= 3 ? (
                     <span className={cn(
@@ -234,12 +508,13 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
                 </td>
                 <td className="px-3 py-2">
                   <DdGCell value={c.ddG} />
+                  <TrialBadge source={c.source} />
                 </td>
                 <td className="px-3 py-2">
                   <ScoreCell value={c.totalScore} min={-800} max={-200} invert />
                 </td>
                 <td className="px-3 py-2">
-                  <ScoreCell value={c.clashScore} min={0} max={20} invert />
+                  <ClashCell value={c.clashScore} />
                 </td>
                 <td className="px-3 py-2">
                   <ScoreCell value={c.finalScore} min={0} max={50} />
@@ -254,6 +529,12 @@ export function CandidateTable({ candidates }: CandidateTableProps) {
                     failReason={c.failReason}
                     failedRun={c.result === 'FAIL' && c.source === 'historical'}
                   />
+                </td>
+                <td className="px-3 py-2">
+                  <ReproducibilityBadge stats={ddGStats.get(c.sequence)} />
+                </td>
+                <td className="px-3 py-2">
+                  <ValidationBadge result={validationResults.get(c.id)} />
                 </td>
               </tr>
             ))}

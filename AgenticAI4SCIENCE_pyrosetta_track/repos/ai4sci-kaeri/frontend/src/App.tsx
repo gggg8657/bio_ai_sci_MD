@@ -193,8 +193,8 @@ function App() {
 
         {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
-          <AgentMonitor agents={agents} />
-          <CandidateTable candidates={candidates} />
+          <AgentMonitor agents={agents} iteration={iteration} executionMode={executionMode} />
+          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} />
         </div>
 
         {/* Row 3: QC Gate Chart + Convergence Graph */}

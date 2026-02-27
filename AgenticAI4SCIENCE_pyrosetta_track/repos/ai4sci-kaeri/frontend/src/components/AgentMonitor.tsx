@@ -1,7 +1,43 @@
 import { useEffect, useState } from 'react'
 import { cn } from '../lib/utils'
-import type { Agent, AgentStatus, AgentType, AgentReport } from '../types'
-import { Bot, Code2, AlertTriangle, Activity, Clock, ChevronRight, ChevronDown, Lightbulb, GitBranch, FileText } from 'lucide-react'
+import type { Agent, AgentStatus, AgentType, AgentReport, ExecutionMode } from '../types'
+import { Bot, Code2, AlertTriangle, Activity, Clock, ChevronRight, ChevronDown, Lightbulb, GitBranch, FileText, Settings2, Info } from 'lucide-react'
+
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime()
+  const seconds = Math.floor(diff / 1000)
+  if (seconds < 5) return 'just now'
+  if (seconds < 60) return `${seconds}s ago`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  return `${hours}h ago`
+}
+
+function ConfiguredOnlyBadge({ tooltip }: { tooltip?: string }) {
+  const [showTip, setShowTip] = useState(false)
+  return (
+    <span className="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-slate-700/40 text-slate-500 border border-slate-600/30">
+      <Settings2 className="w-2.5 h-2.5" />
+      Configured only
+      {tooltip && (
+        <button
+          className="text-slate-500 hover:text-slate-300 transition-colors"
+          onMouseEnter={() => setShowTip(true)}
+          onMouseLeave={() => setShowTip(false)}
+          aria-label="Why inactive"
+        >
+          <Info className="w-2.5 h-2.5" />
+        </button>
+      )}
+      {showTip && tooltip && (
+        <div className="absolute left-0 top-6 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal">
+          {tooltip}
+        </div>
+      )}
+    </span>
+  )
+}
 
 function TypeBadge({ type }: { type: AgentType }) {
   return (
@@ -153,18 +189,33 @@ function ReportPanel({ report }: { report: AgentReport }) {
   return null
 }
 
+const AGENT_INACTIVE_TOOLTIPS: Record<string, Record<ExecutionMode, string>> = {
+  'diversity-mgr': {
+    pyrosettaOnly: 'Structural diversity analysis requires FoldMason (not available in PyRosetta-only mode). Sequence-level deduplication is active via seen_sequences set.',
+    full: 'DiversityMgr is configured but has not been activated in this run.',
+  },
+}
+
 function AgentCard({
   agent,
   expandSignal,
   expandTarget,
+  iteration,
+  executionMode,
 }: {
   agent: Agent
   expandSignal: number
   expandTarget: boolean | null
+  iteration: number
+  executionMode: ExecutionMode
 }) {
   const [expanded, setExpanded] = useState(false)
   const isError = agent.status === 'error'
   const hasReport = Boolean(agent.report)
+  const isConfiguredOnly = !agent.isRuntimeActive && agent.status === 'idle'
+  const inactiveTooltip = isConfiguredOnly
+    ? AGENT_INACTIVE_TOOLTIPS[agent.id]?.[executionMode]
+    : undefined
 
   useEffect(() => {
     if (expandTarget !== null) {
@@ -180,6 +231,8 @@ function AgentCard({
           ? 'bg-red-950/20 border-red-500/30'
           : agent.status === 'active'
           ? 'bg-blue-950/20 border-blue-500/20'
+          : isConfiguredOnly
+          ? 'bg-slate-950 border-slate-800/50 opacity-60'
           : 'bg-slate-900 border-slate-800'
       )}
       aria-label={`Agent: ${agent.name}`}
@@ -190,12 +243,25 @@ function AgentCard({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-semibold text-slate-100">{agent.name}</span>
             <TypeBadge type={agent.type} />
+            {isConfiguredOnly && <ConfiguredOnlyBadge tooltip={inactiveTooltip} />}
           </div>
           <StatusIndicator status={agent.status} />
         </div>
-        <div className="flex items-center gap-1 text-slate-600 flex-shrink-0">
-          <Clock className="w-3 h-3" />
-          <span className="text-[10px]">{agent.taskCount} tasks</span>
+        <div className="flex flex-col items-end gap-0.5 text-slate-600 flex-shrink-0">
+          <div className="flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            <span className="text-[10px]">{agent.taskCount} tasks</span>
+          </div>
+          {agent.taskCount > 0 && iteration > 0 && (
+            <span className="text-[9px] text-slate-600">
+              ~{(agent.taskCount / iteration).toFixed(1)}/iter
+            </span>
+          )}
+          {agent.lastActiveTs && (
+            <span className="text-[9px] text-slate-600">
+              {formatRelativeTime(agent.lastActiveTs)}
+            </span>
+          )}
         </div>
       </div>
 
@@ -235,9 +301,11 @@ function AgentCard({
 
 interface AgentMonitorProps {
   agents: Agent[]
+  iteration?: number
+  executionMode?: ExecutionMode
 }
 
-export function AgentMonitor({ agents }: AgentMonitorProps) {
+export function AgentMonitor({ agents, iteration = 1, executionMode = 'full' }: AgentMonitorProps) {
   const activeCount = agents.filter(a => a.status === 'active').length
   const errorCount  = agents.filter(a => a.status === 'error').length
   const [expandSignal, setExpandSignal] = useState(0)
@@ -292,6 +360,8 @@ export function AgentMonitor({ agents }: AgentMonitorProps) {
             agent={agent}
             expandSignal={expandSignal}
             expandTarget={expandTarget}
+            iteration={iteration}
+            executionMode={executionMode}
           />
         ))}
       </div>

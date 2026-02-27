@@ -195,6 +195,8 @@ function parseStatusData(data: Record<string, unknown>): Omit<PipelineStatus, 'c
       lastMessage: (a.lastMessage as string) ?? '',
       taskCount: (a.taskCount as number) ?? 0,
       report: a.report as Agent['report'],
+      lastActiveTs: (a.last_active_ts as string) ?? undefined,
+      isRuntimeActive: (a.is_runtime_active as boolean) ?? false,
     })),
     candidates: ((data.candidates ?? []) as Record<string, unknown>[]).map(c => mapCandidate(c, 'live')),
     historicalCandidates: ((data.historical_candidates ?? []) as Record<string, unknown>[]).map(c => mapCandidate(c, 'historical')),
