@@ -51,6 +51,8 @@ export interface Agent {
   lastMessage: string
   taskCount: number
   report?: AgentReport
+  lastActiveTs?: string
+  isRuntimeActive?: boolean
 }
 
 // Candidate Types
@@ -109,3 +111,18 @@ export interface VisualizationImage {
 }
 
 export type ExecutionMode = 'full' | 'pyrosettaOnly'
+
+// Validation Types
+export interface ValidationCheck {
+  rule: string
+  value: number
+  passed: boolean
+}
+
+export type ValidationStatus = 'pass' | 'fail' | 'not_found' | 'pending'
+
+export interface ValidationResult {
+  id: string
+  validation: ValidationStatus
+  checks: ValidationCheck[]
+}

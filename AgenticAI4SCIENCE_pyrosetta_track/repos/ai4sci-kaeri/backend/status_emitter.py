@@ -53,11 +53,11 @@ DEFAULT_STEPS = [
 ]
 
 DEFAULT_AGENTS = [
-    {"id": "planner",      "name": "Planner",      "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0},
-    {"id": "qc-ranker",    "name": "QC & Ranker",  "type": "Code", "status": "idle", "lastMessage": "", "taskCount": 0},
-    {"id": "diversity-mgr", "name": "DiversityMgr", "type": "Code", "status": "idle", "lastMessage": "", "taskCount": 0},
-    {"id": "critic",       "name": "Critic",       "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0},
-    {"id": "reporter",     "name": "Reporter",     "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0},
+    {"id": "planner",      "name": "Planner",      "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0, "last_active_ts": None, "is_runtime_active": False},
+    {"id": "qc-ranker",    "name": "QC & Ranker",  "type": "Code", "status": "idle", "lastMessage": "", "taskCount": 0, "last_active_ts": None, "is_runtime_active": False},
+    {"id": "diversity-mgr", "name": "DiversityMgr", "type": "Code", "status": "idle", "lastMessage": "", "taskCount": 0, "last_active_ts": None, "is_runtime_active": False},
+    {"id": "critic",       "name": "Critic",       "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0, "last_active_ts": None, "is_runtime_active": False},
+    {"id": "reporter",     "name": "Reporter",     "type": "LLM",  "status": "idle", "lastMessage": "", "taskCount": 0, "last_active_ts": None, "is_runtime_active": False},
 ]
 
 DEFAULT_ROSETTA_SUBSTEPS = [
@@ -173,6 +173,9 @@ class StatusEmitter:
                 agent["taskCount"] = agent.get("taskCount", 0) + task_count_delta
                 if report is not None:
                     agent["report"] = report
+                if status == "active":
+                    agent["last_active_ts"] = datetime.now(timezone.utc).isoformat()
+                    agent["is_runtime_active"] = True
                 break
         self.flush()
 

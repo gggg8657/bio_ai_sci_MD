@@ -20,9 +20,22 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+from datetime import datetime, timezone
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from threading import Lock
+
+# Analysis & validation modules (Task #2, #3)
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_EXP_LOG = _REPO_ROOT / "runs" / "pyrosetta_flow" / "experiment_log.jsonl"
+MAX_VALIDATION_BATCH = 50  # Guard against unbounded validation requests
+_VALIDATION_TIMEOUT_SEC = 30  # Timeout for validation subprocess
+_validation_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="validation")
+
+# Ensure project root is importable (moved from _load_experiment_records per review)
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 STATUS_FILE = Path(os.environ.get(
     "PIPELINE_STATUS_FILE",
@@ -86,8 +99,187 @@ def _list_archived_runs() -> dict:
     return {"runs": runs}
 
 
+VALIDATION_DIR = Path(os.environ.get(
+    "PIPELINE_VALIDATION_DIR",
+    str(Path(__file__).parent.parent / "runs" / "pyrosetta_flow" / "09_validation"),
+))
+
+
+def _validate_candidates(candidate_ids: list[str]) -> dict:
+    """Run rule-based pharmacological validation on selected candidates.
+
+    Reads current pipeline status to get candidate data, applies QC rules,
+    and saves results to the validation directory.
+    """
+    status = _read_status()
+    all_candidates = status.get("candidates", [])
+    cand_map = {c["id"]: c for c in all_candidates}
+
+    results = []
+    for cid in candidate_ids:
+        cand = cand_map.get(cid)
+        if cand is None:
+            results.append({"id": cid, "validation": "not_found", "checks": []})
+            continue
+
+        checks = []
+        ddg = float(cand.get("ddG", 999.0))
+        clash = float(cand.get("clashScore", 999.0))
+        total = float(cand.get("totalScore", 0.0))
+
+        checks.append({
+            "rule": "ddG <= -5.0 kcal/mol",
+            "value": ddg,
+            "passed": ddg <= -5.0,
+        })
+        checks.append({
+            "rule": "clashScore <= 10",
+            "value": clash,
+            "passed": clash <= 10.0,
+        })
+        checks.append({
+            "rule": "totalScore <= -300 REU",
+            "value": total,
+            "passed": total <= -300.0,
+        })
+
+        all_passed = all(c["passed"] for c in checks)
+        results.append({
+            "id": cid,
+            "validation": "pass" if all_passed else "fail",
+            "checks": checks,
+        })
+
+    # Save results to disk
+    VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    out_path = VALIDATION_DIR / f"validation_{ts}.json"
+    out_path.write_text(
+        json.dumps({"timestamp": ts, "results": results}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    return {"results": results, "saved_to": str(out_path)}
+
+
+# ---------------------------------------------------------------------------
+# Analysis & Math Validation helpers (Task #2, #3)
+# ---------------------------------------------------------------------------
+
+def _load_experiment_records() -> list:
+    """Load experiment records from the canonical JSONL log."""
+    from pyrosetta_flow.ranking import load_experiment_records
+    return load_experiment_records(_EXP_LOG)
+
+
+def _serve_or_compute_analysis(name: str) -> dict:
+    """Serve pre-computed analysis JSON, falling back to on-the-fly computation."""
+    cached = VALIDATION_DIR / f"analysis_{name}.json"
+    if cached.exists():
+        try:
+            return json.loads(cached.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            pass
+    # Compute on the fly
+    from backend.analysis import (
+        convergence_by_iteration,
+        cross_run_variance,
+        rank_stability,
+        gate_distribution,
+        candidate_evidence,
+        compute_full_analysis,
+    )
+    records = _load_experiment_records()
+    funcs = {
+        "convergence": lambda: convergence_by_iteration(records),
+        "cross_run_variance": lambda: cross_run_variance(records),
+        "rank_stability": lambda: rank_stability(records),
+        "gate_distribution": lambda: gate_distribution(records),
+        "candidate_evidence": lambda: candidate_evidence(records),
+        "summary": lambda: compute_full_analysis(records),
+    }
+    fn = funcs.get(name)
+    if fn is None:
+        return {"error": f"Unknown analysis: {name}"}
+    return fn()
+
+
+def _refresh_all_analysis() -> dict:
+    """Re-compute all analyses from experiment_log.jsonl and persist."""
+    from backend.analysis import (
+        convergence_by_iteration,
+        cross_run_variance,
+        rank_stability,
+        gate_distribution,
+        candidate_evidence,
+        compute_full_analysis,
+    )
+    records = _load_experiment_records()
+    VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
+
+    outputs = {
+        "convergence": convergence_by_iteration(records),
+        "cross_run_variance": cross_run_variance(records),
+        "rank_stability": rank_stability(records),
+        "gate_distribution": gate_distribution(records),
+        "candidate_evidence": candidate_evidence(records),
+        "summary": compute_full_analysis(records),
+    }
+    for name, data in outputs.items():
+        path = VALIDATION_DIR / f"analysis_{name}.json"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return {"refreshed": list(outputs.keys()), "directory": str(VALIDATION_DIR)}
+
+
+def _run_math_validation_sync(body: dict) -> dict:
+    """Run selective math validation (synchronous worker)."""
+    from backend.validation import validate_batch
+    sequences = body.get("candidate_sequences", [])
+    top_k = body.get("top_k", 3)  # Default capped to 3 due to high ddG noise
+    if not isinstance(sequences, list) or not sequences:
+        return {"error": "candidate_sequences must be a non-empty array of sequence strings"}
+    if len(sequences) > MAX_VALIDATION_BATCH:
+        return {"error": f"Too many sequences ({len(sequences)}). Max batch size is {MAX_VALIDATION_BATCH}."}
+
+    records = _load_experiment_records()
+    result = validate_batch(sequences, records, top_k=top_k)
+
+    # Persist to validation_status.json (NEVER STATUS_FILE -- R6 constraint)
+    VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
+    latest = VALIDATION_DIR / "validation_results.json"
+    latest.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Append to history
+    history = VALIDATION_DIR / "validation_history.jsonl"
+    with history.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(result, ensure_ascii=False) + "\n")
+
+    return result
+
+
+def _run_math_validation(body: dict) -> dict:
+    """Run math validation in background thread with timeout guard."""
+    future = _validation_executor.submit(_run_math_validation_sync, body)
+    try:
+        return future.result(timeout=_VALIDATION_TIMEOUT_SEC)
+    except FuturesTimeoutError:
+        future.cancel()
+        return {"error": f"Validation timed out after {_VALIDATION_TIMEOUT_SEC}s"}
+
+
+def _get_last_validation_results() -> dict:
+    """Return the most recent math validation results."""
+    latest = VALIDATION_DIR / "validation_results.json"
+    if latest.exists():
+        try:
+            return json.loads(latest.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {"error": "No validation results found. Run POST /api/validation/run first."}
+
+
 class StatusHandler(BaseHTTPRequestHandler):
-    """Handles GET /api/status, POST /api/status, GET /api/runs."""
+    """Handles GET /api/status, POST /api/status, GET /api/runs, POST /api/validate/selected."""
 
     def do_GET(self) -> None:
         if self.path == "/api/status":
@@ -101,6 +293,22 @@ class StatusHandler(BaseHTTPRequestHandler):
             self._serve_archived_run(run_id)
         elif self.path.startswith("/api/images/"):
             self._serve_image(self.path[len("/api/images/"):])
+        # --- Analysis endpoints (Task #2) ---
+        elif self.path == "/api/analysis/convergence":
+            self._send_json(_serve_or_compute_analysis("convergence"))
+        elif self.path == "/api/analysis/rank-stability":
+            self._send_json(_serve_or_compute_analysis("rank_stability"))
+        elif self.path == "/api/analysis/gate-distribution":
+            self._send_json(_serve_or_compute_analysis("gate_distribution"))
+        elif self.path == "/api/analysis/candidate-evidence":
+            self._send_json(_serve_or_compute_analysis("candidate_evidence"))
+        elif self.path == "/api/analysis/cross-run-variance":
+            self._send_json(_serve_or_compute_analysis("cross_run_variance"))
+        elif self.path == "/api/analysis/summary":
+            self._send_json(_serve_or_compute_analysis("summary"))
+        # --- Validation endpoints (Task #3) ---
+        elif self.path == "/api/validation/results":
+            self._send_json(_get_last_validation_results())
         else:
             self.send_error(404, "Not Found")
 
@@ -117,6 +325,41 @@ class StatusHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True})
             except (json.JSONDecodeError, OSError) as exc:
                 self.send_error(400, str(exc))
+        elif self.path == "/api/validate/selected":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                ids = data.get("candidate_ids", [])
+                if not isinstance(ids, list) or not ids:
+                    self.send_error(400, "candidate_ids must be a non-empty array")
+                    return
+                result = _validate_candidates(ids)
+                self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+        # --- Analysis refresh (Task #2) ---
+        elif self.path == "/api/analysis/refresh":
+            try:
+                result = _refresh_all_analysis()
+                self._send_json(result)
+            except Exception as exc:
+                self.send_error(500, str(exc))
+        # --- Math validation (Task #3) ---
+        elif self.path == "/api/validation/run":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                result = _run_math_validation(data)
+                if "error" in result:
+                    self.send_error(400, result["error"])
+                else:
+                    self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+            except Exception as exc:
+                self.send_error(500, str(exc))
         else:
             self.send_error(404, "Not Found")
 
