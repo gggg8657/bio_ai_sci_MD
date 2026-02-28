@@ -1,12 +1,13 @@
 import { useState, useMemo } from 'react'
 import { X } from 'lucide-react'
-import type { Agent, AgentReport } from '../types'
+import type { Agent, AgentReport, RosettaSubstep } from '../types'
 
 // ── Node definitions matching Figure 1 from the paper ────────────────────────
 
 interface FlowNode {
   id: string
-  agentId: string
+  agentId?: string       // maps to Agent.id for status
+  substepId?: string     // maps to RosettaSubstep.id for status (fallback)
   label: string
   subtitle: string
   x: number
@@ -24,12 +25,12 @@ interface FlowEdge {
 }
 
 const NODES: FlowNode[] = [
-  { id: 'planner',        agentId: 'planner',       label: 'Planner',           subtitle: 'Mutation strategy\nPrior-iteration feedback',   x: 120,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
-  { id: 'candidate-gen',  agentId: 'builder',       label: 'Candidate Gen',     subtitle: 'Sequence generation\nBLOSUM mutation',          x: 380,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
-  { id: 'simulation',     agentId: 'builder',       label: 'Simulation',        subtitle: 'PyRosetta FlexPepDock\nddG scoring',             x: 640,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
-  { id: 'qc-ranker',      agentId: 'qc-ranker',     label: 'QC Ranker',         subtitle: 'ddG & clash gates\nCandidate ranking',           x: 640,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
-  { id: 'diversity-mgr',  agentId: 'diversity-mgr', label: 'DiversityMgr',      subtitle: 'Cluster analysis\nSequence deduplication',       x: 380,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
-  { id: 'critic',         agentId: 'critic',        label: 'Critic',            subtitle: 'Hypothesis review\nProposed changes',            x: 120,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
+  { id: 'planner',        agentId: 'planner',                                label: 'Planner',           subtitle: 'Mutation strategy\nPrior-iteration feedback',   x: 120,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
+  { id: 'candidate-gen',  substepId: 'step06_mutate',                        label: 'Candidate Gen',     subtitle: 'Sequence generation\nBLOSUM mutation',          x: 380,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
+  { id: 'simulation',     substepId: 'step06_refine',                        label: 'Simulation',        subtitle: 'PyRosetta FlexPepDock\nddG scoring',             x: 640,  y: 60,  color: '#3b82f6', glowColor: '#60a5fa' },
+  { id: 'qc-ranker',      agentId: 'qc-ranker', substepId: 'step06_qc',     label: 'QC Ranker',         subtitle: 'ddG & clash gates\nCandidate ranking',           x: 640,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
+  { id: 'reporter',       agentId: 'reporter',  substepId: 'step06_reporter',label: 'Reporter',          subtitle: 'Iteration artifacts\nRanking summary',           x: 380,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
+  { id: 'critic',         agentId: 'critic',    substepId: 'step06_critic',  label: 'Critic',            subtitle: 'Hypothesis review\nProposed changes',            x: 120,  y: 220, color: '#8b5cf6', glowColor: '#a78bfa' },
 ]
 
 const NODE_W = 160
@@ -39,8 +40,8 @@ const EDGES: FlowEdge[] = [
   { from: 'planner',       to: 'candidate-gen',  label: 'Mutation strategy',          type: 'solid',  color: '#3b82f6' },
   { from: 'candidate-gen', to: 'simulation',      label: 'Mutant candidates',          type: 'solid',  color: '#3b82f6' },
   { from: 'simulation',    to: 'qc-ranker',       label: 'ddG & clash scores',         type: 'solid',  color: '#3b82f6' },
-  { from: 'qc-ranker',     to: 'diversity-mgr',   label: 'Ranked candidates',          type: 'dashed', color: '#8b5cf6' },
-  { from: 'diversity-mgr', to: 'critic',          label: 'Diversified set',            type: 'dashed', color: '#8b5cf6' },
+  { from: 'qc-ranker',     to: 'reporter',        label: 'Ranked candidates',          type: 'dashed', color: '#8b5cf6' },
+  { from: 'reporter',      to: 'critic',          label: 'Iteration report',           type: 'dashed', color: '#8b5cf6' },
   { from: 'critic',        to: 'planner',         label: 'Feedback & Iteration Context', type: 'dashed', color: '#f59e0b' },
 ]
 
@@ -226,11 +227,12 @@ function ReportDisplay({ report }: { report: AgentReport }) {
 
 interface AgentFlowDiagramProps {
   agents: Agent[]
+  rosettaSubsteps?: RosettaSubstep[]
   iteration: number
   totalIterations: number
 }
 
-export function AgentFlowDiagram({ agents, iteration, totalIterations }: AgentFlowDiagramProps) {
+export function AgentFlowDiagram({ agents, rosettaSubsteps = [], iteration, totalIterations }: AgentFlowDiagramProps) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
 
   // Build agentId -> Agent lookup
@@ -242,17 +244,39 @@ export function AgentFlowDiagram({ agents, iteration, totalIterations }: AgentFl
     return map
   }, [agents])
 
+  // Build substepId -> RosettaSubstep lookup
+  const substepMap = useMemo(() => {
+    const map: Record<string, RosettaSubstep> = {}
+    for (const s of rosettaSubsteps) {
+      map[s.id] = s
+    }
+    return map
+  }, [rosettaSubsteps])
+
   // Find the selected agent for the detail panel
   const selectedAgent = useMemo(() => {
     if (!selectedNodeId) return null
     const node = NODES.find(n => n.id === selectedNodeId)
     if (!node) return null
-    return agentMap[node.agentId] ?? null
+    if (node.agentId) return agentMap[node.agentId] ?? null
+    return null
   }, [selectedNodeId, agentMap])
 
-  const getNodeStatus = (node: FlowNode): 'active' | 'error' | 'idle' => {
-    const agent = agentMap[node.agentId]
-    return agent?.status ?? 'idle'
+  const getNodeStatus = (node: FlowNode): 'active' | 'completed' | 'error' | 'idle' => {
+    // Check agent status first
+    if (node.agentId) {
+      const agent = agentMap[node.agentId]
+      if (agent?.status === 'active') return 'active'
+      if (agent?.status === 'error') return 'error'
+    }
+    // Fallback to substep status
+    if (node.substepId) {
+      const substep = substepMap[node.substepId]
+      if (substep?.status === 'running') return 'active'
+      if (substep?.status === 'completed') return 'completed'
+      if (substep?.status === 'failed') return 'error'
+    }
+    return 'idle'
   }
 
   const SVG_W = 800
@@ -405,11 +429,12 @@ export function AgentFlowDiagram({ agents, iteration, totalIterations }: AgentFl
           {NODES.map(node => {
             const status = getNodeStatus(node)
             const isActive = status === 'active'
+            const isCompleted = status === 'completed'
             const isError = status === 'error'
             const isSelected = selectedNodeId === node.id
 
-            const fillColor = isError ? '#1e1115' : isActive ? '#0c1929' : '#0f172a'
-            const strokeColor = isError ? '#ef4444' : isActive ? node.glowColor : isSelected ? node.color : '#334155'
+            const fillColor = isError ? '#1e1115' : isActive ? '#0c1929' : isCompleted ? '#0a1a12' : '#0f172a'
+            const strokeColor = isError ? '#ef4444' : isActive ? node.glowColor : isCompleted ? '#4ade80' : isSelected ? node.color : '#334155'
             const filterAttr = isActive ? `url(#glow-${node.color === '#3b82f6' ? 'blue' : 'purple'})` : isError ? 'url(#glow-red)' : undefined
 
             return (
@@ -440,7 +465,7 @@ export function AgentFlowDiagram({ agents, iteration, totalIterations }: AgentFl
                   cx={node.x + 14}
                   cy={node.y + 16}
                   r={4}
-                  fill={isError ? '#ef4444' : isActive ? '#4ade80' : '#64748b'}
+                  fill={isError ? '#ef4444' : isActive ? '#4ade80' : isCompleted ? '#22d3ee' : '#64748b'}
                 >
                   {isActive && (
                     <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite" />

@@ -230,7 +230,7 @@ function App() {
         </div>
 
         {/* Row 2.5: Agent Flow Diagram (Figure 1 from the paper) */}
-        <AgentFlowDiagram agents={agents} iteration={iteration} totalIterations={totalIterations} />
+        <AgentFlowDiagram agents={agents} rosettaSubsteps={rosettaSubsteps} iteration={iteration} totalIterations={totalIterations} />
 
         {/* Row 3: QC Gate Chart + Convergence Graph */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

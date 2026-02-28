@@ -328,18 +328,21 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
 
   // Fetch ADMET data when candidate sequences change
   const uniqueSequences = useMemo(
-    () => [...new Set(candidates.map(c => c.sequence).filter(Boolean))],
+    () => [...new Set(candidates.map(c => c.sequence).filter(Boolean))].sort(),
     [candidates],
   )
-  const seqKey = uniqueSequences.sort().join(',')
+  const seqKey = uniqueSequences.join(',')
 
   useEffect(() => {
     if (uniqueSequences.length === 0 || seqKey === admetFetchedRef.current) return
     admetFetchedRef.current = seqKey
+
+    const controller = new AbortController()
     fetch('/api/admet/batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sequences: uniqueSequences }),
+      signal: controller.signal,
     })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
@@ -350,7 +353,9 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
         }
         setAdmetData(map)
       })
-      .catch(() => { /* ADMET fetch failed silently */ })
+      .catch(() => { /* ADMET fetch failed or aborted */ })
+
+    return () => controller.abort()
   }, [seqKey, uniqueSequences])
 
   const ddGStats = useMemo(

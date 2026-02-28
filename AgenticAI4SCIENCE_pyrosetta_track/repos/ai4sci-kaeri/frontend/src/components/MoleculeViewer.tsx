@@ -48,22 +48,20 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
 
         if (disposed) { plugin.dispose(); return }
 
-        // Configure for dark theme and minimal UI
+        // Configure for dark theme
         plugin.config.set(PluginConfig.Background.StyleOverwrite, { name: 'flat', params: { color: Color(0x0f172a) } })
 
         await plugin.init()
 
         if (disposed) { plugin.dispose(); return }
 
-        // Create canvas
-        const canvas = document.createElement('canvas')
-        canvas.style.width = '100%'
-        canvas.style.height = '100%'
-        container.appendChild(canvas)
-
-        if (!plugin.initViewer(canvas, container as HTMLDivElement)) {
-          throw new Error('Failed to init Mol* viewer')
+        // Use mountAsync which handles canvas creation internally
+        const ok = await plugin.mountAsync(container as HTMLDivElement)
+        if (!ok) {
+          throw new Error('Failed to mount Mol* viewer')
         }
+
+        if (disposed) { plugin.dispose(); return }
 
         pluginRef.current = plugin
 
@@ -77,7 +75,6 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
 
         if (!disposed) {
           setLoading(false)
-          // Apply initial view mode
           applyViewMode(plugin, 'complex')
         }
       } catch (err) {
@@ -93,12 +90,9 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
     return () => {
       disposed = true
       if (pluginRef.current) {
+        pluginRef.current.unmount()
         pluginRef.current.dispose()
         pluginRef.current = null
-      }
-      // Clean up canvas
-      while (container.firstChild) {
-        container.removeChild(container.firstChild)
       }
     }
   }, [pdbUrl])
