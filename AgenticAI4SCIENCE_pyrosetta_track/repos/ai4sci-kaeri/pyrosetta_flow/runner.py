@@ -508,7 +508,6 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             }
             emitter.complete_rosetta_substep("step06_score", t_score)
             emitter.append_timeline_event(iteration, "rosetta.score", "completed", "Rosetta scoring metrics ready")
-            emitter.complete_step("step06", t_step06)
         except Exception as exc:
             # Keep sub-step status truthful in failure scenarios.
             try:
@@ -630,6 +629,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             ]
         )
 
+        t_critic = emitter.start_rosetta_substep("step06_critic")
         emitter.append_timeline_event(iteration, "critic", "running", "Critic analyzing candidate outcomes")
         emitter.update_agent("critic", status="active", message="Analyzing results")
         critic_analysis = critic.execute(
@@ -665,6 +665,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 ],
             },
         )
+        emitter.complete_rosetta_substep("step06_critic", t_critic)
         emitter.append_timeline_event(
             iteration,
             "critic",
@@ -684,6 +685,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             ],
         }
 
+        t_reporter = emitter.start_rosetta_substep("step06_reporter")
         emitter.append_timeline_event(iteration, "reporter", "running", "Reporter writing iteration artifacts")
         emitter.update_agent("reporter", status="active", message="Writing reports")
         report_paths = reporter.execute(
@@ -708,12 +710,14 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 "summary": str(report_paths.get("summary_md", "")),
             },
         )
+        emitter.complete_rosetta_substep("step06_reporter", t_reporter)
         emitter.append_timeline_event(
             iteration,
             "reporter",
             "completed",
             str(report_paths.get("summary_md", "")),
         )
+        emitter.complete_step("step06", t_step06)
 
         iter_summary = _summarize_iteration(
             iteration,
@@ -735,6 +739,18 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             converged=_conv_flag,
         )
         final_selected = selected
+
+        # Update running best candidate after each iteration
+        if final_selected:
+            iter_best = min(final_selected, key=lambda x: x.ddg)
+            emitter.set_best_candidate(
+                {
+                    "id": iter_best.candidate_id,
+                    "sequence": iter_best.sequence,
+                    "ddG": round(iter_best.ddg, 3),
+                    "totalScore": round(iter_best.total_score, 3),
+                }
+            )
 
     summary = {
         "mode": "agentic_mutate_then_dock",

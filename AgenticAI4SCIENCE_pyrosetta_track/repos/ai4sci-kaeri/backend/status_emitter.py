@@ -65,7 +65,9 @@ DEFAULT_ROSETTA_SUBSTEPS = [
     {"id": "step06_mutate", "label": "Mutate", "status": "pending"},
     {"id": "step06_refine", "label": "Refine", "status": "pending"},
     {"id": "step06_score", "label": "Score", "status": "pending"},
-    {"id": "step06_qc", "label": "QC", "status": "pending"},
+    {"id": "step06_qc", "label": "QC Gate", "status": "pending"},
+    {"id": "step06_critic", "label": "Critic", "status": "pending"},
+    {"id": "step06_reporter", "label": "Reporter", "status": "pending"},
 ]
 
 

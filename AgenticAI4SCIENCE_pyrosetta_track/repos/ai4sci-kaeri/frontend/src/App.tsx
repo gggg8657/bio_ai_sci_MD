@@ -30,9 +30,23 @@ function App() {
   const [viewerPdb, setViewerPdb] = useState<{ url: string; id: string } | null>(null)
 
   const handleView3D = useCallback((candidateId: string) => {
-    // Try candidate-specific PDB paths (iter_XX/cand_XXX.pdb)
-    // Fallback to template PDB
-    const pdbUrl = `/api/structures/pyrosetta_flow/sst14_agentic_mutdock/iter_01/${candidateId}.pdb`
+    // Parse candidateId to construct correct PDB file path
+    // candidateId format: "iter01_cand001" → "iter_01/cand_001.pdb"
+    //                     "baseline_SST14" → "baseline_refined.pdb"
+    const base = 'pyrosetta_flow/sst14_agentic_mutdock'
+    let pdbUrl: string
+
+    const iterMatch = candidateId.match(/^iter(\d+)_cand(\d+)$/)
+    if (iterMatch) {
+      const iterNum = iterMatch[1].padStart(2, '0')
+      const candNum = iterMatch[2].padStart(3, '0')
+      pdbUrl = `/api/structures/${base}/iter_${iterNum}/cand_${candNum}.pdb`
+    } else if (candidateId.startsWith('baseline')) {
+      pdbUrl = `/api/structures/${base}/baseline_refined.pdb`
+    } else {
+      pdbUrl = `/api/structures/${base}/${candidateId}.pdb`
+    }
+
     setViewerPdb({ url: pdbUrl, id: candidateId })
   }, [])
 
