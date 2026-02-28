@@ -126,3 +126,34 @@ export interface ValidationResult {
   validation: ValidationStatus
   checks: ValidationCheck[]
 }
+
+// ADMET Types
+export interface AdmetProperties {
+  mw: number
+  net_charge_ph74: number
+  n_hbd: number
+  n_hba: number
+  hydrophobicity: number
+  amphipathicity_index: number
+  druglikeness_score: number
+  druglikeness_breakdown: Record<string, { passed: boolean; value: number | boolean; range: string; points: number }>
+}
+
+export type NephrotoxRiskLevel = 'Low' | 'Moderate' | 'High'
+
+export interface NephrotoxResult {
+  n_lys: number
+  n_arg: number
+  n_his: number
+  cationic_residues: number
+  net_charge: number
+  renal_risk_score: number
+  risk_level: NephrotoxRiskLevel
+  warning: string
+}
+
+export interface AdmetFullResult {
+  sequence: string
+  admet: AdmetProperties
+  nephrotox: NephrotoxResult
+}

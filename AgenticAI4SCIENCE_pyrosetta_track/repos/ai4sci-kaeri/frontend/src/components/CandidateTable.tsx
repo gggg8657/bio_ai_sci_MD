@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { cn } from '../lib/utils'
-import type { Candidate, PassFail, ValidationResult } from '../types'
-import { ChevronUp, ChevronDown, ChevronsUpDown, Info, Shield, Loader2, AlertTriangle } from 'lucide-react'
+import type { Candidate, PassFail, ValidationResult, AdmetFullResult, NephrotoxRiskLevel } from '../types'
+import { ChevronUp, ChevronDown, ChevronsUpDown, Info, Shield, Loader2, AlertTriangle, Box } from 'lucide-react'
 
 type SortKey = keyof Pick<Candidate, 'rank' | 'ddG' | 'totalScore' | 'clashScore' | 'finalScore'>
 type SortDir = 'asc' | 'desc'
@@ -262,12 +262,59 @@ function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
   )
 }
 
+function DruglikenessBadge({ score }: { score?: number }) {
+  if (score === undefined) return <span className="text-[10px] text-slate-600">--</span>
+  const color = score >= 75 ? 'text-green-400 bg-green-500/15 border-green-500/30'
+    : score >= 50 ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+    : 'text-red-400 bg-red-500/15 border-red-500/30'
+  return (
+    <span className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border', color)}>
+      {score}
+    </span>
+  )
+}
+
+const NEPHROTOX_COLORS: Record<NephrotoxRiskLevel, string> = {
+  Low: 'text-green-400',
+  Moderate: 'text-amber-400',
+  High: 'text-red-400',
+}
+
+function NephrotoxBadge({ risk }: { risk?: { risk_level: NephrotoxRiskLevel; renal_risk_score: number; warning: string } }) {
+  const [showTip, setShowTip] = useState(false)
+  if (!risk) return <span className="text-[10px] text-slate-600">--</span>
+  const color = NEPHROTOX_COLORS[risk.risk_level]
+  return (
+    <div className="relative inline-flex items-center gap-1">
+      <span
+        className={cn('text-sm cursor-default', color)}
+        onMouseEnter={() => setShowTip(true)}
+        onMouseLeave={() => setShowTip(false)}
+        title={`Renal risk: ${risk.risk_level} (${risk.renal_risk_score})`}
+      >
+        {/* Kidney SVG icon */}
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+          <path d="M12 2C9.5 2 7.5 3.5 6.5 5.5C5 4.5 3 5 2 7C1 9 2 11.5 4 12.5C3 14 3 16 4.5 17.5C6 19 8 19 9.5 18C10 20 11 22 12 22C13 22 14 20 14.5 18C16 19 18 19 19.5 17.5C21 16 21 14 20 12.5C22 11.5 23 9 22 7C21 5 19 4.5 17.5 5.5C16.5 3.5 14.5 2 12 2Z" />
+        </svg>
+      </span>
+      <span className={cn('text-[10px] font-bold', color)}>{risk.risk_level[0]}</span>
+      {showTip && risk.warning && (
+        <div className="absolute left-0 top-6 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed">
+          <span className={cn('font-semibold block mb-1', color)}>Renal Risk: {risk.risk_level} ({risk.renal_risk_score})</span>
+          {risk.warning}
+        </div>
+      )}
+    </div>
+  )
+}
+
 interface CandidateTableProps {
   candidates: Candidate[]
   historicalCandidates?: Candidate[]
+  onView3D?: (candidateId: string) => void
 }
 
-export function CandidateTable({ candidates, historicalCandidates = [] }: CandidateTableProps) {
+export function CandidateTable({ candidates, historicalCandidates = [], onView3D }: CandidateTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
@@ -275,7 +322,36 @@ export function CandidateTable({ candidates, historicalCandidates = [] }: Candid
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [validationResults, setValidationResults] = useState<Map<string, ValidationResult>>(new Map())
   const [validating, setValidating] = useState(false)
+  const [admetData, setAdmetData] = useState<Map<string, AdmetFullResult>>(new Map())
+  const admetFetchedRef = useRef<string>('')
   const PAGE_SIZE = 12
+
+  // Fetch ADMET data when candidate sequences change
+  const uniqueSequences = useMemo(
+    () => [...new Set(candidates.map(c => c.sequence).filter(Boolean))],
+    [candidates],
+  )
+  const seqKey = uniqueSequences.sort().join(',')
+
+  useEffect(() => {
+    if (uniqueSequences.length === 0 || seqKey === admetFetchedRef.current) return
+    admetFetchedRef.current = seqKey
+    fetch('/api/admet/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sequences: uniqueSequences }),
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data?.results) return
+        const map = new Map<string, AdmetFullResult>()
+        for (const r of data.results as AdmetFullResult[]) {
+          if (r.sequence) map.set(r.sequence, r)
+        }
+        setAdmetData(map)
+      })
+      .catch(() => { /* ADMET fetch failed silently */ })
+  }, [seqKey, uniqueSequences])
 
   const ddGStats = useMemo(
     () => computeDdGStatsBySequence([...candidates, ...historicalCandidates]),
@@ -471,6 +547,25 @@ export function CandidateTable({ candidates, historicalCandidates = [] }: Candid
                 </div>
               </th>
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap">Validation</th>
+              <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap group/th relative">
+                <div className="flex items-center gap-1">
+                  <span>Drug-like</span>
+                </div>
+                <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
+                  Peptide druglikeness score (0-100). Criteria: MW range, net charge, hydrophobicity, no repeat residues. Green &gt;=75, Amber &gt;=50, Red &lt;50.
+                </div>
+              </th>
+              <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap group/th relative">
+                <div className="flex items-center gap-1">
+                  <span>Nephrotox</span>
+                </div>
+                <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
+                  PRRT renal retention risk. Based on cationic residue count (Lys+Arg) and net charge. Low &lt;30, Moderate 30-60, High &gt;60.
+                </div>
+              </th>
+              {onView3D && (
+                <th className="px-3 py-2.5 text-center font-semibold text-slate-400 whitespace-nowrap w-10">3D</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -536,6 +631,23 @@ export function CandidateTable({ candidates, historicalCandidates = [] }: Candid
                 <td className="px-3 py-2">
                   <ValidationBadge result={validationResults.get(c.id)} />
                 </td>
+                <td className="px-3 py-2">
+                  <DruglikenessBadge score={admetData.get(c.sequence)?.admet?.druglikeness_score} />
+                </td>
+                <td className="px-3 py-2">
+                  <NephrotoxBadge risk={admetData.get(c.sequence)?.nephrotox} />
+                </td>
+                {onView3D && (
+                  <td className="px-3 py-2 text-center">
+                    <button
+                      onClick={() => onView3D(c.id)}
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-slate-800 border border-slate-700 hover:border-cyan-500/50 hover:bg-cyan-500/10 text-slate-400 hover:text-cyan-300 transition-all"
+                      title={`View 3D structure: ${c.id}`}
+                    >
+                      <Box className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

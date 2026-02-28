@@ -6,20 +6,35 @@ import { QCGateChart } from './components/QCGateChart'
 import { ConvergenceGraph } from './components/ConvergenceGraph'
 import { RiskMatrix } from './components/RiskMatrix'
 import { VisualizationPanel } from './components/VisualizationPanel'
-import { useState } from 'react'
+import { AgentFlowDiagram } from './components/AgentFlowDiagram'
+import { ExperimentControl } from './components/ExperimentControl'
+import { MoleculeViewer } from './components/MoleculeViewer'
+import { useState, useCallback } from 'react'
 import type { TimelineEvent, VisualizationImage } from './types'
 import { usePipelineStatus } from './hooks/usePipelineStatus'
+import { useExperiment } from './hooks/useExperiment'
 import { PIPELINE_STEPS, AGENTS, CANDIDATES, QC_GATES, CONVERGENCE_DATA, CURRENT_ITERATION, TOTAL_ITERATIONS } from './data/mockData'
 import './index.css'
 
 function App() {
   const live = usePipelineStatus(2000)
+  const experiment = useExperiment(3000)
   const isLive = live.connected && live.steps.length > 0
   const currentRunFailed = isLive && (
     live.steps.some(step => step.status === 'failed') ||
     live.timeline.some(event => event.status === 'failed')
   )
   const showHistoricalFallback = isLive && currentRunFailed && live.candidates.length === 0 && live.historicalCandidates.length > 0
+
+  // 3D Viewer state
+  const [viewerPdb, setViewerPdb] = useState<{ url: string; id: string } | null>(null)
+
+  const handleView3D = useCallback((candidateId: string) => {
+    // Try candidate-specific PDB paths (iter_XX/cand_XXX.pdb)
+    // Fallback to template PDB
+    const pdbUrl = `/api/structures/pyrosetta_flow/sst14_agentic_mutdock/iter_01/${candidateId}.pdb`
+    setViewerPdb({ url: pdbUrl, id: candidateId })
+  }, [])
 
   // Use live data when connected, fallback to mock
   const steps = isLive ? live.steps : PIPELINE_STEPS
@@ -147,6 +162,9 @@ function App() {
       {/* ── Main Dashboard ── */}
       <main className="max-w-[1800px] mx-auto px-5 py-5 space-y-4">
 
+        {/* Row 0: Experiment Control Panel */}
+        <ExperimentControl experiment={experiment} iteration={iteration} totalIterations={totalIterations} />
+
         {/* Row 1: Pipeline Status (full width) */}
         <section className="card border border-slate-800/80">
           <p className="text-xs text-slate-300">
@@ -194,8 +212,11 @@ function App() {
         {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
           <AgentMonitor agents={agents} iteration={iteration} executionMode={executionMode} />
-          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} />
+          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} />
         </div>
+
+        {/* Row 2.5: Agent Flow Diagram (Figure 1 from the paper) */}
+        <AgentFlowDiagram agents={agents} iteration={iteration} totalIterations={totalIterations} />
 
         {/* Row 3: QC Gate Chart + Convergence Graph */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -219,6 +240,15 @@ function App() {
           </span>
         </div>
       </footer>
+
+      {/* 3D Molecule Viewer Modal */}
+      {viewerPdb && (
+        <MoleculeViewer
+          pdbUrl={viewerPdb.url}
+          candidateId={viewerPdb.id}
+          onClose={() => setViewerPdb(null)}
+        />
+      )}
     </div>
   )
 }

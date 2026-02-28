@@ -222,6 +222,11 @@ class StatusEmitter:
         })
         self.flush()
 
+    def set_convergence(self, data: Dict[str, Any]) -> None:
+        """Write convergence detection results to state."""
+        self._state["convergence_status"] = data
+        self.flush()
+
     def set_baseline(self, baseline: Dict[str, Any]) -> None:
         """Set baseline (reference) refinement results for comparison."""
         self._state["baseline"] = baseline

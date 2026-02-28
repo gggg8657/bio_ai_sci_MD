@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 # Default configuration
 # ---------------------------------------------------------------------------
 
-DEFAULT_MODEL = "gemma3:1b"
+DEFAULT_MODEL = "qwen3:8b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_VLLM_URL = "http://localhost:8000"
 DEFAULT_TEMPERATURE = 0.3
@@ -282,13 +282,16 @@ class VLLMProvider(LLMProvider):
 # Factory
 # ---------------------------------------------------------------------------
 
-def create_provider(config: Optional[Dict[str, Any]] = None) -> LLMProvider:
+def create_provider(
+    config: Optional[Dict[str, Any]] = None,
+    model_override: Optional[str] = None,
+) -> LLMProvider:
     """설정에서 적절한 LLM 프로바이더를 생성한다.
 
     Config structure (pipeline_config.yaml):
         llm:
           provider: "ollama" | "vllm" | "none"
-          model: "gemma3:1b"
+          model: "qwen3:8b"
           base_url: "http://localhost:11434"
           api_key: null
           timeout: 60
@@ -297,6 +300,7 @@ def create_provider(config: Optional[Dict[str, Any]] = None) -> LLMProvider:
 
     Args:
         config: 파이프라인 설정 dict. None이면 NoneProvider 반환.
+        model_override: 설정 파일의 모델명을 덮어쓸 모델명. None이면 config 값 사용.
 
     Returns:
         LLMProvider 인스턴스
@@ -306,7 +310,7 @@ def create_provider(config: Optional[Dict[str, Any]] = None) -> LLMProvider:
 
     llm_cfg = config.get("llm", {})
     provider_type = llm_cfg.get("provider", "none").lower()
-    model = llm_cfg.get("model", DEFAULT_MODEL)
+    model = model_override or llm_cfg.get("model", DEFAULT_MODEL)
     timeout = llm_cfg.get("timeout", DEFAULT_TIMEOUT)
 
     if provider_type == "ollama":

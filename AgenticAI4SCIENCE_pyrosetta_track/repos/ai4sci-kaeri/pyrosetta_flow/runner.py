@@ -27,13 +27,41 @@ from backend.status_emitter import StatusEmitter
 from .adapter import (
     candidate_to_dict,
     choose_objective_mode,
+    get_bandit_guidance,
     generate_guided_mutant,
     generate_random_mutant,
     notebook_mapping,
     validate_config,
 )
-from .ranking import append_experiment_records, build_historical_candidates, load_experiment_records
+from .ranking import (
+    append_experiment_records,
+    build_historical_candidates,
+    extract_historical_sequences,
+    load_experiment_records,
+    summarize_top_hits,
+)
+from .convergence import ConvergenceDetector
 from .schema import CandidateResult, FlowArtifacts, FlowConfig, IterationSummary
+
+
+def _resolve_conda_python(conda_env: str) -> str:
+    """Resolve the Python executable path for a conda environment.
+
+    Tries: conda env python directly > conda run > sys.executable fallback.
+    """
+    if not conda_env:
+        return sys.executable
+    # Try direct path to env python (works without conda on PATH)
+    for base in [
+        Path.home() / "miniforge3",
+        Path.home() / "miniconda3",
+        Path.home() / "anaconda3",
+    ]:
+        env_python = base / "envs" / conda_env / "bin" / "python"
+        if env_python.exists():
+            return str(env_python)
+    # Fallback: try conda run (requires conda on PATH)
+    return ""
 
 
 def _run_script(
@@ -42,7 +70,10 @@ def _run_script(
     conda_env: str,
     cwd: Path,
 ) -> Dict[str, Any]:
-    if conda_env:
+    env_python = _resolve_conda_python(conda_env)
+    if env_python:
+        cmd = [env_python, str(script_path), *args]
+    elif conda_env:
         cmd = ["conda", "run", "-n", conda_env, "python", str(script_path), *args]
     else:
         cmd = [sys.executable, str(script_path), *args]
@@ -62,6 +93,19 @@ def _read_pipeline_config(repo_root: Path) -> Dict[str, Any]:
     if not cfg_path.exists() or yaml is None:
         return {}
     return yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+
+
+def _resolve_llm_model(cli_model: str | None) -> str | None:
+    """Resolve model name from CLI arg > LLM_MODEL env var > None (use config file).
+
+    Priority: --llm-model CLI argument > LLM_MODEL env var > config file default.
+    """
+    if cli_model:
+        return cli_model
+    env_model = os.environ.get("LLM_MODEL")
+    if env_model:
+        return env_model
+    return None
 
 
 def _candidate_to_qc(candidate: CandidateResult, seq_id: int, objective_mode: str) -> Candidate:
@@ -150,13 +194,22 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
     run_error_summary = ""
     run_records: List[Dict[str, Any]] = []
 
-    llm = create_provider(_read_pipeline_config(repo_root))
+    model_override = _resolve_llm_model(config.llm_model_override)
+    llm = create_provider(_read_pipeline_config(repo_root), model_override=model_override)
     emitter = StatusEmitter(run_id=run_id, total_iterations=config.max_iterations, llm_model=str(llm))
     planner = PlannerAgent(llm_provider=llm, planner_mode=config.planner_mode)
     critic = ScientistCriticAgent(llm_provider=llm)
     reporter = ReporterAgent(runs_base_dir=str(repo_root / config.output_dir), llm_provider=llm)
     qcranker = QCRankerAgent(weights=PYROSETTA_ONLY_WEIGHTS, llm_provider="none")
-    emitter.set_historical_candidates(build_historical_candidates(load_experiment_records(exp_log_path)))
+    prior_records = load_experiment_records(exp_log_path)
+    emitter.set_historical_candidates(build_historical_candidates(prior_records))
+    # Cross-run dedup: seed seen_sequences with all historically tried sequences
+    historical_sequences = extract_historical_sequences(prior_records)
+    historical_top_hits = summarize_top_hits(prior_records, top_n=10)
+    n_prior = len(historical_sequences)
+    if n_prior:
+        print(f"  [history] Loaded {n_prior} unique sequences from prior runs (dedup enabled)", file=sys.stderr)
+        print(f"  [history] Top prior hit: {historical_top_hits[0]['sequence']} ddG={historical_top_hits[0]['ddg']}" if historical_top_hits else "  [history] No successful prior candidates", file=sys.stderr)
 
     t_baseline = emitter.start_step("step06")
     t_prepare0 = emitter.start_rosetta_substep("step06_prepare")
@@ -226,8 +279,18 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
     iterations_out: List[Dict[str, Any]] = []
     final_selected: List[CandidateResult] = []
-    seen_sequences = {config.original_sequence}
+    seen_sequences = {config.original_sequence} | historical_sequences
     critic_feedback: Dict[str, Any] = {}
+
+    # Multi-Armed Bandit: data-driven fallback for focus_positions
+    bandit_guidance: Dict[str, Any] = {}
+    if prior_records:
+        try:
+            bandit_guidance = get_bandit_guidance(prior_records, n_focus=3)
+            print(f"  [bandit] Thompson sampling focus: {bandit_guidance.get('focus_positions', [])}", file=sys.stderr)
+        except Exception as exc:
+            print(f"  [bandit] Initialization failed (non-fatal): {exc}", file=sys.stderr)
+    convergence_detector = ConvergenceDetector(window_size=3, significance_level=0.05)
 
     for iteration in range(1, config.max_iterations + 1):
         emitter.set_iteration(iteration)
@@ -236,13 +299,16 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
         emitter.append_timeline_event(iteration, "planner", "running", "Planner generating hypothesis")
         emitter.update_agent("planner", status="active", message=f"Iteration {iteration} planning")
-        prev_results = {"objective_mode": objective_mode}
+        prev_results: Dict[str, Any] = {"objective_mode": objective_mode}
         if final_selected:
             prev_results["top_candidates"] = [
                 {"sequence": c.sequence, "ddg": c.ddg, "id": c.candidate_id}
                 for c in sorted(final_selected, key=lambda x: x.ddg)[:5]
             ]
             prev_results["best_ddg"] = min(c.ddg for c in final_selected)
+        if historical_top_hits:
+            prev_results["historical_top_hits"] = historical_top_hits
+            prev_results["n_historical_sequences"] = n_prior
         plan = planner.execute(
             {
                 "iteration": iteration,
@@ -286,6 +352,10 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
         try:
             candidate_jobs: List[Dict[str, Any]] = []
             guidance = getattr(plan, "parameters", {}).get("mutation_guidance", {})
+            # Merge bandit guidance: use bandit focus_positions as fallback
+            # when the LLM planner did not provide focus_positions
+            if bandit_guidance and not guidance.get("focus_positions"):
+                guidance.setdefault("focus_positions", bandit_guidance.get("focus_positions", []))
             n_guided = min(guidance.get("n_guided", config.n_candidates), config.n_candidates)
 
             for idx in range(1, config.n_candidates + 1):
@@ -499,6 +569,34 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 selected.append(c)
 
         _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max)
+
+        # -- Convergence detection --
+        if selected:
+            convergence_detector.add_iteration(iteration, [c.ddg for c in selected])
+            conv_flag, conv_details = convergence_detector.is_converged()
+            emitter.set_convergence({
+                "converged": conv_flag,
+                "p_value": conv_details.get("p_value"),
+                "cv": conv_details.get("cv"),
+                "recommendation": conv_details.get("recommendation", ""),
+            })
+            if conv_flag:
+                emitter.append_timeline_event(
+                    iteration, "convergence", "completed",
+                    f"Converged: p={conv_details['p_value']:.4f}, CV={conv_details['cv']:.4f}",
+                )
+                print(
+                    f"  [convergence] iter {iteration}: CONVERGED "
+                    f"(p={conv_details['p_value']:.4f}, CV={conv_details['cv']:.4f})",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    f"  [convergence] iter {iteration}: not converged "
+                    f"({conv_details.get('recommendation', '')})",
+                    file=sys.stderr,
+                )
+
         now_iso = datetime.now(timezone.utc).isoformat()
         run_records.extend(
             [
@@ -550,12 +648,12 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
         emitter.update_agent(
             "critic",
             status="idle",
-            message=getattr(critic_analysis, "hypothesis", "")[:80],
+            message=(getattr(critic_analysis, "hypothesis", "") or "" or "")[:80],
             task_count_delta=1,
             report={
                 "type": "critic",
                 "iteration": iteration,
-                "hypothesis": getattr(critic_analysis, "hypothesis", ""),
+                "hypothesis": getattr(critic_analysis, "hypothesis", "") or "",
                 "proposed_changes": [
                     {
                         "parameter": c.parameter_name,
@@ -571,10 +669,10 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             iteration,
             "critic",
             "completed",
-            getattr(critic_analysis, "hypothesis", "")[:120],
+            (getattr(critic_analysis, "hypothesis", "") or "" or "")[:120],
         )
         critic_feedback = {
-            "hypothesis": getattr(critic_analysis, "hypothesis", ""),
+            "hypothesis": getattr(critic_analysis, "hypothesis", "") or "",
             "proposed_changes": [
                 {
                     "parameter_name": c.parameter_name,
@@ -624,16 +722,17 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             objective_mode,
             selected,
             report_paths,
-            getattr(critic_analysis, "hypothesis", ""),
+            getattr(critic_analysis, "hypothesis", "") or "" or "",
         )
         iterations_out.append(
             {"summary": iter_summary.__dict__, "candidates": [candidate_to_dict(c) for c in candidates]}
         )
+        _conv_flag, _ = convergence_detector.is_converged() if selected else (False, {})
         emitter.add_convergence_point(
             iteration=iteration,
             best_ddg=min((c.ddg for c in selected), default=0.0),
             top_candidates=len(selected),
-            converged=False,
+            converged=_conv_flag,
         )
         final_selected = selected
 
