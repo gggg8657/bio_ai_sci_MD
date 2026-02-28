@@ -431,6 +431,17 @@ def _compute_admet_batch(sequences: list[str]) -> dict:
     return {"results": results}
 
 
+def _compute_pharmacology_batch(sequences: list[str], reference: str = "AGCKNFFWKTFTSC") -> dict:
+    """Compute all 13 pharmacological properties for a batch of sequences."""
+    if not isinstance(sequences, list) or not sequences:
+        return {"error": "sequences must be a non-empty array of strings"}
+    if len(sequences) > MAX_VALIDATION_BATCH:
+        return {"error": f"Too many sequences ({len(sequences)}). Max batch size is {MAX_VALIDATION_BATCH}."}
+    from backend.pharmacology import compute_pharmacology
+    results = [compute_pharmacology(s, reference) for s in sequences]
+    return {"results": results}
+
+
 def _serve_pdb(rel_path: str) -> tuple[bytes, str] | None:
     """Serve a PDB file. Returns (data, content_type) or None."""
     base_runs = _REPO_ROOT / "runs"
@@ -480,9 +491,12 @@ class StatusHandler(BaseHTTPRequestHandler):
         # --- SAR PSSM endpoint ---
         elif self.path == "/api/analysis/sar-pssm":
             self._send_json(_compute_sar_pssm())
-        # --- Validation endpoints (Task #3) ---
+        # --- Validation endpoints ---
         elif self.path == "/api/validation/results":
             self._send_json(_get_last_validation_results())
+        elif self.path == "/api/validation/criteria":
+            from backend.unified_validation import get_criteria_registry
+            self._send_json(get_criteria_registry())
         # --- Experiment control endpoints (Task #3 UI) ---
         elif self.path == "/api/experiment/config":
             self._send_json(_get_experiment_config())
@@ -536,7 +550,25 @@ class StatusHandler(BaseHTTPRequestHandler):
                 self._send_json(result)
             except Exception as exc:
                 self.send_error(500, str(exc))
-        # --- Math validation (Task #3) ---
+        # --- Unified validation (pharmacology + statistical) ---
+        elif self.path == "/api/validate/unified":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                from backend.unified_validation import validate_unified
+                result = validate_unified(
+                    sequences=data.get("sequences", []),
+                    criteria=data.get("criteria"),
+                    threshold_overrides=data.get("thresholds"),
+                    reference=data.get("reference", "AGCKNFFWKTFTSC"),
+                )
+                self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+            except Exception as exc:
+                self.send_error(500, str(exc))
+        # --- Math validation (legacy) ---
         elif self.path == "/api/validation/run":
             content_length = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(content_length)
@@ -574,6 +606,21 @@ class StatusHandler(BaseHTTPRequestHandler):
                 data = json.loads(body)
                 sequences = data.get("sequences", [])
                 result = _compute_admet_batch(sequences)
+                if "error" in result:
+                    self.send_error(400, result["error"])
+                else:
+                    self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+        # --- Pharmacology full report ---
+        elif self.path == "/api/pharmacology/batch":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                sequences = data.get("sequences", [])
+                reference = data.get("reference", "AGCKNFFWKTFTSC")
+                result = _compute_pharmacology_batch(sequences, reference)
                 if "error" in result:
                     self.send_error(400, result["error"])
                 else:

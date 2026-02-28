@@ -112,7 +112,7 @@ export interface VisualizationImage {
 
 export type ExecutionMode = 'full' | 'pyrosettaOnly'
 
-// Validation Types
+// Validation Types (legacy)
 export interface ValidationCheck {
   rule: string
   value: number
@@ -125,6 +125,56 @@ export interface ValidationResult {
   id: string
   validation: ValidationStatus
   checks: ValidationCheck[]
+}
+
+// Unified Validation Types
+export interface CriterionDef {
+  label: string
+  group: 'pharmacological' | 'radiopharmaceutical' | 'statistical'
+  description: string
+  default_enabled: boolean
+  threshold: Record<string, number | string>
+  unit: string
+}
+
+export interface CriterionCheck {
+  id: string
+  label: string
+  group: string
+  description: string
+  unit: string
+  threshold: Record<string, number | string>
+  value: number | null
+  passed: boolean
+  detail?: string
+  skipped?: boolean
+  error?: string
+}
+
+export type UnifiedVerdict = 'PASS' | 'CAUTION' | 'FAIL'
+
+export interface UnifiedCandidateResult {
+  sequence: string
+  verdict: UnifiedVerdict
+  pass_rate: number
+  n_passed: number
+  n_failed: number
+  n_skipped: number
+  n_total: number
+  checks: CriterionCheck[]
+}
+
+export interface UnifiedValidationResponse {
+  validated_at: string
+  criteria_used: string[]
+  n_candidates: number
+  results: UnifiedCandidateResult[]
+}
+
+export interface ValidationPreset {
+  label: string
+  description: string
+  criteria: string[]
 }
 
 // ADMET Types

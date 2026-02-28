@@ -229,50 +229,26 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
 }
 
 async function applyViewMode(plugin: PluginContext, mode: ViewMode) {
-  // Use plugin's built-in representation management
   const structures = plugin.managers.structure.hierarchy.current.structures
-
   if (structures.length === 0) return
 
+  const struct = structures[0]
+
   try {
-    // Clear existing representations
-    for (const s of structures) {
-      for (const comp of s.components) {
-        await plugin.managers.structure.component.removeRepresentations(comp, comp.representations)
-      }
-      await plugin.managers.structure.component.clear(s)
-    }
+    // Apply preset directly — Mol* presets handle clearing old representations internally.
+    // Do NOT manually clear components first, as that destroys the hierarchy state.
+    const presetName =
+      mode === 'complex'        ? 'polymer-and-ligand' :
+      mode === 'backbone'       ? 'polymer-cartoon' :
+      mode === 'contacts'       ? 'protein-and-nucleic' :
+      mode === 'electrostatics' ? 'molecular-surface' :
+      'polymer-and-ligand'
 
-    const struct = structures[0]
-    const structure = struct.cell.obj?.data
-    if (!structure) return
-
-    switch (mode) {
-      case 'complex': {
-        // Full structure as cartoon
-        await plugin.managers.structure.component.applyPreset(struct, 'polymer-and-ligand')
-        break
-      }
-      case 'backbone': {
-        // Cartoon with rainbow coloring
-        await plugin.managers.structure.component.applyPreset(struct, 'polymer-cartoon')
-        break
-      }
-      case 'contacts': {
-        // Show interactions
-        await plugin.managers.structure.component.applyPreset(struct, 'polymer-and-ligand')
-        break
-      }
-      case 'electrostatics': {
-        // Molecular surface
-        await plugin.managers.structure.component.applyPreset(struct, 'illustrative')
-        break
-      }
-    }
+    await plugin.managers.structure.component.applyPreset(struct, presetName as never)
 
     // Reset camera to fit the structure
-    plugin.managers.camera.focusLoci(plugin.managers.structure.hierarchy.behaviors.selection.value.toLoci())
+    plugin.managers.camera.reset()
   } catch {
-    // If preset fails, silently ignore - structure is still visible
+    // If preset fails, silently ignore — structure is still visible
   }
 }

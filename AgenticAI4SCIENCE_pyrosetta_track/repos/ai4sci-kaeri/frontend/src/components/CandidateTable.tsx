@@ -312,9 +312,10 @@ interface CandidateTableProps {
   candidates: Candidate[]
   historicalCandidates?: Candidate[]
   onView3D?: (candidateId: string) => void
+  onSelectionChange?: (selectedIds: Set<string>) => void
 }
 
-export function CandidateTable({ candidates, historicalCandidates = [], onView3D }: CandidateTableProps) {
+export function CandidateTable({ candidates, historicalCandidates = [], onView3D, onSelectionChange }: CandidateTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
@@ -378,9 +379,10 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
       else next.add(id)
+      onSelectionChange?.(next)
       return next
     })
-  }, [])
+  }, [onSelectionChange])
 
   const toggleSelectPage = useCallback((pageIds: string[]) => {
     setSelectedIds(prev => {
@@ -391,9 +393,10 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       } else {
         pageIds.forEach(id => next.add(id))
       }
+      onSelectionChange?.(next)
       return next
     })
-  }, [])
+  }, [onSelectionChange])
 
   const handleValidate = useCallback(async () => {
     if (selectedIds.size === 0) return

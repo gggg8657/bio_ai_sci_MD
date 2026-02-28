@@ -2,6 +2,8 @@ import { FlaskConical, Wifi, WifiOff, Cpu, History, ChevronDown } from 'lucide-r
 import { PipelineStatus } from './components/PipelineStatus'
 import { AgentMonitor } from './components/AgentMonitor'
 import { CandidateTable } from './components/CandidateTable'
+import { PharmacologyPanel } from './components/PharmacologyPanel'
+import { ValidationPanel } from './components/ValidationPanel'
 import { QCGateChart } from './components/QCGateChart'
 import { ConvergenceGraph } from './components/ConvergenceGraph'
 import { RiskMatrix } from './components/RiskMatrix'
@@ -28,6 +30,9 @@ function App() {
 
   // 3D Viewer state
   const [viewerPdb, setViewerPdb] = useState<{ url: string; id: string } | null>(null)
+
+  // Shared selection state for CandidateTable → ValidationPanel
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<Set<string>>(new Set())
 
   const handleView3D = useCallback((candidateId: string) => {
     // Parse candidateId to construct correct PDB file path
@@ -226,10 +231,16 @@ function App() {
         {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
           <AgentMonitor agents={agents} iteration={iteration} executionMode={executionMode} />
-          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} />
+          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} onSelectionChange={setSelectedCandidateIds} />
         </div>
 
-        {/* Row 2.5: Agent Flow Diagram (Figure 1 from the paper) */}
+        {/* Row 2.5: Unified Validation (preset + custom criteria) */}
+        <ValidationPanel candidates={candidates} selectedIds={selectedCandidateIds} />
+
+        {/* Row 2.6: Pharmacology Panel */}
+        <PharmacologyPanel candidates={candidates} />
+
+        {/* Row 2.6: Agent Flow Diagram (Figure 1 from the paper) */}
         <AgentFlowDiagram agents={agents} rosettaSubsteps={rosettaSubsteps} iteration={iteration} totalIterations={totalIterations} />
 
         {/* Row 3: QC Gate Chart + Convergence Graph */}
