@@ -103,23 +103,6 @@ function getEdgePath(edge: FlowEdge): { path: string; labelX: number; labelY: nu
   }
 }
 
-function getArrowEnd(edge: FlowEdge): { x: number; y: number; angle: number } {
-  const src = nodeById(edge.from)
-  const dst = nodeById(edge.to)
-
-  if (src.y === dst.y) {
-    // Horizontal: arrow at left edge of destination
-    return { x: dst.x, y: dst.y + NODE_H / 2, angle: 0 }
-  }
-  if (edge.from === 'simulation' && edge.to === 'qc-ranker') {
-    return { x: dst.x + NODE_W / 2, y: dst.y, angle: 90 }
-  }
-  if (edge.from === 'critic' && edge.to === 'planner') {
-    return { x: dst.x + NODE_W / 2, y: dst.y + NODE_H, angle: -90 }
-  }
-  return { x: dst.x + NODE_W / 2, y: dst.y, angle: 90 }
-}
-
 // ── Detail Panel ────────────────────────────────────────────────────────────
 
 function DetailPanel({ agent, onClose }: { agent: Agent; onClose: () => void }) {

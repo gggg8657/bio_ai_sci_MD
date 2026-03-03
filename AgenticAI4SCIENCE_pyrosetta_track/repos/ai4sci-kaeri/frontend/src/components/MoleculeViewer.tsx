@@ -49,7 +49,7 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
         if (disposed) { plugin.dispose(); return }
 
         // Configure for dark theme
-        plugin.config.set(PluginConfig.Background.StyleOverwrite, { name: 'flat', params: { color: Color(0x0f172a) } })
+        plugin.config.set((PluginConfig.Background as Record<string, unknown>).StyleOverwrite as never, { name: 'flat', params: { color: Color(0x0f172a) } })
 
         await plugin.init()
 
@@ -244,7 +244,7 @@ async function applyViewMode(plugin: PluginContext, mode: ViewMode) {
       mode === 'electrostatics' ? 'molecular-surface' :
       'polymer-and-ligand'
 
-    await plugin.managers.structure.component.applyPreset(struct, presetName as never)
+    await plugin.managers.structure.component.applyPreset(struct as never, presetName as never)
 
     // Reset camera to fit the structure
     plugin.managers.camera.reset()

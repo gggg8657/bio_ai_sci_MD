@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Image, ZoomIn, X } from 'lucide-react'
 import type { VisualizationImage } from '../types'
 
@@ -17,14 +17,53 @@ interface VisualizationPanelProps {
 export function VisualizationPanel({ images, iteration }: VisualizationPanelProps) {
   const [selected, setSelected] = useState<VisualizationImage | null>(null)
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set())
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
 
+  const openLightbox = useCallback((img: VisualizationImage, button: HTMLButtonElement) => {
+    triggerRef.current = button
+    setSelected(img)
+  }, [])
+
+  const closeLightbox = useCallback(() => {
+    setSelected(null)
+    triggerRef.current?.focus()
+  }, [])
+
+  // Focus trap + Escape handler for lightbox
   useEffect(() => {
+    if (!selected) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    // Focus the close button on open
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[aria-label="Close"]')
+    closeBtn?.focus()
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null)
+      if (e.key === 'Escape') {
+        closeLightbox()
+        return
+      }
+      if (e.key === 'Tab') {
+        const focusable = dialog.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [selected, closeLightbox])
 
   if (images.length === 0) {
     return (
@@ -62,7 +101,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
         {images.map(img => (
           <button
             key={img.type}
-            onClick={() => setSelected(img)}
+            onClick={e => openLightbox(img, e.currentTarget)}
             className="group relative aspect-square rounded-lg overflow-hidden border border-slate-800 hover:border-cyan-500/40 transition-all bg-slate-900"
           >
             {failedImages.has(img.type) ? (
@@ -99,12 +138,16 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
       {/* Lightbox */}
       {selected && (
         <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
           className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-8"
-          onClick={() => setSelected(null)}
+          onClick={closeLightbox}
         >
           <div className="relative max-w-4xl max-h-[80vh]" onClick={e => e.stopPropagation()}>
             <button
-              onClick={() => setSelected(null)}
+              onClick={closeLightbox}
               className="absolute -top-3 -right-3 w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-slate-700 transition-colors z-10"
               aria-label="Close"
             >
@@ -123,7 +166,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
                 onError={() => setFailedImages(prev => new Set(prev).add(selected.type))}
               />
             )}
-            <div className="text-center mt-2 text-sm text-slate-400">
+            <div id="lightbox-title" className="text-center mt-2 text-sm text-slate-400">
               {LABELS[selected.type] || selected.label}
             </div>
           </div>

@@ -1,10 +1,12 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useState, useMemo } from 'react'
 import { cn } from '../lib/utils'
-import type { Candidate, PassFail, ValidationResult, AdmetFullResult, NephrotoxRiskLevel } from '../types'
+import type { Candidate, PassFail, NephrotoxRiskLevel } from '../types'
 import { ChevronUp, ChevronDown, ChevronsUpDown, Info, Shield, Loader2, AlertTriangle, Box } from 'lucide-react'
-
-type SortKey = keyof Pick<Candidate, 'rank' | 'ddG' | 'totalScore' | 'clashScore' | 'finalScore'>
-type SortDir = 'asc' | 'desc'
+import { useSelection } from '../hooks/useSelection'
+import { useAdmetBatch } from '../hooks/useAdmetBatch'
+import { useCandidateSort } from '../hooks/useCandidateSort'
+import type { SortKey, SortDir } from '../hooks/useCandidateSort'
+import { useValidation } from '../hooks/useValidation'
 
 function ResultBadge({
   result,
@@ -41,6 +43,10 @@ function ResultBadge({
           className="text-slate-500 hover:text-slate-300 transition-colors"
           onMouseEnter={() => setShow(true)}
           onMouseLeave={() => setShow(false)}
+          onFocus={() => setShow(true)}
+          onBlur={() => setShow(false)}
+          onKeyDown={e => { if (e.key === 'Escape') setShow(false) }}
+          aria-expanded={show}
           aria-label={`Fail reason: ${failReason}`}
         >
           <Info className="w-3 h-3" />
@@ -147,7 +153,7 @@ function TrialBadge({ source }: { source?: 'live' | 'historical' }) {
   )
 }
 
-function ValidationBadge({ result }: { result?: ValidationResult }) {
+function ValidationBadge({ result }: { result?: import('../types').ValidationResult }) {
   const [showDetail, setShowDetail] = useState(false)
 
   if (!result) return <span className="text-[10px] text-slate-600">--</span>
@@ -177,6 +183,10 @@ function ValidationBadge({ result }: { result?: ValidationResult }) {
           className="text-slate-500 hover:text-slate-300 transition-colors"
           onMouseEnter={() => setShowDetail(true)}
           onMouseLeave={() => setShowDetail(false)}
+          onFocus={() => setShowDetail(true)}
+          onBlur={() => setShowDetail(false)}
+          onKeyDown={e => { if (e.key === 'Escape') setShowDetail(false) }}
+          aria-expanded={showDetail}
           aria-label="Validation details"
         >
           <Info className="w-3 h-3" />
@@ -240,11 +250,18 @@ function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
     <div className="relative inline-flex items-center gap-1">
       <span
         className={cn(
-          'text-[10px] font-mono tabular-nums',
+          'text-[10px] font-mono tabular-nums cursor-default',
           range > 50 ? 'text-red-400' : range > 20 ? 'text-amber-400' : 'text-green-400',
         )}
+        tabIndex={0}
+        role="button"
+        aria-expanded={showDetail}
+        aria-label={`Reproducibility: median ${stats.median.toFixed(1)}, ${stats.count} trials`}
         onMouseEnter={() => setShowDetail(true)}
         onMouseLeave={() => setShowDetail(false)}
+        onFocus={() => setShowDetail(true)}
+        onBlur={() => setShowDetail(false)}
+        onKeyDown={e => { if (e.key === 'Escape') setShowDetail(false) }}
       >
         {stats.median.toFixed(1)}
         <span className="text-[8px] text-slate-500 ml-0.5">({stats.count}x)</span>
@@ -288,8 +305,15 @@ function NephrotoxBadge({ risk }: { risk?: { risk_level: NephrotoxRiskLevel; ren
     <div className="relative inline-flex items-center gap-1">
       <span
         className={cn('text-sm cursor-default', color)}
+        tabIndex={0}
+        role="button"
+        aria-expanded={showTip}
+        aria-label={`Renal risk: ${risk.risk_level} (${risk.renal_risk_score})`}
         onMouseEnter={() => setShowTip(true)}
         onMouseLeave={() => setShowTip(false)}
+        onFocus={() => setShowTip(true)}
+        onBlur={() => setShowTip(false)}
+        onKeyDown={e => { if (e.key === 'Escape') setShowTip(false) }}
         title={`Renal risk: ${risk.risk_level} (${risk.renal_risk_score})`}
       >
         {/* Kidney SVG icon */}
@@ -317,142 +341,19 @@ interface CandidateTableProps {
 }
 
 export function CandidateTable({ candidates, historicalCandidates = [], onView3D, onSelectionChange, archiveRunId }: CandidateTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('rank')
-  const [sortDir, setSortDir] = useState<SortDir>('asc')
-  const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
-  const [page, setPage] = useState(0)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [validationResults, setValidationResults] = useState<Map<string, ValidationResult>>(new Map())
-  const [validating, setValidating] = useState(false)
-  const [admetData, setAdmetData] = useState<Map<string, AdmetFullResult>>(new Map())
-  const admetFetchedRef = useRef<string>('')
-  const PAGE_SIZE = 12
-
-  // Fetch ADMET data when candidate sequences change
-  const uniqueSequences = useMemo(
-    () => [...new Set(candidates.map(c => c.sequence).filter(Boolean))].sort(),
-    [candidates],
-  )
-  const seqKey = uniqueSequences.join(',')
-
-  useEffect(() => {
-    if (uniqueSequences.length === 0 || seqKey === admetFetchedRef.current) return
-    admetFetchedRef.current = seqKey
-
-    const controller = new AbortController()
-    fetch('/api/admet/batch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sequences: uniqueSequences }),
-      signal: controller.signal,
-    })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (!data?.results) return
-        const map = new Map<string, AdmetFullResult>()
-        for (const r of data.results as AdmetFullResult[]) {
-          if (r.sequence) map.set(r.sequence, r)
-        }
-        setAdmetData(map)
-      })
-      .catch(() => { /* ADMET fetch failed or aborted */ })
-
-    return () => controller.abort()
-  }, [seqKey, uniqueSequences])
+  const selection = useSelection(onSelectionChange)
+  const { admetData } = useAdmetBatch(candidates)
+  const sort = useCandidateSort(candidates)
+  const validation = useValidation({
+    selectedIds: selection.selectedIds,
+    archiveRunId,
+    onValidationComplete: selection.clearSelection,
+  })
 
   const ddGStats = useMemo(
     () => computeDdGStatsBySequence([...candidates, ...historicalCandidates]),
     [candidates, historicalCandidates],
   )
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) {
-      setSortDir(d => d === 'asc' ? 'desc' : 'asc')
-    } else {
-      setSortKey(key)
-      setSortDir('asc')
-    }
-    setPage(0)
-  }
-
-  const toggleSelect = useCallback((id: string) => {
-    setSelectedIds(prev => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      onSelectionChange?.(next)
-      return next
-    })
-  }, [onSelectionChange])
-
-  const toggleSelectPage = useCallback((pageIds: string[]) => {
-    setSelectedIds(prev => {
-      const allSelected = pageIds.every(id => prev.has(id))
-      const next = new Set(prev)
-      if (allSelected) {
-        pageIds.forEach(id => next.delete(id))
-      } else {
-        pageIds.forEach(id => next.add(id))
-      }
-      onSelectionChange?.(next)
-      return next
-    })
-  }, [onSelectionChange])
-
-  const handleValidate = useCallback(async () => {
-    if (selectedIds.size === 0) return
-    setValidating(true)
-    const ids = Array.from(selectedIds)
-
-    // Mark as pending
-    setValidationResults(prev => {
-      const next = new Map(prev)
-      ids.forEach(id => next.set(id, { id, validation: 'pending', checks: [] }))
-      return next
-    })
-
-    try {
-      const res = await fetch('/api/validate/selected', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidate_ids: ids, ...(archiveRunId ? { run_id: archiveRunId } : {}) }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        const results: ValidationResult[] = data.results ?? []
-        setValidationResults(prev => {
-          const next = new Map(prev)
-          results.forEach(r => next.set(r.id, r))
-          return next
-        })
-      }
-    } catch {
-      // On error, clear pending state
-      setValidationResults(prev => {
-        const next = new Map(prev)
-        ids.forEach(id => next.delete(id))
-        return next
-      })
-    } finally {
-      setValidating(false)
-      setSelectedIds(new Set())
-    }
-  }, [selectedIds, archiveRunId])
-
-  const sorted = useMemo(() => {
-    const filtered = filter === 'all' ? candidates : candidates.filter(c => c.result === filter)
-    return [...filtered].sort((a, b) => {
-      const av = a[sortKey] as number
-      const bv = b[sortKey] as number
-      return sortDir === 'asc' ? av - bv : bv - av
-    })
-  }, [sortKey, sortDir, filter, candidates])
-
-  const paged = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
-  const totalPages = Math.ceil(sorted.length / PAGE_SIZE)
-  const passCount = candidates.filter(c => c.result === 'PASS').length
-  const failCount = candidates.filter(c => c.result === 'FAIL').length
-  const refCount = candidates.filter(c => c.result === 'REF').length
 
   return (
     <section className="card flex flex-col gap-3" aria-label="Candidate Ranking Table">
@@ -464,13 +365,13 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {candidates.length} candidates &middot;
-            <span className="text-green-400 ml-1">{passCount} pass</span>
+            <span className="text-green-400 ml-1">{sort.passCount} pass</span>
             <span className="text-slate-500 mx-1">/</span>
-            <span className="text-red-400">{failCount} fail</span>
-            {refCount > 0 && (
+            <span className="text-red-400">{sort.failCount} fail</span>
+            {sort.refCount > 0 && (
               <>
                 <span className="text-slate-500 mx-1">/</span>
-                <span className="text-cyan-400">{refCount} ref</span>
+                <span className="text-cyan-400">{sort.refCount} ref</span>
               </>
             )}
           </p>
@@ -482,10 +383,10 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
           {(['all', 'PASS', 'FAIL', 'REF'] as const).map(f => (
             <button
               key={f}
-              onClick={() => { setFilter(f); setPage(0) }}
+              onClick={() => { sort.setFilter(f); sort.setPage(0) }}
               className={cn(
                 'px-3 py-1 rounded-lg text-xs font-medium transition-all duration-150',
-                filter === f
+                sort.filter === f
                   ? f === 'PASS' ? 'bg-green-500/20 text-green-300 border border-green-500/40'
                     : f === 'FAIL' ? 'bg-red-500/20 text-red-300 border border-red-500/40'
                     : f === 'REF' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
@@ -497,17 +398,17 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
             </button>
           ))}
           <button
-            onClick={handleValidate}
-            disabled={selectedIds.size === 0 || validating}
+            onClick={validation.handleValidate}
+            disabled={selection.selectedIds.size === 0 || validation.validating}
             className={cn(
               'px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5',
-              selectedIds.size > 0 && !validating
+              selection.selectedIds.size > 0 && !validation.validating
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30'
                 : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-50'
             )}
           >
-            {validating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Shield className="w-3 h-3" />}
-            Validate{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+            {validation.validating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Shield className="w-3 h-3" />}
+            Validate{selection.selectedIds.size > 0 ? ` (${selection.selectedIds.size})` : ''}
           </button>
         </div>
       </div>
@@ -520,8 +421,8 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
               <th className="px-2 py-2.5 w-8">
                 <input
                   type="checkbox"
-                  checked={paged.length > 0 && paged.every(c => selectedIds.has(c.id))}
-                  onChange={() => toggleSelectPage(paged.map(c => c.id))}
+                  checked={sort.paged.length > 0 && sort.paged.every(c => selection.selectedIds.has(c.id))}
+                  onChange={() => selection.toggleSelectPage(sort.paged.map(c => c.id))}
                   className="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/30 focus:ring-offset-0 cursor-pointer"
                   aria-label="Select all on page"
                 />
@@ -530,13 +431,13 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                 <th
                   key={col.key}
                   className="px-3 py-2.5 text-left font-semibold text-slate-400 cursor-pointer select-none hover:text-slate-200 transition-colors whitespace-nowrap group/th relative"
-                  onClick={() => handleSort(col.key)}
-                  aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                  onClick={() => sort.handleSort(col.key)}
+                  aria-sort={sort.sortKey === col.key ? (sort.sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                 >
                   <div className="flex items-center gap-1">
                     <span>{col.label}</span>
                     {col.unit && <span className="text-slate-600 text-[9px]">({col.unit})</span>}
-                    <SortIcon col={col.key} sortKey={sortKey} sortDir={sortDir} />
+                    <SortIcon col={col.key} sortKey={sort.sortKey} sortDir={sort.sortDir} />
                   </div>
                   <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
                     {col.description}
@@ -578,20 +479,20 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
             </tr>
           </thead>
           <tbody>
-            {paged.map((c, idx) => (
+            {sort.paged.map((c, idx) => (
               <tr
                 key={c.id}
                 className={cn(
                   'border-b border-slate-800/50 transition-colors duration-100',
                   idx % 2 === 0 ? 'bg-slate-900/20' : 'bg-transparent',
-                  selectedIds.has(c.id) ? 'bg-cyan-500/5' : 'hover:bg-slate-800/40'
+                  selection.selectedIds.has(c.id) ? 'bg-cyan-500/5' : 'hover:bg-slate-800/40'
                 )}
               >
                 <td className="px-2 py-2">
                   <input
                     type="checkbox"
-                    checked={selectedIds.has(c.id)}
-                    onChange={() => toggleSelect(c.id)}
+                    checked={selection.selectedIds.has(c.id)}
+                    onChange={() => selection.toggleSelect(c.id)}
                     className="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/30 focus:ring-offset-0 cursor-pointer"
                     aria-label={`Select ${c.id}`}
                   />
@@ -638,7 +539,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                   <ReproducibilityBadge stats={ddGStats.get(c.sequence)} />
                 </td>
                 <td className="px-3 py-2">
-                  <ValidationBadge result={validationResults.get(c.id)} />
+                  <ValidationBadge result={validation.validationResults.get(c.id)} />
                 </td>
                 <td className="px-3 py-2">
                   <DruglikenessBadge score={admetData.get(c.sequence)?.admet?.druglikeness_score} />
@@ -666,36 +567,36 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       {/* Pagination */}
       <div className="flex items-center justify-between text-xs text-slate-500">
         <span>
-          Showing {sorted.length === 0 ? 0 : page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, sorted.length)} of {sorted.length}
+          Showing {sort.sorted.length === 0 ? 0 : sort.page * 12 + 1}–{Math.min((sort.page + 1) * 12, sort.sorted.length)} of {sort.sorted.length}
         </span>
         <div className="flex gap-1">
           <button
-            onClick={() => setPage(p => Math.max(0, p - 1))}
-            disabled={page === 0}
+            onClick={() => sort.setPage(p => Math.max(0, p - 1))}
+            disabled={sort.page === 0}
             className="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             aria-label="Previous page"
           >
             ←
           </button>
-          {Array.from({ length: totalPages }, (_, i) => (
+          {Array.from({ length: sort.totalPages }, (_, i) => (
             <button
               key={i}
-              onClick={() => setPage(i)}
+              onClick={() => sort.setPage(i)}
               className={cn(
                 'px-2.5 py-1 rounded-md border transition-all',
-                i === page
+                i === sort.page
                   ? 'bg-blue-500/20 border-blue-500/40 text-blue-300'
                   : 'bg-slate-800 border-slate-700 hover:border-slate-600'
               )}
               aria-label={`Page ${i + 1}`}
-              aria-current={i === page ? 'page' : undefined}
+              aria-current={i === sort.page ? 'page' : undefined}
             >
               {i + 1}
             </button>
           ))}
           <button
-            onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-            disabled={page >= totalPages - 1 || totalPages === 0}
+            onClick={() => sort.setPage(p => Math.min(sort.totalPages - 1, p + 1))}
+            disabled={sort.page >= sort.totalPages - 1 || sort.totalPages === 0}
             className="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-slate-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             aria-label="Next page"
           >

@@ -38,6 +38,8 @@ export interface ArchivedRun {
   total_iterations: number
   n_candidates: number
   best_ddg: number | null
+  label?: string
+  llm_model?: string
 }
 
 export interface PipelineStatus {
@@ -146,9 +148,10 @@ function mapCandidate(c: Record<string, unknown>, source: 'live' | 'historical')
     totalScore: (c.totalScore as number) ?? 0,
     clashScore: (c.clashScore as number) ?? 0,
     finalScore: (c.finalScore as number) ?? 0,
-    result: (c.result as string) ?? 'FAIL',
+    result: ((c.result as string) ?? 'FAIL') as Candidate['result'],
     failReason: (c.failReason as string) ?? '',
     source,
+    pdb_path: (c.pdb_path as string) ?? undefined,
   }
 }
 
@@ -224,6 +227,7 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
   const [status, setStatus] = useState<PipelineStatus>(INITIAL_STATE)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const viewingArchiveRef = useRef<string | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   const fetchArchivedRuns = useCallback(async () => {
     try {
@@ -236,8 +240,11 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
   }, [])
 
   const fetchLiveStatus = useCallback(async () => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     try {
-      const res = await fetch('/api/status')
+      const res = await fetch('/api/status', { signal: controller.signal })
       if (!res.ok) {
         setStatus(prev => ({ ...prev, connected: false, error: `HTTP ${res.status}` }))
         return
@@ -251,23 +258,28 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
         archivedRuns: prev.archivedRuns,
         viewingArchive: prev.viewingArchive,
       }))
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
       setStatus(prev => ({ ...prev, connected: false, error: 'Connection failed' }))
     }
   }, [])
 
   const switchRun = useCallback(async (runId: string | null) => {
+    abortRef.current?.abort()
     viewingArchiveRef.current = runId
     if (runId === null) {
       // Switch back to live
       setStatus(prev => ({ ...prev, viewingArchive: null }))
-      fetchLiveStatus()
+      await fetchLiveStatus()
       return
     }
     // Fetch archived run
     try {
       const res = await fetch(`/api/runs/${runId}`)
-      if (!res.ok) return
+      if (!res.ok) {
+        viewingArchiveRef.current = null
+        return
+      }
       const data = await res.json()
       const parsed = parseStatusData(data)
       setStatus(prev => ({
@@ -277,7 +289,9 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
         archivedRuns: prev.archivedRuns,
         viewingArchive: runId,
       }))
-    } catch { /* ignore */ }
+    } catch {
+      viewingArchiveRef.current = null
+    }
   }, [fetchLiveStatus])
 
   useEffect(() => {
@@ -291,6 +305,7 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
     }, pollInterval)
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
+      abortRef.current?.abort()
     }
   }, [fetchLiveStatus, fetchArchivedRuns, pollInterval])
 

@@ -280,6 +280,8 @@ function AgentCard({
         <div className="mt-2">
           <button
             onClick={() => setExpanded(prev => !prev)}
+            onKeyDown={e => { if (e.key === 'Escape' && expanded) { setExpanded(false); e.stopPropagation() } }}
+            aria-expanded={expanded}
             className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors"
           >
             {expanded

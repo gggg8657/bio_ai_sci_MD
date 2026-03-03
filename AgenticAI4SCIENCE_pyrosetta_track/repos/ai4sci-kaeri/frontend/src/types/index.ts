@@ -70,6 +70,7 @@ export interface Candidate {
   failReason?: string
   runId?: string
   source?: 'live' | 'historical'
+  pdb_path?: string
 }
 
 // QC Gate Types

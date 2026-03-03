@@ -14,6 +14,7 @@ import { MoleculeViewer } from './components/MoleculeViewer'
 import { useState, useCallback } from 'react'
 import type { TimelineEvent, VisualizationImage } from './types'
 import { usePipelineStatus } from './hooks/usePipelineStatus'
+import { PipelineProvider } from './contexts/PipelineContext'
 import { useExperiment } from './hooks/useExperiment'
 import { PIPELINE_STEPS, AGENTS, CANDIDATES, QC_GATES, CONVERGENCE_DATA, CURRENT_ITERATION, TOTAL_ITERATIONS } from './data/mockData'
 import './index.css'
@@ -36,9 +37,15 @@ function App() {
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<Set<string>>(new Set())
 
   const handleView3D = useCallback((candidateId: string) => {
-    // Parse candidateId to construct correct PDB file path
-    // candidateId format: "iter01_cand001" → "iter_01/cand_001.pdb"
-    //                     "baseline_SST14" → "baseline_refined.pdb"
+    // Check if candidate has a pdb_path from the backend (works for both live and archived runs)
+    const allCands = [...live.candidates, ...live.historicalCandidates]
+    const cand = allCands.find(c => c.id === candidateId)
+    if (cand?.pdb_path) {
+      setViewerPdb({ url: `/api/structures/${cand.pdb_path}`, id: candidateId })
+      return
+    }
+
+    // Fallback: construct path from candidateId pattern (legacy runs without pdb_path)
     const base = 'pyrosetta_flow/sst14_agentic_mutdock'
     let pdbUrl: string
 
@@ -54,7 +61,7 @@ function App() {
     }
 
     setViewerPdb({ url: pdbUrl, id: candidateId })
-  }, [])
+  }, [live.candidates, live.historicalCandidates])
 
   // Use live data when connected, fallback to mock
   const steps = isLive ? live.steps : PIPELINE_STEPS
@@ -79,6 +86,7 @@ function App() {
     : '—'
 
   return (
+    <PipelineProvider value={live}>
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* ── Header ── */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
@@ -276,6 +284,7 @@ function App() {
         />
       )}
     </div>
+    </PipelineProvider>
   )
 }
 
@@ -409,7 +418,7 @@ function RunSelector({
   isViewingArchive,
   onSwitch,
 }: {
-  runs: { run_id: string; started_at: string; iteration: number; total_iterations: number; n_candidates: number; best_ddg: number | null }[]
+  runs: { run_id: string; started_at: string; iteration: number; total_iterations: number; n_candidates: number; best_ddg: number | null; label?: string; llm_model?: string }[]
   currentRunId: string | null
   isViewingArchive: boolean
   onSwitch: (runId: string | null) => void
@@ -453,7 +462,12 @@ function RunSelector({
               >
                 <div className="flex justify-between items-center">
                   <span className="font-mono font-medium">{run.run_id}</span>
-                  {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
+                  <span className="flex items-center gap-1">
+                    {run.run_id.includes('4paper') && (
+                      <span className="bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded px-1 py-0.5 text-[9px] font-semibold">4paper</span>
+                    )}
+                    {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
+                  </span>
                 </div>
                 <div className="flex gap-3 mt-0.5 text-[10px] text-slate-500">
                   <span>iter {run.iteration}/{run.total_iterations}</span>
