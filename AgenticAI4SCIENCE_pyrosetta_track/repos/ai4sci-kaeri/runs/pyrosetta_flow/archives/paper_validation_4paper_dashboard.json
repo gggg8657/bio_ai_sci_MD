@@ -1,0 +1,238 @@
+{
+  "run_id": "paper_validation_4paper",
+  "label": "(4paper)",
+  "started_at": "2026-03-03T09:00:00+00:00",
+  "updated_at": "2026-03-03T12:00:00+00:00",
+  "iteration": 1,
+  "total_iterations": 1,
+  "llm_model": "PyRosetta FlexPepDock (filtered best-of-10)",
+  "target": "SSTR2",
+  "reference": "SST-14 native + literature analogs (paper candidates)",
+  "steps": [
+    {
+      "id": "step06",
+      "label": "FlexPepDock",
+      "shortLabel": "Dock",
+      "status": "completed"
+    }
+  ],
+  "agents": [],
+  "rosetta_substeps": [],
+  "timeline": [],
+  "historical_candidates": [],
+  "qc_gates": [],
+  "convergence": [],
+  "live_apis": {
+    "esmfold": "not_used",
+    "molmim": "not_used"
+  },
+  "molecules": [],
+  "visualization_images": [],
+  "baseline": {
+    "sequence": "AGCKNFFWKTFTSC"
+  },
+  "candidates": [
+    {
+      "id": "NOV-01_YSCKNFFWKTFTSN",
+      "sequence": "YSCKNFFWKTFTSN",
+      "ddG": -43.5218,
+      "totalScore": -472.9252,
+      "clashScore": 0.0,
+      "finalScore": 43.5218,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/NOV-01_YSCKNFFWKTFTSN.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 5,
+        "all_clean_ddG": [
+          -43.52,
+          -40.94,
+          -39.4,
+          -38.23,
+          -30.6
+        ],
+        "best_source": "v2"
+      },
+      "rank": 1
+    },
+    {
+      "id": "NOV-02_AGCKNDFWKTFGSE",
+      "sequence": "AGCKNDFWKTFGSE",
+      "ddG": -43.2816,
+      "totalScore": -467.7106,
+      "clashScore": 0.0,
+      "finalScore": 43.2816,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/NOV-02_AGCKNDFWKTFGSE.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 6,
+        "all_clean_ddG": [
+          -43.28,
+          -41.99,
+          -41.64,
+          -37.3,
+          -33.4,
+          -30.5
+        ],
+        "best_source": "v4"
+      },
+      "rank": 2
+    },
+    {
+      "id": "LIT-03_APCKNFFWKTFSSC",
+      "sequence": "APCKNFFWKTFSSC",
+      "ddG": -42.3616,
+      "totalScore": -459.9914,
+      "clashScore": 0.0,
+      "finalScore": 42.3616,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/LIT-03_APCKNFFWKTFSSC.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 6,
+        "all_clean_ddG": [
+          -42.36,
+          -41.39,
+          -39.68,
+          -38.63,
+          -10.78,
+          -9.39
+        ],
+        "best_source": "v3"
+      },
+      "rank": 3
+    },
+    {
+      "id": "LIT-02_FCCKNFFWKTCTSC",
+      "sequence": "FCCKNFFWKTCTSC",
+      "ddG": -42.3492,
+      "totalScore": -448.2354,
+      "clashScore": 0.0,
+      "finalScore": 42.3492,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/LIT-02_FCCKNFFWKTCTSC.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 3,
+        "all_clean_ddG": [
+          -42.35,
+          -39.13,
+          -26.21
+        ],
+        "best_source": "v5"
+      },
+      "rank": 4
+    },
+    {
+      "id": "SAN-02_AGCKNFFWATFTSC",
+      "sequence": "AGCKNFFWATFTSC",
+      "ddG": -40.701,
+      "totalScore": -383.7404,
+      "clashScore": 4.0,
+      "finalScore": 40.701,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/SAN-02_AGCKNFFWATFTSC.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 5,
+        "all_clean_ddG": [
+          -40.7,
+          -32.85,
+          -30.03,
+          -20.32,
+          -17.44
+        ],
+        "best_source": "v3"
+      },
+      "rank": 5
+    },
+    {
+      "id": "SAN-01_AGCKNFFAKTFTSC",
+      "sequence": "AGCKNFFAKTFTSC",
+      "ddG": -38.3408,
+      "totalScore": 0,
+      "clashScore": 0,
+      "finalScore": 38.3408,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/SAN-01_AGCKNFFAKTFTSC.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 6,
+        "all_clean_ddG": [
+          -38.34,
+          -33.68,
+          -30.87,
+          -29.91,
+          -28.7,
+          -24.51
+        ],
+        "best_source": "4p_t0"
+      },
+      "rank": 6
+    },
+    {
+      "id": "LIT-01_AGCKNFFWKTFTSC",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": -36.713,
+      "totalScore": 0,
+      "clashScore": 0,
+      "finalScore": 36.713,
+      "result": "PASS",
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/LIT-01_AGCKNFFWKTFTSC.pdb",
+      "protocol": {
+        "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+        "n_total_trials": 6,
+        "n_clean_trials": 5,
+        "all_clean_ddG": [
+          -36.71,
+          -36.71,
+          -35.69,
+          -34.0,
+          -29.66
+        ],
+        "best_source": "4p_t0"
+      },
+      "rank": 7
+    }
+  ],
+  "best_candidate": {
+    "id": "NOV-01_YSCKNFFWKTFTSN",
+    "sequence": "YSCKNFFWKTFTSN",
+    "ddG": -43.5218,
+    "totalScore": -472.9252,
+    "clashScore": 0.0,
+    "finalScore": 43.5218,
+    "result": "PASS",
+    "failReason": "",
+    "pdb_path": "pyrosetta_flow/archives/paper_validation_4paper/NOV-01_YSCKNFFWKTFTSN.pdb",
+    "protocol": {
+      "method": "filtered-best-of-6 (|ddG| ≤ 60, ddG < 0)",
+      "n_total_trials": 6,
+      "n_clean_trials": 5,
+      "all_clean_ddG": [
+        -43.52,
+        -40.94,
+        -39.4,
+        -38.23,
+        -30.6
+      ],
+      "best_source": "v2"
+    },
+    "rank": 1
+  },
+  "completed": true
+}

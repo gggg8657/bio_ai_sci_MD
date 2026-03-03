@@ -41,7 +41,8 @@
       "clashScore": 544.3,
       "finalScore": 13.682,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_analogs_sim/analog1_AGCKYEFWKTVTSC.pdb"
     },
     {
       "rank": 3,
@@ -52,7 +53,8 @@
       "clashScore": 565.3,
       "finalScore": 6.173,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_analogs_sim/native_AGCKNFFWKTFTSC.pdb"
     },
     {
       "rank": 4,
@@ -63,7 +65,8 @@
       "clashScore": 564.0,
       "finalScore": 4.955,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_analogs_sim/analog4_AGCKHFFWHTFTSC.pdb"
     },
     {
       "rank": 5,
@@ -74,7 +77,8 @@
       "clashScore": 665.0,
       "finalScore": 2.589,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_analogs_sim/analog5_YGCKNFFWKTFTST.pdb"
     },
     {
       "rank": 6,

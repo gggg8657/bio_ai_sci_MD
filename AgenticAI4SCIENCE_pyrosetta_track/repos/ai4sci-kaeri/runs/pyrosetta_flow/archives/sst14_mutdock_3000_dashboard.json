@@ -928,7 +928,8 @@
       "clashScore": 0.0,
       "finalScore": 50.579,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand006.pdb"
     },
     {
       "rank": 2,
@@ -939,7 +940,8 @@
       "clashScore": 0.0,
       "finalScore": 34.593,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand003.pdb"
     },
     {
       "rank": 3,
@@ -950,7 +952,8 @@
       "clashScore": 0.0,
       "finalScore": 34.434,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter01_cand005.pdb"
     },
     {
       "rank": 4,
@@ -961,7 +964,8 @@
       "clashScore": 2.0,
       "finalScore": 15.389,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter01_cand007.pdb"
     },
     {
       "rank": 5,
@@ -983,7 +987,8 @@
       "clashScore": 2.0,
       "finalScore": -8.321,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand007.pdb"
     },
     {
       "rank": 7,
@@ -994,7 +999,8 @@
       "clashScore": 6.0,
       "finalScore": -13.364,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter01_cand006.pdb"
     },
     {
       "rank": 8,
@@ -1016,7 +1022,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: NAN occurred in H-bonding calculations!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc line: 1553\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc:1553\n[ ERROR ] UtilityExitException\nERROR: NAN occurred in H-bonding calculations! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: NAN occurred in H-bonding calculations!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc line: 1553\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc:1553\n[ ERROR ] UtilityExitException\nERROR: NAN occurred in H-bonding calculations! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter01_cand001.pdb"
     },
     {
       "rank": 10,
@@ -1027,7 +1034,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter01_cand003.pdb"
     },
     {
       "rank": 11,
@@ -1049,7 +1057,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand002.pdb"
     },
     {
       "rank": 13,
@@ -1060,7 +1069,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_004.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_004.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand004.pdb"
     },
     {
       "rank": 14,
@@ -1071,7 +1081,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand001.pdb"
     },
     {
       "rank": 15,
@@ -1104,7 +1115,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/pose/Pose.cc line: 957\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/pose/Pose.cc:957\n[ ERROR ] UtilityExitException\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/pose/Pose.cc line: 957\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/pose/Pose.cc:957\n[ ERROR ] UtilityExitException\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter02_cand005.pdb"
     },
     {
       "rank": 18,
@@ -1115,7 +1127,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand002.pdb"
     },
     {
       "rank": 19,
@@ -1137,7 +1150,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand005.pdb"
     },
     {
       "rank": 21,
@@ -1148,7 +1162,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand003.pdb"
     },
     {
       "rank": 22,
@@ -1159,7 +1174,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_008.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_008.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand008.pdb"
     },
     {
       "rank": 23,
@@ -1170,7 +1186,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand001.pdb"
     },
     {
       "rank": 24,
@@ -1181,7 +1198,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_3000/iter03_cand007.pdb"
     }
   ],
   "historical_candidates": [

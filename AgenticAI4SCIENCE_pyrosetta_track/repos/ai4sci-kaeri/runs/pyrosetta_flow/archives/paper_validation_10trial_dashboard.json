@@ -41,7 +41,8 @@
       "clashScore": 0.0,
       "finalScore": 43.776,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_10trial/LIT-01_AGCKNFFWKTFTSC.pdb"
     },
     {
       "rank": 3,
@@ -63,7 +64,8 @@
       "clashScore": 0.0,
       "finalScore": 41.4672,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/paper_validation_10trial/NOV-02_AGCKNDFWKTFGSE.pdb"
     },
     {
       "rank": 5,

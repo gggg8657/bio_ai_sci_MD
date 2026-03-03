@@ -363,7 +363,8 @@
       "clashScore": 0.0,
       "finalScore": 41.243,
       "result": "REF",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_9999/baseline_SST14.pdb"
     },
     {
       "rank": 2,
@@ -374,7 +375,8 @@
       "clashScore": 0.0,
       "finalScore": 40.547,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_9999/iter01_cand002.pdb"
     },
     {
       "rank": 3,

@@ -390,7 +390,8 @@
       "clashScore": 0.0,
       "finalScore": 43.149,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_5000/iter01_cand004.pdb"
     },
     {
       "rank": 2,
@@ -401,7 +402,8 @@
       "clashScore": 0.0,
       "finalScore": 41.555,
       "result": "REF",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_5000/baseline_SST14.pdb"
     },
     {
       "rank": 3,
@@ -412,7 +414,8 @@
       "clashScore": 2.0,
       "finalScore": 20.22,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_5000/iter01_cand002.pdb"
     },
     {
       "rank": 4,
@@ -423,7 +426,8 @@
       "clashScore": 4.0,
       "finalScore": 5.847,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_5000/iter01_cand003.pdb"
     },
     {
       "rank": 5,
@@ -434,7 +438,8 @@
       "clashScore": 5.0,
       "finalScore": -32.21,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_5000/iter01_cand001.pdb"
     }
   ],
   "historical_candidates": [

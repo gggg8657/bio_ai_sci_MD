@@ -2467,7 +2467,8 @@
       "clashScore": 6.0,
       "finalScore": 86.443,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand002.pdb"
     },
     {
       "rank": 2,
@@ -2478,7 +2479,8 @@
       "clashScore": 5.0,
       "finalScore": 47.053,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand002.pdb"
     },
     {
       "rank": 3,
@@ -2489,7 +2491,8 @@
       "clashScore": 0.0,
       "finalScore": 46.3,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand008.pdb"
     },
     {
       "rank": 4,
@@ -2566,7 +2569,8 @@
       "clashScore": 0.0,
       "finalScore": 41.033,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand006.pdb"
     },
     {
       "rank": 11,
@@ -2588,7 +2592,8 @@
       "clashScore": 0.0,
       "finalScore": 40.397,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand002.pdb"
     },
     {
       "rank": 13,
@@ -2599,7 +2604,8 @@
       "clashScore": 3.0,
       "finalScore": 40.206,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand004.pdb"
     },
     {
       "rank": 14,
@@ -2610,7 +2616,8 @@
       "clashScore": 0.0,
       "finalScore": 39.971,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand001.pdb"
     },
     {
       "rank": 15,
@@ -2621,7 +2628,8 @@
       "clashScore": 0.0,
       "finalScore": 39.445,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand003.pdb"
     },
     {
       "rank": 16,
@@ -2665,7 +2673,8 @@
       "clashScore": 0.0,
       "finalScore": 38.328,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand007.pdb"
     },
     {
       "rank": 20,
@@ -2687,7 +2696,8 @@
       "clashScore": 2.0,
       "finalScore": 37.123,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand005.pdb"
     },
     {
       "rank": 22,
@@ -2720,7 +2730,8 @@
       "clashScore": 2.0,
       "finalScore": 36.31,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter10_cand002.pdb"
     },
     {
       "rank": 25,
@@ -2742,7 +2753,8 @@
       "clashScore": 1.0,
       "finalScore": 35.41,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand006.pdb"
     },
     {
       "rank": 27,
@@ -2764,7 +2776,8 @@
       "clashScore": 3.0,
       "finalScore": 34.881,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter09_cand003.pdb"
     },
     {
       "rank": 29,
@@ -2786,7 +2799,8 @@
       "clashScore": 0.0,
       "finalScore": 33.692,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand001.pdb"
     },
     {
       "rank": 31,
@@ -2808,7 +2822,8 @@
       "clashScore": 1.0,
       "finalScore": 32.868,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand005.pdb"
     },
     {
       "rank": 33,
@@ -2830,7 +2845,8 @@
       "clashScore": 0.0,
       "finalScore": 32.335,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand008.pdb"
     },
     {
       "rank": 35,
@@ -2841,7 +2857,8 @@
       "clashScore": 2.0,
       "finalScore": 32.237,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand007.pdb"
     },
     {
       "rank": 36,
@@ -2852,7 +2869,8 @@
       "clashScore": 8.0,
       "finalScore": 32.204,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter03_cand008.pdb"
     },
     {
       "rank": 37,
@@ -2863,7 +2881,8 @@
       "clashScore": 1.0,
       "finalScore": 32.199,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand004.pdb"
     },
     {
       "rank": 38,
@@ -2874,7 +2893,8 @@
       "clashScore": 0.0,
       "finalScore": 31.645,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand008.pdb"
     },
     {
       "rank": 39,
@@ -2885,7 +2905,8 @@
       "clashScore": 0.0,
       "finalScore": 31.634,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter02_cand003.pdb"
     },
     {
       "rank": 40,
@@ -2896,7 +2917,8 @@
       "clashScore": 0.0,
       "finalScore": 31.467,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter09_cand008.pdb"
     },
     {
       "rank": 41,
@@ -2907,7 +2929,8 @@
       "clashScore": 0.0,
       "finalScore": 29.722,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter03_cand005.pdb"
     },
     {
       "rank": 42,
@@ -2918,7 +2941,8 @@
       "clashScore": 8.0,
       "finalScore": 29.272,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter09_cand001.pdb"
     },
     {
       "rank": 43,
@@ -2940,7 +2964,8 @@
       "clashScore": 6.0,
       "finalScore": 27.726,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter01_cand002.pdb"
     },
     {
       "rank": 45,
@@ -2973,7 +2998,8 @@
       "clashScore": 0.0,
       "finalScore": 23.79,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand007.pdb"
     },
     {
       "rank": 48,
@@ -2984,7 +3010,8 @@
       "clashScore": 2.0,
       "finalScore": 23.627,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand001.pdb"
     },
     {
       "rank": 49,
@@ -2995,7 +3022,8 @@
       "clashScore": 0.0,
       "finalScore": 21.752,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter01_cand005.pdb"
     },
     {
       "rank": 50,
@@ -3006,7 +3034,8 @@
       "clashScore": 0.0,
       "finalScore": 20.055,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand006.pdb"
     },
     {
       "rank": 51,
@@ -3028,7 +3057,8 @@
       "clashScore": 0.0,
       "finalScore": 18.678,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand004.pdb"
     },
     {
       "rank": 53,
@@ -3039,7 +3069,8 @@
       "clashScore": 2.0,
       "finalScore": 18.532,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand003.pdb"
     },
     {
       "rank": 54,
@@ -3050,7 +3081,8 @@
       "clashScore": 6.0,
       "finalScore": 18.488,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter09_cand006.pdb"
     },
     {
       "rank": 55,
@@ -3061,7 +3093,8 @@
       "clashScore": 0.0,
       "finalScore": 18.394,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand008.pdb"
     },
     {
       "rank": 56,
@@ -3072,7 +3105,8 @@
       "clashScore": 1.0,
       "finalScore": 17.391,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter03_cand006.pdb"
     },
     {
       "rank": 57,
@@ -3083,7 +3117,8 @@
       "clashScore": 7.0,
       "finalScore": 15.806,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter09_cand007.pdb"
     },
     {
       "rank": 58,
@@ -3094,7 +3129,8 @@
       "clashScore": 0.0,
       "finalScore": 14.823,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand005.pdb"
     },
     {
       "rank": 59,
@@ -3105,7 +3141,8 @@
       "clashScore": 4.0,
       "finalScore": 10.787,
       "result": "PASS",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter06_cand006.pdb"
     },
     {
       "rank": 60,
@@ -3138,7 +3175,8 @@
       "clashScore": 0.0,
       "finalScore": 3.305,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand007.pdb"
     },
     {
       "rank": 63,
@@ -3149,7 +3187,8 @@
       "clashScore": 2.0,
       "finalScore": -0.151,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand001.pdb"
     },
     {
       "rank": 64,
@@ -3193,7 +3232,8 @@
       "clashScore": 3.0,
       "finalScore": -12.176,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand002.pdb"
     },
     {
       "rank": 68,
@@ -3215,7 +3255,8 @@
       "clashScore": 2.0,
       "finalScore": -30.643,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter04_cand008.pdb"
     },
     {
       "rank": 70,
@@ -3226,7 +3267,8 @@
       "clashScore": 11.0,
       "finalScore": -54.922,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter02_cand008.pdb"
     },
     {
       "rank": 71,
@@ -3248,7 +3290,8 @@
       "clashScore": 1.0,
       "finalScore": -66.86,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand004.pdb"
     },
     {
       "rank": 73,
@@ -3259,7 +3302,8 @@
       "clashScore": 7.0,
       "finalScore": -67.638,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand002.pdb"
     },
     {
       "rank": 74,
@@ -3270,7 +3314,8 @@
       "clashScore": 7.0,
       "finalScore": -84.985,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter08_cand003.pdb"
     },
     {
       "rank": 75,
@@ -3292,7 +3337,8 @@
       "clashScore": 12.0,
       "finalScore": -278.856,
       "result": "REF",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/baseline_SST14.pdb"
     },
     {
       "rank": 77,
@@ -3303,7 +3349,8 @@
       "clashScore": 8.0,
       "finalScore": -294.732,
       "result": "FAIL",
-      "failReason": ""
+      "failReason": "",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter01_cand001.pdb"
     },
     {
       "rank": 78,
@@ -3325,7 +3372,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKYDFWKTITSC\n  Mutated pos 5: N -> Y (TYR)\n  Mutated pos 6: F -> D (ASP)\n  Mutated pos 11: F -> I (ILE)\nApplied 3 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 63.24\n/tmp/tmp652p7pn3: line 3: 22061 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKYDFWKTITSC\n  Mutated pos 5: N -> Y (TYR)\n  Mutated pos 6: F -> D (ASP)\n  Mutated pos 11: F -> I (ILE)\nApplied 3 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 63.24\n/tmp/tmp652p7pn3: line 3: 22061 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTITSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter05_cand001.pdb"
     },
     {
       "rank": 80,
@@ -3336,7 +3384,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: GGCKNFFWKTFSSC\n  Mutated pos 1: A -> G (GLY)\n  Mutated pos 12: T -> S (SER)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.14\n/tmp/tmpz8yzyvxu: line 3: 22719 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: GGCKNFFWKTFSSC\n  Mutated pos 1: A -> G (GLY)\n  Mutated pos 12: T -> S (SER)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.14\n/tmp/tmpz8yzyvxu: line 3: 22719 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence GGCKNFFWKTFSSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter07_cand007.pdb"
     },
     {
       "rank": 81,
@@ -3347,7 +3396,8 @@
       "clashScore": 999.0,
       "finalScore": -999.0,
       "result": "FAIL",
-      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKYDFWKTVTSC\n  Mutated pos 5: N -> Y (TYR)\n  Mutated pos 6: F -> D (ASP)\n  Mutated pos 11: F -> V (VAL)\nApplied 3 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 57.34\n/tmp/tmp3uae2310: line 3: 23724 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1"
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKYDFWKTVTSC\n  Mutated pos 5: N -> Y (TYR)\n  Mutated pos 6: F -> D (ASP)\n  Mutated pos 11: F -> V (VAL)\nApplied 3 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 57.34\n/tmp/tmp3uae2310: line 3: 23724 Segmentation fault      (core dumped) python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1\n\nERROR conda.cli.main_run:execute(127): `conda run python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1` failed. (See above for error) :: cmd=conda run -n bio-tools python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKYDFWKTVTSC --peptide-chain 1",
+      "pdb_path": "pyrosetta_flow/archives/sst14_mutdock_6000/iter10_cand003.pdb"
     }
   ],
   "historical_candidates": [
