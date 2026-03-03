@@ -16,6 +16,7 @@ Usage:
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sys
@@ -62,7 +63,7 @@ def _read_status() -> dict:
     mtime = STATUS_FILE.stat().st_mtime
     with _cache_lock:
         if mtime == _cache_mtime and _cache:
-            return _cache
+            return copy.deepcopy(_cache)
 
     try:
         raw = STATUS_FILE.read_text(encoding="utf-8")
@@ -70,7 +71,7 @@ def _read_status() -> dict:
         with _cache_lock:
             _cache = data
             _cache_mtime = mtime
-        return data
+        return copy.deepcopy(data)
     except (json.JSONDecodeError, OSError) as exc:
         return {"error": str(exc), "connected": False}
 
@@ -459,8 +460,13 @@ def _serve_pdb(rel_path: str) -> tuple[bytes, str] | None:
     # Try runs/ first, then data/
     for base in (base_runs, base_data):
         file_path = (base / rel_path).resolve()
-        # Security: only serve .pdb files within allowed directories
-        if not str(file_path).startswith(str(base.resolve())):
+        # Security: ensure path stays within allowed directory (C1 fix)
+        try:
+            file_path.relative_to(base.resolve())
+        except ValueError:
+            continue
+        # Block symlinks that could escape the allowed directory
+        if file_path.is_symlink():
             continue
         if not file_path.suffix.lower() == ".pdb":
             continue
@@ -691,8 +697,14 @@ class StatusHandler(BaseHTTPRequestHandler):
         import mimetypes
         base = Path(__file__).parent.parent / "runs"
         file_path = (base / rel_path).resolve()
-        # Security: ensure path is within runs/
-        if not str(file_path).startswith(str(base.resolve())):
+        # Security: ensure path stays within runs/ (C1 fix)
+        try:
+            file_path.relative_to(base.resolve())
+        except ValueError:
+            self.send_error(403, "Forbidden")
+            return
+        # Block symlinks that could escape the allowed directory
+        if file_path.is_symlink():
             self.send_error(403, "Forbidden")
             return
         if not file_path.exists() or not file_path.is_file():

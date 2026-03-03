@@ -17,6 +17,7 @@ Usage in run_pipeline_live.py:
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import shutil
@@ -112,12 +113,22 @@ class StatusEmitter:
         self.flush()
 
     def flush(self) -> None:
-        """Write current state to the status file."""
+        """Write current state to the status file (atomic + locked).
+
+        Uses fcntl.flock() to prevent concurrent write corruption from
+        parallel pipeline workers (C5 fix).
+        """
         self._state["updated_at"] = datetime.now(timezone.utc).isoformat()
-        self._file.write_text(
-            json.dumps(self._state, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        content = json.dumps(self._state, ensure_ascii=False, indent=2)
+        tmp_path = self._file.with_suffix(".tmp")
+        lock_path = self._file.with_suffix(".lock")
+        with open(lock_path, "w") as lock_fd:
+            fcntl.flock(lock_fd.fileno(), fcntl.LOCK_EX)
+            try:
+                tmp_path.write_text(content, encoding="utf-8")
+                tmp_path.rename(self._file)
+            finally:
+                fcntl.flock(lock_fd.fileno(), fcntl.LOCK_UN)
 
     # ── Step updates ──────────────────────────────────────────────────────
 

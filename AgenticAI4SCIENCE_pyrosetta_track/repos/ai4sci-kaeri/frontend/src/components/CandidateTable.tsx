@@ -649,9 +649,14 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                 {onView3D && (
                   <td className="px-3 py-2 text-center">
                     <button
-                      onClick={() => onView3D(c.id)}
-                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-slate-800 border border-slate-700 hover:border-cyan-500/50 hover:bg-cyan-500/10 text-slate-400 hover:text-cyan-300 transition-all"
-                      title={`View 3D structure: ${c.id}`}
+                      onClick={() => !archiveRunId && onView3D(c.id)}
+                      disabled={!!archiveRunId}
+                      className={`inline-flex items-center justify-center w-7 h-7 rounded-md border transition-all ${
+                        archiveRunId
+                          ? 'bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed'
+                          : 'bg-slate-800 border-slate-700 hover:border-cyan-500/50 hover:bg-cyan-500/10 text-slate-400 hover:text-cyan-300'
+                      }`}
+                      title={archiveRunId ? 'PDB not available for archived runs' : `View 3D structure: ${c.id}`}
                     >
                       <Box className="w-3.5 h-3.5" />
                     </button>

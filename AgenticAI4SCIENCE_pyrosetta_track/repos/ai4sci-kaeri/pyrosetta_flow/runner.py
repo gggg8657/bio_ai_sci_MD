@@ -77,7 +77,13 @@ def _run_script(
         cmd = ["conda", "run", "-n", conda_env, "python", str(script_path), *args]
     else:
         cmd = [sys.executable, str(script_path), *args]
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
+    try:
+        proc = subprocess.run(
+            cmd, cwd=str(cwd), capture_output=True, text=True, check=False,
+            timeout=300,  # C3: prevent infinite hangs
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"Script timed out after 300s: {script_path.name}")
     if proc.returncode != 0:
         stderr = (proc.stderr or "").strip()
         stdout = (proc.stdout or "").strip()
@@ -85,7 +91,16 @@ def _run_script(
         cmd_str = " ".join(cmd)
         raise RuntimeError(f"Script failed: {script_path.name} :: {details} :: cmd={cmd_str}")
     lines = (proc.stdout or "").strip().splitlines()
-    return json.loads(lines[-1]) if lines else {}
+    if not lines:
+        return {}
+    # C4: protect JSON parsing from malformed stdout
+    try:
+        return json.loads(lines[-1])
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise RuntimeError(
+            f"Failed to parse JSON output from {script_path.name}: {exc}"
+            f"\nstdout last line: {lines[-1][:200]}"
+        )
 
 
 def _read_pipeline_config(repo_root: Path) -> Dict[str, Any]:
