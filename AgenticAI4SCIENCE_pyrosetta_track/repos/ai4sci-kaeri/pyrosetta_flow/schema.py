@@ -27,6 +27,13 @@ class FlowConfig:
     planner_mode: str = "pyrosetta_only"  # default | pyrosetta_only
     max_parallel_workers: int = 4  # Max parallel FlexPepDock processes
     llm_model_override: str | None = None  # CLI/env override for LLM model name
+    script_timeout: int = 300  # Subprocess timeout in seconds
+    n_baseline_trials: int = 3  # Best-of-N baseline refinement trials
+    convergence_window_size: int = 3  # ConvergenceDetector window
+    convergence_significance: float = 0.05  # Mann-Whitney U significance level
+    bandit_n_focus: int = 3  # Thompson sampling focus positions
+    max_dedup_trials: int = 50  # Max trials before accepting duplicate
+    max_random_mutations: int = 3  # Max simultaneous random mutations per candidate
 
 
 @dataclass

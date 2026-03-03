@@ -69,6 +69,7 @@ def _run_script(
     args: List[str],
     conda_env: str,
     cwd: Path,
+    timeout: int = 300,
 ) -> Dict[str, Any]:
     env_python = _resolve_conda_python(conda_env)
     if env_python:
@@ -80,10 +81,10 @@ def _run_script(
     try:
         proc = subprocess.run(
             cmd, cwd=str(cwd), capture_output=True, text=True, check=False,
-            timeout=300,  # C3: prevent infinite hangs
+            timeout=timeout,  # C3: prevent infinite hangs
         )
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"Script timed out after 300s: {script_path.name}")
+        raise RuntimeError(f"Script timed out after {timeout}s: {script_path.name}")
     if proc.returncode != 0:
         stderr = (proc.stderr or "").strip()
         stdout = (proc.stdout or "").strip()
@@ -173,6 +174,7 @@ def _emit_candidates(
     emitter: StatusEmitter,
     candidates: List[CandidateResult],
     ddg_threshold: float = -5.0,
+    flow_dir: Path | None = None,
 ) -> None:
     emitter.set_candidates(
         [
@@ -190,6 +192,8 @@ def _emit_candidates(
                     "FAIL"
                 ),
                 "failReason": c.fail_reason if c.fail_reason else "",
+                **({"pdb_path": str(flow_dir / f"iter_{c.iteration:02d}" / f"cand_{int(c.candidate_id.split('cand')[1]):03d}.pdb")}
+                   if flow_dir and "cand" in c.candidate_id else {}),
             }
             for idx, c in enumerate(sorted(candidates, key=lambda x: x.ddg))
         ]
@@ -228,7 +232,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
     t_baseline = emitter.start_step("step06")
     t_prepare0 = emitter.start_rosetta_substep("step06_prepare")
-    n_baseline_trials = 3
+    n_baseline_trials = config.n_baseline_trials
     emitter.append_timeline_event(0, "rosetta.prepare", "running", f"Preparing baseline ({n_baseline_trials} trials, best-of)")
     baseline_out = flow_dir / "baseline_refined.pdb"
     baseline: Dict[str, Any] = {}
@@ -248,6 +252,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 ],
                 config.conda_env,
                 repo_root,
+                timeout=config.script_timeout,
             )
             trial_ddg = float(trial_result.get("ddg", 999.0))
             print(f"  [baseline] trial {trial_idx + 1}/{n_baseline_trials}: ddG={trial_ddg:.3f} total={float(trial_result.get('total_score', 0)):.3f}", file=sys.stderr)
@@ -303,11 +308,14 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
     bandit_guidance: Dict[str, Any] = {}
     if prior_records:
         try:
-            bandit_guidance = get_bandit_guidance(prior_records, n_focus=3)
+            bandit_guidance = get_bandit_guidance(prior_records, n_focus=config.bandit_n_focus)
             print(f"  [bandit] Thompson sampling focus: {bandit_guidance.get('focus_positions', [])}", file=sys.stderr)
         except Exception as exc:
             print(f"  [bandit] Initialization failed (non-fatal): {exc}", file=sys.stderr)
-    convergence_detector = ConvergenceDetector(window_size=3, significance_level=0.05)
+    convergence_detector = ConvergenceDetector(
+        window_size=config.convergence_window_size,
+        significance_level=config.convergence_significance,
+    )
 
     for iteration in range(1, config.max_iterations + 1):
         emitter.set_iteration(iteration)
@@ -377,17 +385,18 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
             for idx in range(1, config.n_candidates + 1):
                 mutant = None
-                for trial in range(50):
+                max_trials = config.max_dedup_trials
+                for trial in range(max_trials):
                     # Escalate mutation count on repeated dedup failures
                     force_n_mutations = None
-                    if trial >= 30:
-                        force_n_mutations = min(len(config.design_positions), 4)
-                    elif trial >= 20:
-                        force_n_mutations = 3
-                    elif trial >= 10:
+                    if trial >= max_trials * 3 // 5:
+                        force_n_mutations = min(len(config.design_positions), config.max_random_mutations + 1)
+                    elif trial >= max_trials * 2 // 5:
+                        force_n_mutations = config.max_random_mutations
+                    elif trial >= max_trials // 5:
                         force_n_mutations = 2
 
-                    if idx <= n_guided and guidance.get("focus_positions") and trial < 20:
+                    if idx <= n_guided and guidance.get("focus_positions") and trial < max_trials * 2 // 5:
                         proposal = generate_guided_mutant(
                             config.original_sequence,
                             config.design_positions,
@@ -467,6 +476,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                         ],
                         config.conda_env,
                         repo_root,
+                        timeout=config.script_timeout,
                     )
                     return CandidateResult(
                         iteration=iteration,
@@ -513,7 +523,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                         )
 
                     # Stream completed candidate to UI immediately
-                    _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max)
+                    _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max, flow_dir=flow_dir)
 
             emitter.complete_rosetta_substep("step06_refine", t_refine)
             if iteration_failures:
@@ -603,7 +613,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 c.selected = True
                 selected.append(c)
 
-        _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max)
+        _emit_candidates(emitter, candidates, ddg_threshold=config.rosetta_ddg_max, flow_dir=flow_dir)
 
         # -- Convergence detection --
         if selected:

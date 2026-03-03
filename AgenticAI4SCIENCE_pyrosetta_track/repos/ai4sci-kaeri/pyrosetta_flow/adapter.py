@@ -30,18 +30,22 @@ def validate_config(config: FlowConfig) -> None:
         raise ValueError("design_positions must not be empty")
 
 
+MAX_RANDOM_MUTATIONS = 3
+
+
 def generate_random_mutant(
     original_seq: str,
     design_positions: List[int],
     rng: random.Random,
     n_mutations: int | None = None,
+    max_random_mutations: int = MAX_RANDOM_MUTATIONS,
 ) -> str:
     seq = list(original_seq)
     valid_positions = [p for p in design_positions if 1 <= p <= len(seq)]
     if not valid_positions:
         return original_seq
     if n_mutations is None:
-        n_mutations = rng.randint(1, max(1, min(3, len(valid_positions))))
+        n_mutations = rng.randint(1, max(1, min(max_random_mutations, len(valid_positions))))
     mutate_positions = rng.sample(valid_positions, k=min(n_mutations, len(valid_positions)))
     for pos in mutate_positions:
         idx = pos - 1
@@ -75,8 +79,8 @@ def generate_guided_mutant(
         # guidance가 비어있으면 random fallback
         return generate_random_mutant(original_seq, design_positions, rng)
 
-    # 1~3개 focus position 선택
-    n_mut = rng.randint(1, max(1, min(3, len(valid_focus))))
+    # 1~MAX_RANDOM_MUTATIONS개 focus position 선택
+    n_mut = rng.randint(1, max(1, min(MAX_RANDOM_MUTATIONS, len(valid_focus))))
     chosen = rng.sample(valid_focus, k=min(n_mut, len(valid_focus)))
 
     for pos in chosen:

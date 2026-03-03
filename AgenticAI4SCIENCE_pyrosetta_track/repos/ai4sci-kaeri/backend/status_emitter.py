@@ -381,9 +381,29 @@ class StatusEmitter:
             pass
 
     def _save_archive(self) -> None:
-        """Save current completed run to archive directory."""
+        """Save current completed run to archive directory, including PDB files."""
         run_id = self._state.get("run_id", "unknown")
         self._archive_dir.mkdir(parents=True, exist_ok=True)
+
+        # Copy PDB files referenced by candidates into archive subdirectory
+        pdb_archive_dir = self._archive_dir / run_id
+        candidates = self._state.get("candidates", [])
+        for c in candidates:
+            pdb_path = c.get("pdb_path")
+            if not pdb_path:
+                continue
+            src = Path(pdb_path)
+            if not src.is_absolute():
+                src = Path(self._file).parent.parent / pdb_path
+            if src.exists() and src.is_file():
+                dest_dir = pdb_archive_dir / src.parent.name
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                dest = dest_dir / src.name
+                if not dest.exists():
+                    shutil.copy2(src, dest)
+                # Update candidate to use archive-relative path
+                c["pdb_path"] = str(Path("archives") / run_id / src.parent.name / src.name)
+
         archive_path = self._archive_dir / f"{run_id}_dashboard.json"
         archive_path.write_text(
             json.dumps(self._state, ensure_ascii=False, indent=2),

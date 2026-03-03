@@ -257,7 +257,7 @@ def _compute_sar_pssm() -> dict:
 
 def _run_math_validation_sync(body: dict) -> dict:
     """Run selective math validation (synchronous worker)."""
-    from backend.validation import validate_batch
+    from backend.validation_facade import validate_batch
     sequences = body.get("candidate_sequences", [])
     top_k = body.get("top_k", 3)  # Default capped to 3 due to high ddG noise
     if not isinstance(sequences, list) or not sequences:
@@ -510,7 +510,7 @@ class StatusHandler(BaseHTTPRequestHandler):
         elif self.path == "/api/validation/results":
             self._send_json(_get_last_validation_results())
         elif self.path == "/api/validation/criteria":
-            from backend.unified_validation import get_criteria_registry
+            from backend.validation_facade import get_criteria_registry
             self._send_json(get_criteria_registry())
         # --- Experiment control endpoints (Task #3 UI) ---
         elif self.path == "/api/experiment/config":
@@ -572,7 +572,7 @@ class StatusHandler(BaseHTTPRequestHandler):
             body = self.rfile.read(content_length)
             try:
                 data = json.loads(body)
-                from backend.unified_validation import validate_unified
+                from backend.validation_facade import validate_unified
                 result = validate_unified(
                     sequences=data.get("sequences", []),
                     criteria=data.get("criteria"),
