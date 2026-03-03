@@ -21,7 +21,8 @@ import './index.css'
 function App() {
   const live = usePipelineStatus(2000)
   const experiment = useExperiment(3000)
-  const isLive = live.connected && live.steps.length > 0
+  const isArchive = !!live.viewingArchive
+  const isLive = live.connected && (live.steps.length > 0 || isArchive)
   const currentRunFailed = isLive && (
     live.steps.some(step => step.status === 'failed') ||
     live.timeline.some(event => event.status === 'failed')
@@ -231,7 +232,7 @@ function App() {
         {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
           <AgentMonitor agents={agents} iteration={iteration} executionMode={executionMode} />
-          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} onSelectionChange={setSelectedCandidateIds} />
+          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} onSelectionChange={setSelectedCandidateIds} archiveRunId={live.viewingArchive} />
         </div>
 
         {/* Row 2.5: Unified Validation (preset + custom criteria) */}

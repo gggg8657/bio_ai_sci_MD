@@ -313,9 +313,10 @@ interface CandidateTableProps {
   historicalCandidates?: Candidate[]
   onView3D?: (candidateId: string) => void
   onSelectionChange?: (selectedIds: Set<string>) => void
+  archiveRunId?: string | null
 }
 
-export function CandidateTable({ candidates, historicalCandidates = [], onView3D, onSelectionChange }: CandidateTableProps) {
+export function CandidateTable({ candidates, historicalCandidates = [], onView3D, onSelectionChange, archiveRunId }: CandidateTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [filter, setFilter] = useState<'all' | 'PASS' | 'FAIL' | 'REF'>('all')
@@ -414,7 +415,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       const res = await fetch('/api/validate/selected', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ candidate_ids: ids }),
+        body: JSON.stringify({ candidate_ids: ids, ...(archiveRunId ? { run_id: archiveRunId } : {}) }),
       })
       if (res.ok) {
         const data = await res.json()
@@ -436,7 +437,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       setValidating(false)
       setSelectedIds(new Set())
     }
-  }, [selectedIds])
+  }, [selectedIds, archiveRunId])
 
   const sorted = useMemo(() => {
     const filtered = filter === 'all' ? candidates : candidates.filter(c => c.result === filter)

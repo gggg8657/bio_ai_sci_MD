@@ -109,14 +109,23 @@ VALIDATION_DIR = Path(os.environ.get(
 ))
 
 
-def _validate_candidates(candidate_ids: list[str]) -> dict:
+def _validate_candidates(candidate_ids: list[str], run_id: str | None = None) -> dict:
     """Run rule-based pharmacological validation on selected candidates.
 
-    Reads current pipeline status to get candidate data, applies QC rules,
-    and saves results to the validation directory.
+    Reads pipeline status (live or archived) to get candidate data, applies
+    QC rules, and saves results to the validation directory.
     """
-    status = _read_status()
-    all_candidates = status.get("candidates", [])
+    # If run_id specified, read from archived dashboard; otherwise live status
+    if run_id:
+        archive_path = ARCHIVE_DIR / f"{run_id}_dashboard.json"
+        if archive_path.exists():
+            data = json.loads(archive_path.read_text(encoding="utf-8"))
+            all_candidates = data.get("candidates", [])
+        else:
+            all_candidates = []
+    else:
+        status = _read_status()
+        all_candidates = status.get("candidates", [])
     cand_map = {c["id"]: c for c in all_candidates}
 
     results = []
@@ -536,10 +545,11 @@ class StatusHandler(BaseHTTPRequestHandler):
             try:
                 data = json.loads(body)
                 ids = data.get("candidate_ids", [])
+                run_id = data.get("run_id")  # optional: archive run_id
                 if not isinstance(ids, list) or not ids:
                     self.send_error(400, "candidate_ids must be a non-empty array")
                     return
-                result = _validate_candidates(ids)
+                result = _validate_candidates(ids, run_id=run_id)
                 self._send_json(result)
             except (json.JSONDecodeError, OSError) as exc:
                 self.send_error(400, str(exc))
