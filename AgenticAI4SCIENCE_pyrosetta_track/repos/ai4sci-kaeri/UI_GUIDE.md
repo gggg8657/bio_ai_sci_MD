@@ -1,7 +1,9 @@
 # PyRosetta Flow Web UI 운영 가이드
 
 > **AI-Scientist: SSTR2 Peptide Binder Design Pipeline**
-> Agentic Multi-Step Optimization Monitor v0.2
+> Agentic Multi-Step Optimization Monitor v0.3
+>
+> **최종 업데이트: 2026-03-03**
 
 ---
 
@@ -12,10 +14,11 @@
 3. [설치 방법](#3-설치-방법)
 4. [실행 방법](#4-실행-방법)
 5. [UI 사용법](#5-ui-사용법)
-6. [API 엔드포인트 설명](#6-api-엔드포인트-설명)
-7. [CLI 직접 실행법](#7-cli-직접-실행법)
-8. [결과 파일 구조](#8-결과-파일-구조)
-9. [트러블슈팅](#9-트러블슈팅)
+6. [신규 기능 가이드](#6-신규-기능-가이드)
+7. [API 엔드포인트 설명](#7-api-엔드포인트-설명)
+8. [CLI 직접 실행법](#8-cli-직접-실행법)
+9. [결과 파일 구조](#9-결과-파일-구조)
+10. [트러블슈팅](#10-트러블슈팅)
 
 ---
 
@@ -31,16 +34,22 @@ PyRosetta Flow Web UI는 SSTR2(Somatostatin Receptor Type 2) 펩타이드 바인
 |  http://localhost:5173                                 |
 |  +---------------------------------------------------+|
 |  |            React Frontend (Vite)                   ||
-|  |  App.tsx -> RunControlPanel                        ||
-|  |             PipelineStatus                         ||
-|  |             AgentMonitor                           ||
-|  |             CandidateTable                         ||
-|  |             QCGateChart / ConvergenceGraph         ||
-|  |             LoopTimeline / VisualizationPanel      ||
+|  |  App.tsx -> ExperimentControl (모드/파라미터 선택)    ||
+|  |             PipelineStatus (7-column 진행 바)       ||
+|  |             AgentFlowDiagram (에이전트 흐름도)        ||
+|  |             AgentMonitor (에이전트 상태 모니터)       ||
+|  |             MoleculeViewer (Mol* 3D 뷰어)           ||
+|  |             CandidateTable (후보 테이블 + 선택)      ||
+|  |             ValidationPanel (통합 검증 패널)         ||
+|  |             PharmacologyPanel (약리학 속성 패널)      ||
+|  |             QCGateChart / ConvergenceGraph          ||
+|  |             LoopTimeline / VisualizationPanel       ||
 |  +--------|------------------------------------------+||
 |           | GET /api/status  (2초 폴링)                 |
-|           | POST /api/run/start                        |
-|           | POST /api/run/stop                         |
+|           | POST /api/experiment/run                   |
+|           | POST /api/validate/unified                 |
+|           | POST /api/pharmacology/batch               |
+|           | GET  /api/structures/{path}                |
 +-----------|-------------------------------------------+
             | Vite proxy (/api -> :8787)
             v
@@ -49,15 +58,20 @@ PyRosetta Flow Web UI는 SSTR2(Somatostatin Receptor Type 2) 펩타이드 바인
 |          http://localhost:8787                         |
 |  +---------------------------------------------------+|
 |  | api_server.py                                      ||
-|  |   GET  /api/health       -> 헬스체크                 ||
-|  |   GET  /api/status       -> 상태 JSON 반환           ||
-|  |   GET  /api/run/status   -> 프로세스 상태             ||
-|  |   POST /api/run/start    -> 파이프라인 시작            ||
-|  |   POST /api/run/stop     -> 파이프라인 중지            ||
-|  |   GET  /api/images/...   -> 결과 이미지 서빙           ||
+|  |   GET  /api/health              -> 헬스체크          ||
+|  |   GET  /api/status              -> 상태 JSON 반환    ||
+|  |   POST /api/experiment/run      -> 파이프라인 시작    ||
+|  |   POST /api/experiment/stop     -> 파이프라인 중지    ||
+|  |   GET  /api/structures/{path}   -> PDB 파일 서빙     ||
+|  |   POST /api/validate/unified    -> 통합 검증 실행     ||
+|  |   GET  /api/validation/criteria -> 검증 기준 목록     ||
+|  |   POST /api/pharmacology/batch  -> 약리학 계산        ||
+|  |   GET  /api/admet/{seq}         -> ADMET 분석        ||
+|  |   GET  /api/analysis/*          -> 통계 분석 API      ||
 |  +--------|---------|--------------------------------+||
 |           |         |                                  |
-|     읽기  |         | subprocess                       |
+|     읽기  |   pharmacology.py / unified_validation.py   |
+|           |   admet.py / analysis.py / sar_analysis.py  |
 |           v         v                                  |
 +-------------------------------------------------------+
 |  /tmp/ag_pipeline_status.json   (상태 공유 파일)          |
@@ -72,10 +86,11 @@ PyRosetta Flow Web UI는 SSTR2(Somatostatin Receptor Type 2) 펩타이드 바인
 |  |    scripts/run_pyrosetta_flow.py                   ||
 |  |      -> pyrosetta_flow/runner.py                   ||
 |  |         -> FlexPepDock (conda run -n bio-tools)    ||
-|  |         -> Planner Agent (LLM)                     ||
-|  |         -> QC Ranker Agent (Code)                  ||
-|  |         -> Critic Agent (LLM)                      ||
-|  |         -> Reporter Agent (LLM)                    ||
+|  |         -> Planner Agent (Qwen 3 8B via Ollama)    ||
+|  |         -> QC Ranker Agent (Code, 규칙 기반)        ||
+|  |         -> Diversity Manager (FoldMason lDDT)      ||
+|  |         -> Critic Agent (Qwen 3 8B)                ||
+|  |         -> Reporter Agent (Qwen 3 8B)              ||
 |  |                                                    ||
 |  |  [NIM API 모드]                                     ||
 |  |    run_pipeline_live.py                            ||
@@ -126,7 +141,7 @@ pip install pyyaml
 
 ### LLM 서버 (Ollama)
 
-파이프라인의 Planner, Critic, Reporter 에이전트가 LLM을 사용한다. 기본 설정은 Ollama + `gemma3:1b` 모델이다.
+파이프라인의 Planner, Critic, Reporter 에이전트가 LLM을 사용한다. 기본 설정은 Ollama + `qwen3:8b` 모델이다 (`gemma3:1b`로 폴백 가능).
 
 ```
 - Ollama 기본 URL: http://localhost:11434
@@ -277,19 +292,23 @@ Web UI는 상단에서 하단 순서로 다음과 같이 구성되어 있다:
 +------------------------------------------------------------------+
 | Header: 타이틀 / LLM 모델명 / API 상태 뱃지 / Live/Mock 상태       |
 +------------------------------------------------------------------+
-| Run Control Panel: 파라미터 설정 + Start/Stop 버튼                  |
+| Experiment Control: 모드 선택(Full/PyRosetta) + 파라미터 + Start    |
 +------------------------------------------------------------------+
-| Iteration Loop 설명                                                |
+| Pipeline Status: 7-column 파이프라인 진행 상태 (서브스텝 포함)       |
 +------------------------------------------------------------------+
-| Pipeline Status: 파이프라인 단계별 진행 상태                         |
+| Agent Flow Diagram: 에이전트 간 데이터 흐름 시각화                   |
 +------------------------------------------------------------------+
 | Loop Timeline: 반복별 이벤트 타임라인 (PyRosetta 모드 전용)          |
 +------------------------------------------------------------------+
-| Visualization Panel: 구조 렌더링 이미지                              |
+| 3D Molecule Viewer (Mol*): 후보별 PDB 구조 인터랙티브 3D 렌더링     |
 +------------------------------------------------------------------+
-| Agent Monitor | Candidate Table                                    |
+| Agent Monitor  |  Candidate Table (선택 체크박스 포함)               |
 +------------------------------------------------------------------+
-| QC Gate Chart | Convergence Graph                                  |
+| Validation Panel: 프리셋/커스텀 기준 선택 → 통합 검증 → 상세 보기    |
++------------------------------------------------------------------+
+| Pharmacology Panel: 13가지 약리학적 속성 계산 결과                   |
++------------------------------------------------------------------+
+| QC Gate Chart  |  Convergence Graph                                 |
 +------------------------------------------------------------------+
 | Risk Matrix                                                        |
 +------------------------------------------------------------------+
@@ -370,15 +389,16 @@ PyRosetta Flow 모드 선택 시 추가 파라미터(Candidates/Iter, Objective,
 
 #### 5.3.2 Agent Monitor (에이전트 모니터)
 
-왼쪽 사이드바에 5개 에이전트의 실시간 상태가 표시된다:
+왼쪽 사이드바에 6개 에이전트의 실시간 상태가 표시된다:
 
-| 에이전트 | 유형 | 역할 |
-|---------|------|------|
-| **Planner** | LLM | 각 반복의 가설 및 전략 생성 |
-| **QC & Ranker** | Code | 후보 품질 검증 및 순위 매기기 |
-| **DiversityMgr** | Code | 후보 다양성 관리 |
-| **Critic** | LLM | 결과 분석 및 다음 반복을 위한 개선 제안 |
-| **Reporter** | LLM | 결과 보고서(rank_table.csv, summary.md) 작성 |
+| 에이전트 | 유형 | 모델/도구 | 역할 |
+|---------|------|----------|------|
+| **Planner** | LLM | Qwen 3 8B (Ollama) | 각 반복의 가설 및 전략 JSON 생성 |
+| **Builder** | Code | NIM API + PyRosetta | 도구 레지스트리에서 변이·도킹·스코어링 실행 |
+| **QC & Ranker** | Code | 다중 게이트 점수 필터 | 후보 품질 검증 및 가중 순위 매기기 |
+| **DiversityMgr** | Code | FoldMason lDDT 클러스터링 | 후보 다양성 관리 (서열 동일성 폴백) |
+| **Critic** | LLM | Qwen 3 8B | 실패 분석 + 파라미터 변경 제안 |
+| **Reporter** | LLM | Qwen 3 8B + PyMOL | 결과 보고서(rank_table.csv, summary.md, .pml) 작성 |
 
 각 에이전트 카드에는 다음이 표시된다:
 - 상태 표시등 (idle/active/error)
@@ -392,17 +412,19 @@ PyRosetta Flow 모드 선택 시 추가 파라미터(Candidates/Iter, Objective,
 
 | 컬럼 | 설명 |
 |------|------|
+| ☐ | 체크박스 (Validation/Pharmacology 패널에서 사용할 후보 선택) |
 | rank | 순위 (ddG 기준 정렬) |
 | id | 후보 ID (예: `iter01_cand001`) |
 | sequence | 변이 펩타이드 서열 (14-aa) |
-| pLDDT | 예측 구조 품질 점수 |
-| dockScore | 도킹 점수 |
-| ddG | 결합 자유에너지 변화 (음수가 좋음) |
-| lDDT | 구조 유사도 |
+| ddG | 결합 자유에너지 변화 (음수가 좋음, REU) |
+| totalScore | Rosetta 전체 에너지 점수 |
+| clashScore | 원자 충돌 점수 |
 | finalScore | 최종 종합 점수 |
-| result | PASS/FAIL (QC 게이트 통과 여부) |
+| result | PASS/FAIL/REF (QC 게이트 통과 여부) |
 
-파이프라인 실행이 실패한 경우 이전 실행의 히스토리 데이터가 자동으로 표시된다 (황색 배너와 함께).
+- 페이지 상단의 **전체 선택** 체크박스로 현재 페이지 후보를 일괄 선택할 수 있다.
+- 선택된 후보는 하단의 Validation Panel과 Pharmacology Panel에서 자동으로 사용된다.
+- 파이프라인 실행이 실패한 경우 이전 실행의 히스토리 데이터가 자동으로 표시된다 (황색 배너와 함께).
 
 #### 5.3.4 QC Gate Chart (품질 게이트 차트)
 
@@ -454,11 +476,137 @@ PyRosetta Flow 모드에서만 표시되며, 각 반복의 세부 이벤트를 �
 
 ---
 
-## 6. API 엔드포인트 설명
+## 6. 신규 기능 가이드
+
+### 6.1 Mol* 3D 분자 뷰어 (`MoleculeViewer`)
+
+대시보드에서 후보 펩타이드의 PDB 구조를 인터랙티브 3D로 탐색할 수 있다. 외부 PyMOL 설치 없이 브라우저 내장 Mol* (molstar) 엔진을 사용한다.
+
+**기능:**
+- 후보 드롭다운에서 PDB 선택 시 자동 로드 (URL: `GET /api/structures/{path}`)
+- **View Mode 전환 버튼** (4가지):
+  | 모드 | 설명 | Mol* 프리셋 |
+  |------|------|------------|
+  | Complex | 기본 다색 표현 (수용체 + 펩타이드) | `polymer-and-ligand` |
+  | Backbone | 카툰 리본 표현 | `polymer-cartoon` |
+  | Contacts | 단백질-핵산 상호작용 강조 | `protein-and-nucleic` |
+  | Electrostatics | 분자 표면 (전하 분포) | `molecular-surface` |
+
+- 마우스 조작: 회전(좌클릭 드래그), 줌(스크롤), 이동(우클릭 드래그)
+
+**PDB 서빙 경로:**
+
+```
+GET /api/structures/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb
+```
+
+`runs/` 디렉터리 하위의 PDB 파일을 CORS 헤더와 함께 서빙한다.
+
+### 6.2 통합 검증 패널 (`ValidationPanel`)
+
+후보 펩타이드의 약리학적·방사성의약품·통계적 기준을 통합 검증하는 패널이다.
+
+#### 6.2.1 프리셋 선택
+
+| 프리셋 | 설명 | 포함 기준 수 |
+|--------|------|-------------|
+| **PRRT 방사성의약품** | 177Lu-표지 펩타이드 치료제 기준 | 11개 |
+| **일반 펩타이드** | 범용 펩타이드 의약품 기준 | 8개 |
+| **Custom** | 사용자 직접 선택 | 자유 선택 |
+
+#### 6.2.2 검증 기준 목록 (17개)
+
+| ID | 기준 | 그룹 | 기본 임계값 |
+|----|------|------|------------|
+| `gravy` | GRAVY (소수성 평균) | 약리학 | -2.0 ~ 1.5 |
+| `boman_index` | Boman Index (단백질 상호작용 잠재력) | 약리학 | ≤ 2.48 |
+| `instability_index` | 불안정성 지수 | 약리학 | ≤ 40 |
+| `isoelectric_point` | 등전점 (pI) | 약리학 | 4.0 ~ 10.0 |
+| `molar_extinction` | 몰 흡광계수 ε₂₈₀ | 약리학 | ≥ 100 |
+| `aliphatic_index` | 지방족 지수 | 약리학 | ≥ 30 |
+| `hydrophobic_moment` | 소수성 모멘트 μH | 약리학 | 0.1 ~ 0.8 |
+| `wimley_white` | Wimley-White 막 이행 자유에너지 | 약리학 | ≤ 5.0 |
+| `n_end_rule` | N-말단 규칙 (생체내 반감기) | 약리학 | stabilizing |
+| `protease_sites` | 프로테아제 절단 부위 수 | 약리학 | ≤ 3 |
+| `net_charge_ph74` | pH 7.4 순전하 | 방사성의약품 | -2 ~ +3 |
+| `renal_risk` | 신장 독성 위험도 | 방사성의약품 | ≤ 3.0 |
+| `metal_coordination` | 금속 배위 잔기 수 | 방사성의약품 | ≥ 1 |
+| `blosum62_similarity` | BLOSUM62 유사도 점수 | 통계 | ≥ 50 |
+| `ddg_threshold` | ddG 임계값 | 통계 | ≤ -5.0 |
+| `clash_score` | Clash 점수 | 통계 | ≤ 10 |
+| `total_score` | 총 Rosetta 점수 | 통계 | ≤ -100 |
+
+#### 6.2.3 사용 절차
+
+1. Candidate Table에서 검증 대상 후보를 체크박스로 선택한다.
+2. Validation Panel에서 프리셋을 선택하거나 커스텀으로 기준을 개별 체크한다.
+3. **Run Validation** 버튼을 클릭한다.
+4. 결과에 **Verdict 뱃지**가 표시된다:
+   - **PASS** (녹색): 통과율 ≥ 80%
+   - **CAUTION** (노란색): 통과율 60~80%
+   - **FAIL** (빨간색): 통과율 < 60%
+5. **상세 보기** 버튼 클릭 시 모달에서 각 기준별 실제 값, 임계값, 통과/실패 여부, 설명을 확인할 수 있다.
+
+### 6.3 약리학 패널 (`PharmacologyPanel`)
+
+13가지 문헌 기반 약리학적 속성을 계산하여 시각적으로 보여주는 패널이다. 서열 정보만으로 순수 Python 연산(외부 API 불필요)을 수행한다.
+
+**13개 계산 항목:**
+
+| # | 속성 | 문헌 참조 | 설명 |
+|---|------|----------|------|
+| 1 | GRAVY | Kyte-Doolittle (1982) | 잔기별 소수성 평균 |
+| 2 | Boman Index | Boman (2003) | 단백질 결합 잠재력 |
+| 3 | Instability Index | Guruprasad (1990) | DIWV 기반 안정성 예측 |
+| 4 | Aliphatic Index | Ikai (1980) | 열안정성 지표 |
+| 5 | Isoelectric Point (pI) | Henderson-Hasselbalch | 순전하=0 pH |
+| 6 | Molar Extinction (ε₂₈₀) | Pace (1995) | UV 흡광계수 |
+| 7 | N-end Rule | Varshavsky (1996) | 생체내 반감기 예측 |
+| 8 | Hydrophobic Moment (μH) | Eisenberg (1982) | 양친매성 지수 |
+| 9 | Wimley-White | Wimley-White (1996) | 막 이행 자유에너지 |
+| 10 | Charge vs pH | Henderson-Hasselbalch | pH별 순전하 프로파일 |
+| 11 | Protease Sites | MEROPS rules | 주요 프로테아제 절단부위 |
+| 12 | BLOSUM62 Similarity | Henikoff (1992) | 참조 서열 대비 유사도 |
+| 13 | Metal Coordination | Rulísek (1998) | 금속 배위 잔기 분석 |
+
+**사용법:** Candidate Table에서 후보를 선택하면 자동으로 `POST /api/pharmacology/batch`를 호출하여 결과가 카드 형태로 표시된다.
+
+### 6.4 Agent Flow Diagram (`AgentFlowDiagram`)
+
+6개 에이전트 간의 데이터 흐름을 시각적 다이어그램으로 표현한다. 현재 활성 에이전트가 하이라이트되며, 각 에이전트의 상태(idle/active/error)가 색상으로 표시된다.
+
+```
+Planner → Builder → QC Ranker → Diversity Mgr → Critic → Reporter
+   ↑                                               |
+   +------------------ 다음 반복 ←------------------+
+```
+
+- 에이전트 카드 클릭 시 최근 리포트(가설, 전략, 제안 변경사항 등) 팝업 표시
+- Pipeline substep 상태에 기반하여 자동 상태 매핑
+
+### 6.5 Experiment Control (`ExperimentControl`)
+
+기존 Run Control Panel을 대체하는 실험 제어 패널이다.
+
+**실행 모드:**
+
+| 모드 | 설명 |
+|------|------|
+| **Full Pipeline** | NIM API + PyRosetta 전체 파이프라인 (NVIDIA API 키 필요) |
+| **PyRosetta Only** | PyRosetta FlexPepDock 전용 에이전트 루프 (로컬 실행) |
+
+**제어 기능:**
+- 반복 횟수, 후보 수, LLM 모델/프로바이더, 시드, 목적 함수 모드 설정
+- Start/Stop 버튼 (프로세스 PID 표시)
+- 실행 중 실시간 프로세스 상태 표시
+
+---
+
+## 7. API 엔드포인트 설명
 
 Backend API Server는 `http://localhost:8787`에서 동작하며 다음 엔드포인트를 제공한다.
 
-### 6.1 GET /api/health
+### 7.1 GET /api/health
 
 서버 상태 확인용 헬스체크 엔드포인트.
 
@@ -475,7 +623,7 @@ curl http://localhost:8787/api/health
 }
 ```
 
-### 6.2 GET /api/status
+### 7.2 GET /api/status
 
 파이프라인 전체 상태를 반환한다. Frontend가 2초 간격으로 폴링하는 핵심 엔드포인트이다.
 
@@ -547,7 +695,7 @@ curl http://localhost:8787/api/status
 }
 ```
 
-### 6.3 GET /api/run/status
+### 7.3 GET /api/run/status
 
 파이프라인 프로세스의 OS 레벨 상태를 반환한다.
 
@@ -574,7 +722,7 @@ curl http://localhost:8787/api/run/status
 }
 ```
 
-### 6.4 POST /api/run/start
+### 7.4 POST /api/run/start
 
 파이프라인 프로세스를 시작한다.
 
@@ -631,7 +779,7 @@ curl -X POST http://localhost:8787/api/run/start \
 }
 ```
 
-### 6.5 POST /api/run/stop
+### 7.5 POST /api/run/stop
 
 현재 실행 중인 파이프라인 프로세스를 중지한다. 먼저 SIGTERM을 보내고, 10초 내에 종료되지 않으면 SIGKILL을 보낸다.
 
@@ -655,7 +803,7 @@ curl -X POST http://localhost:8787/api/run/stop
 }
 ```
 
-### 6.6 GET /api/images/{path}
+### 7.6 GET /api/images/{path}
 
 `runs/` 디렉터리 하위의 이미지 파일을 서빙한다. 보안상 `runs/` 디렉터리 바깥 경로에 대한 접근은 403으로 차단된다.
 
@@ -664,13 +812,187 @@ curl -X POST http://localhost:8787/api/run/stop
 curl http://localhost:8787/api/images/pyrosetta_flow/sst14_agentic_mutdock/iter_01/07_viz/render.png
 ```
 
+### 7.7 GET /api/structures/{path}
+
+`runs/` 디렉터리 하위의 PDB 파일을 서빙한다. Mol* 3D 뷰어에서 사용한다.
+
+**요청:**
+```bash
+curl http://localhost:8787/api/structures/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb
+```
+
+**응답:** PDB 파일 바이너리 (`Content-Type: chemical/x-pdb`, CORS 허용)
+
+### 7.8 POST /api/validate/unified
+
+통합 검증을 실행한다. 선택된 기준에 대해 후보 서열을 평가한다.
+
+**요청:**
+```bash
+curl -X POST http://localhost:8787/api/validate/unified \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sequences": ["AGCKVFFWKTFHSC", "AGCKNFFWKTFTSC"],
+    "criteria": ["gravy", "boman_index", "instability_index", "net_charge_ph74"],
+    "thresholds": {},
+    "reference": "AGCKNFFWKTFTSC"
+  }'
+```
+
+**응답:**
+```json
+{
+  "validated_at": "2026-03-03T12:00:00+00:00",
+  "criteria_used": ["gravy", "boman_index", "instability_index", "net_charge_ph74"],
+  "n_candidates": 2,
+  "results": [
+    {
+      "sequence": "AGCKVFFWKTFHSC",
+      "verdict": "PASS",
+      "pass_rate": 1.0,
+      "n_passed": 4,
+      "n_failed": 0,
+      "n_skipped": 0,
+      "n_total": 4,
+      "checks": [
+        {
+          "id": "gravy",
+          "label": "GRAVY (Grand Average of Hydropathicity)",
+          "group": "pharmacological",
+          "value": -0.45,
+          "passed": true,
+          "threshold": {"min": -2.0, "max": 1.5},
+          "detail": "-0.45 is within [-2.0, 1.5]"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### 7.9 GET /api/validation/criteria
+
+검증 기준 레지스트리와 프리셋 목록을 반환한다. Frontend에서 체크박스 UI를 구성할 때 사용한다.
+
+**요청:**
+```bash
+curl http://localhost:8787/api/validation/criteria
+```
+
+**응답:**
+```json
+{
+  "criteria": {
+    "gravy": {
+      "label": "GRAVY",
+      "group": "pharmacological",
+      "description": "Grand Average of Hydropathicity (Kyte-Doolittle, 1982)",
+      "default_enabled": true,
+      "threshold": {"min": -2.0, "max": 1.5},
+      "unit": "kcal/mol"
+    }
+  },
+  "presets": {
+    "prrt_radiopharmaceutical": {
+      "label": "PRRT 방사성의약품",
+      "description": "177Lu-표지 펩타이드 치료제 기준",
+      "criteria": ["gravy", "boman_index", "instability_index", ...]
+    }
+  }
+}
+```
+
+### 7.10 POST /api/pharmacology/batch
+
+여러 서열에 대해 13가지 약리학적 속성을 일괄 계산한다.
+
+**요청:**
+```bash
+curl -X POST http://localhost:8787/api/pharmacology/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sequences": ["AGCKVFFWKTFHSC"],
+    "reference": "AGCKNFFWKTFTSC"
+  }'
+```
+
+**응답:**
+```json
+{
+  "results": [
+    {
+      "sequence": "AGCKVFFWKTFHSC",
+      "pharmacology": {
+        "gravy": -0.45,
+        "boman_index": 1.23,
+        "instability_index": 28.5,
+        "aliphatic_index": 65.0,
+        "isoelectric_point": 8.12,
+        "molar_extinction": {"reduced": 5500, "oxidized": 5625},
+        "n_end_rule": {"residue": "A", "half_life": "4.4 hr", "stability": "stabilizing"},
+        "hydrophobic_moment": 0.42,
+        "wimley_white": 2.3,
+        "charge_ph_profile": [{"pH": 7.4, "charge": 0.5}],
+        "protease_sites": [{"protease": "Trypsin", "position": 4, "site": "K-V"}],
+        "blosum62": {"score": 85, "identity": 0.93, "similarity": 0.95},
+        "metal_coordination": {"sites": [{"residue": "H", "position": 12}], "total": 1}
+      }
+    }
+  ]
+}
+```
+
+### 7.11 GET /api/admet/{sequence}
+
+단일 서열에 대한 ADMET(흡수·분포·대사·배설·독성) 분석을 반환한다.
+
+**요청:**
+```bash
+curl http://localhost:8787/api/admet/AGCKVFFWKTFHSC
+```
+
+**응답:**
+```json
+{
+  "sequence": "AGCKVFFWKTFHSC",
+  "admet": {
+    "mw": 1571.85,
+    "net_charge_ph74": 1.0,
+    "n_hbd": 12,
+    "n_hba": 8,
+    "hydrophobicity": -0.45,
+    "druglikeness_score": 7
+  },
+  "nephrotox": {
+    "cationic_residues": 2,
+    "renal_risk_score": 1.5,
+    "risk_level": "Low"
+  }
+}
+```
+
+### 7.12 분석 API (GET /api/analysis/*)
+
+통계적 분석 결과를 반환하는 엔드포인트 그룹이다.
+
+| 엔드포인트 | 설명 |
+|-----------|------|
+| `GET /api/analysis/convergence` | 반복별 ddG 수렴 데이터 |
+| `GET /api/analysis/rank-stability` | 순위 안정성 분석 |
+| `GET /api/analysis/gate-distribution` | QC 게이트 분포 |
+| `GET /api/analysis/candidate-evidence` | 후보별 근거 데이터 |
+| `GET /api/analysis/cross-run-variance` | 실행 간 분산 분석 |
+| `GET /api/analysis/summary` | 종합 분석 요약 |
+| `GET /api/analysis/sar-pssm` | SAR PSSM(위치별 치환 점수 행렬) |
+| `POST /api/analysis/refresh` | 분석 데이터 새로고침 |
+
 ---
 
-## 7. CLI 직접 실행법
+## 8. CLI 직접 실행법
 
 Web UI 없이 커맨드라인에서 직접 파이프라인을 실행할 수 있다.
 
-### 7.1 PyRosetta Flow (권장)
+### 8.1 PyRosetta Flow (권장)
 
 ```bash
 cd AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri
@@ -706,7 +1028,7 @@ python scripts/run_pyrosetta_flow.py \
 | `--rosetta-clash-max` | 10 | clash 게이트 임계값 |
 | `--planner-mode` | pyrosetta-only | 플래너 프롬프트 모드 (default/pyrosetta-only) |
 
-### 7.2 NIM API Pipeline
+### 8.2 NIM API Pipeline
 
 ```bash
 cd AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri
@@ -720,7 +1042,7 @@ python run_pipeline_live.py \
   --llm-model gemma3:1b
 ```
 
-### 7.3 CLI 실행 중 Web UI로 모니터링
+### 8.3 CLI 실행 중 Web UI로 모니터링
 
 CLI로 실행하더라도 `/tmp/ag_pipeline_status.json`에 상태가 기록되므로, API Server와 Frontend를 별도로 실행하면 Web UI에서 실시간 모니터링이 가능하다.
 
@@ -739,11 +1061,11 @@ python scripts/run_pyrosetta_flow.py --input data/fold_test1_model_0.pdb --max-i
 
 ---
 
-## 8. 결과 파일 구조
+## 9. 결과 파일 구조
 
 파이프라인 실행 결과는 `runs/` 디렉터리 하위에 저장된다.
 
-### 8.1 PyRosetta Flow 결과 디렉터리
+### 9.1 PyRosetta Flow 결과 디렉터리
 
 ```
 runs/pyrosetta_flow/
@@ -777,7 +1099,7 @@ runs/pyrosetta_flow/
        +-- ...                         # 추가 반복 결과
 ```
 
-### 8.2 주요 결과 파일 상세
+### 9.2 주요 결과 파일 상세
 
 #### pyrosetta_flow_artifacts.json
 
@@ -822,7 +1144,7 @@ rank,backbone_id,seq_id,candidate_id,sequence,plddt_mean,plddt_interface,dock_sc
 {"record_type":"candidate","status":"success","run_id":"sst14_mutdock_1000","iteration":1,"candidate_id":"iter01_cand001","sequence":"AGCKVFFWKTFHSC","ddg":-18.376,"clash":1.0,"selected":true,"ts":"2026-02-25T06:35:00+00:00"}
 ```
 
-### 8.3 NIM API Pipeline 결과
+### 9.3 NIM API Pipeline 결과
 
 NIM API 모드의 결과는 더 많은 중간 산출물을 포함한다:
 
@@ -842,9 +1164,9 @@ runs/{run_id}/
 
 ---
 
-## 9. 트러블슈팅
+## 10. 트러블슈팅
 
-### 9.1 Frontend가 Backend에 연결되지 않는 경우
+### 10.1 Frontend가 Backend에 연결되지 않는 경우
 
 **증상:** 대시보드에 Mock 뱃지만 표시되고 Live로 전환되지 않음.
 
@@ -873,7 +1195,7 @@ runs/{run_id}/
    lsof -i :5173
    ```
 
-### 9.2 파이프라인 시작 후 상태가 갱신되지 않는 경우
+### 10.2 파이프라인 시작 후 상태가 갱신되지 않는 경우
 
 **증상:** Start Run 후 PID는 표시되지만 대시보드가 Live로 전환되지 않음.
 
@@ -892,7 +1214,7 @@ runs/{run_id}/
    curl http://localhost:8787/api/run/status
    ```
 
-### 9.3 "already_running" 오류
+### 10.3 "already_running" 오류
 
 **증상:** Start Run 클릭 시 `Start failed: already_running` 메시지.
 
@@ -907,7 +1229,7 @@ curl -X POST http://localhost:8787/api/run/stop
 python backend/api_server.py
 ```
 
-### 9.4 Ollama 연결 실패
+### 10.4 Ollama 연결 실패
 
 **증상:** 파이프라인 실행 중 LLM 에이전트가 응답하지 않음. 로그에 `Ollama API error` 출력.
 
@@ -927,7 +1249,7 @@ python backend/api_server.py
    ```
 4. LLM 없이 실행하려면 Provider를 `none`으로 설정한다 (Web UI 또는 `pipeline_config.yaml`에서 `provider: "none"`).
 
-### 9.5 conda 환경 관련 오류
+### 10.5 conda 환경 관련 오류
 
 **증상:** PyRosetta Flow 실행 시 `Script failed: flexpep_dock.py` 오류.
 
@@ -945,7 +1267,7 @@ python backend/api_server.py
    which conda
    ```
 
-### 9.6 상태 파일 권한 문제
+### 10.6 상태 파일 권한 문제
 
 **증상:** `Permission denied` 오류로 파이프라인 시작 실패.
 
@@ -959,7 +1281,7 @@ chmod 666 /tmp/ag_pipeline_status.json
 PIPELINE_STATUS_FILE=$HOME/pipeline_status.json python backend/api_server.py
 ```
 
-### 9.7 Frontend 빌드 오류
+### 10.7 Frontend 빌드 오류
 
 **증상:** `npm run dev` 실행 시 의존성 오류.
 
@@ -975,7 +1297,7 @@ npm install
 node --version
 ```
 
-### 9.8 PyRosetta Flow에서 모든 후보가 FAIL인 경우
+### 10.8 PyRosetta Flow에서 모든 후보가 FAIL인 경우
 
 **증상:** Candidate Table에서 모든 후보의 result가 FAIL이고 ddG가 999.0.
 
@@ -995,7 +1317,7 @@ node --version
    ```
 3. 파이프라인은 fail-open 정책으로 부분 실패 시에도 계속 진행하며, `experiment_log.jsonl`에 실패 기록이 남는다.
 
-### 9.9 WSL 환경에서의 포트 접근 문제
+### 10.9 WSL 환경에서의 포트 접근 문제
 
 **증상:** WSL2에서 실행 시 Windows 브라우저에서 `localhost:5173`에 접속이 안 됨.
 
@@ -1025,11 +1347,55 @@ npx vite --host 0.0.0.0
 | CSS | TailwindCSS | 4.x |
 | Chart | Recharts | 3.x |
 | Icons | Lucide React | 0.574 |
+| 3D Viewer | Mol* (molstar) | 4.x |
 | Backend | Python http.server | 3.11+ |
 | LLM Provider | Ollama / vLLM | - |
-| Default LLM | gemma3:1b | - |
+| Default LLM | Qwen 3 8B (gemma3:1b 폴백) | - |
 | Molecular Dynamics | PyRosetta | conda bio-tools |
+| 약리학 계산 | pharmacology.py (순수 Python) | - |
+| 통합 검증 | unified_validation.py | - |
+| ADMET 분석 | admet.py | - |
+| SAR 분석 | sar_analysis.py | - |
 | Process Communication | JSON file (`/tmp/ag_pipeline_status.json`) | - |
+
+## 부록: Backend 모듈 구조
+
+```
+backend/
+  +-- api_server.py          # HTTP API 서버 (port 8787)
+  +-- status_emitter.py      # 파이프라인 상태 JSON 기록
+  +-- analysis.py            # 통계 분석 (수렴, 순위 안정성 등)
+  +-- validation.py          # 레거시 검증 (ddG/clash/score 기반)
+  +-- unified_validation.py  # 통합 검증 엔진 (17개 기준, 프리셋)
+  +-- pharmacology.py        # 13개 약리학 속성 계산
+  +-- admet.py               # ADMET 분석 (약물유사성, 신장독성)
+  +-- sar_analysis.py        # SAR PSSM 분석
+```
+
+## 부록: Frontend 컴포넌트 구조
+
+```
+frontend/src/
+  +-- App.tsx                       # 메인 레이아웃 + 상태 관리
+  +-- components/
+  |     +-- ExperimentControl.tsx    # 실험 제어 (모드/파라미터/실행)
+  |     +-- PipelineStatus.tsx       # 7-column 파이프라인 진행 바
+  |     +-- AgentFlowDiagram.tsx     # 에이전트 흐름도
+  |     +-- AgentMonitor.tsx         # 에이전트 상태 카드
+  |     +-- MoleculeViewer.tsx       # Mol* 3D 뷰어
+  |     +-- CandidateTable.tsx       # 후보 테이블 (선택/정렬/필터)
+  |     +-- ValidationPanel.tsx      # 통합 검증 패널 + 상세 모달
+  |     +-- PharmacologyPanel.tsx    # 약리학 속성 패널
+  |     +-- QCGateChart.tsx          # QC 게이트 차트
+  |     +-- ConvergenceGraph.tsx     # 수렴 그래프
+  |     +-- LoopTimeline.tsx         # 반복 타임라인
+  |     +-- VisualizationPanel.tsx   # 이미지 시각화
+  +-- hooks/
+  |     +-- usePipelineStatus.ts     # 상태 폴링 훅
+  |     +-- useExperiment.ts         # 실험 제어 훅
+  +-- types/
+        +-- index.ts                 # TypeScript 타입 정의
+```
 
 ---
 
