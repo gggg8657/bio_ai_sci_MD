@@ -1,0 +1,3638 @@
+{
+  "run_id": "sst14_mutdock_3000",
+  "started_at": "2026-03-03T04:30:26.845814+00:00",
+  "updated_at": "2026-03-03T04:40:51.585525+00:00",
+  "iteration": 3,
+  "total_iterations": 3,
+  "llm_model": "OllamaProvider(model='qwen3:8b')",
+  "target": "SSTR2",
+  "reference": "DOTATATE (AGCKNFFWKTFTSC, 14-aa)",
+  "steps": [
+    {
+      "id": "step01",
+      "label": "OpenFold3",
+      "shortLabel": "Step01",
+      "status": "pending"
+    },
+    {
+      "id": "step02",
+      "label": "RFdiffusion",
+      "shortLabel": "Step02",
+      "status": "pending"
+    },
+    {
+      "id": "step03",
+      "label": "ProteinMPNN",
+      "shortLabel": "Step03",
+      "status": "pending"
+    },
+    {
+      "id": "step03b",
+      "label": "BLOSUM Mutation",
+      "shortLabel": "Step03b",
+      "status": "pending"
+    },
+    {
+      "id": "step03b_qc",
+      "label": "Stability Pre-screen",
+      "shortLabel": "Step03b-QC",
+      "status": "pending"
+    },
+    {
+      "id": "step04",
+      "label": "ESMFold QC",
+      "shortLabel": "Step04",
+      "status": "pending"
+    },
+    {
+      "id": "step05",
+      "label": "DiffDock",
+      "shortLabel": "Step05",
+      "status": "pending"
+    },
+    {
+      "id": "step06",
+      "label": "PyRosetta",
+      "shortLabel": "Step06",
+      "status": "completed",
+      "duration": "2.0m"
+    },
+    {
+      "id": "step05b",
+      "label": "Selectivity",
+      "shortLabel": "Step05b",
+      "status": "pending"
+    },
+    {
+      "id": "step07",
+      "label": "Analysis",
+      "shortLabel": "Step07",
+      "status": "pending"
+    },
+    {
+      "id": "step08",
+      "label": "Stability",
+      "shortLabel": "Step08",
+      "status": "pending"
+    },
+    {
+      "id": "step09",
+      "label": "MolMIM",
+      "shortLabel": "Step09",
+      "status": "pending"
+    }
+  ],
+  "agents": [
+    {
+      "id": "planner",
+      "name": "Planner",
+      "type": "LLM",
+      "status": "idle",
+      "lastMessage": "Introducing aromatic residues at positions 5 and 11, along with charged residues",
+      "taskCount": 3,
+      "last_active_ts": "2026-03-03T04:38:42.993497+00:00",
+      "is_runtime_active": true,
+      "report": {
+        "type": "plan",
+        "iteration": 3,
+        "run_id": "sst14_mutdock_3000",
+        "hypothesis": "Introducing aromatic residues at positions 5 and 11, along with charged residues at position 6, will enhance binding affinity by improving hydrophobic interactions and electrostatic complementarity.",
+        "strategy": "ddg_plus_constraints"
+      }
+    },
+    {
+      "id": "qc-ranker",
+      "name": "QC & Ranker",
+      "type": "Code",
+      "status": "idle",
+      "lastMessage": "Ranking done",
+      "taskCount": 3,
+      "last_active_ts": "2026-03-03T04:40:28.363376+00:00",
+      "is_runtime_active": true
+    },
+    {
+      "id": "diversity-mgr",
+      "name": "DiversityMgr",
+      "type": "Code",
+      "status": "idle",
+      "lastMessage": "",
+      "taskCount": 0,
+      "last_active_ts": null,
+      "is_runtime_active": false
+    },
+    {
+      "id": "critic",
+      "name": "Critic",
+      "type": "LLM",
+      "status": "idle",
+      "lastMessage": "Binding affinity optimization requires balancing energetic stability with confor",
+      "taskCount": 3,
+      "last_active_ts": "2026-03-03T04:40:28.374848+00:00",
+      "is_runtime_active": true,
+      "report": {
+        "type": "critic",
+        "iteration": 3,
+        "hypothesis": "Binding affinity optimization requires balancing energetic stability with conformational flexibility for proper ligand interaction",
+        "proposed_changes": [
+          {
+            "parameter": "rosetta_ddg_max",
+            "old": "-5.0",
+            "new": "-3.0",
+            "rationale": "Current ddG threshold is too restrictive, causing overly stable structures that compromise docking interactions"
+          },
+          {
+            "parameter": "n_candidates",
+            "old": "8",
+            "new": "16",
+            "rationale": "Small candidate pool limits exploration of docking-compatible conformations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reporter",
+      "name": "Reporter",
+      "type": "LLM",
+      "status": "idle",
+      "lastMessage": "Reports saved",
+      "taskCount": 3,
+      "last_active_ts": "2026-03-03T04:40:43.643289+00:00",
+      "is_runtime_active": true,
+      "report": {
+        "type": "reporter",
+        "iteration": 3,
+        "summary": "/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/08_reports/summary.md"
+      }
+    }
+  ],
+  "rosetta_substeps": [
+    {
+      "id": "step06_prepare",
+      "label": "Prepare",
+      "status": "completed",
+      "duration": "0s"
+    },
+    {
+      "id": "step06_mutate",
+      "label": "Mutate",
+      "status": "completed",
+      "duration": "0s"
+    },
+    {
+      "id": "step06_refine",
+      "label": "Refine",
+      "status": "completed",
+      "duration": "1.6m"
+    },
+    {
+      "id": "step06_score",
+      "label": "Score",
+      "status": "completed",
+      "duration": "0s"
+    },
+    {
+      "id": "step06_qc",
+      "label": "QC Gate",
+      "status": "completed",
+      "duration": "0s"
+    },
+    {
+      "id": "step06_critic",
+      "label": "Critic",
+      "status": "completed",
+      "duration": "15s"
+    },
+    {
+      "id": "step06_reporter",
+      "label": "Reporter",
+      "status": "completed",
+      "duration": "8s"
+    }
+  ],
+  "timeline": [
+    {
+      "iteration": 0,
+      "stage": "rosetta.prepare",
+      "status": "running",
+      "message": "Preparing baseline (3 trials, best-of)",
+      "ts": "2026-03-03T04:30:26.849897+00:00"
+    },
+    {
+      "iteration": 0,
+      "stage": "rosetta.prepare",
+      "status": "failed",
+      "message": "Baseline preparation failed: Script failed: flexpep_dock.py :: Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/baseline_trial_0.pdb --protocol flexpep_refine --peptide-chain 1",
+      "ts": "2026-03-03T04:31:37.242844+00:00"
+    },
+    {
+      "iteration": 0,
+      "stage": "runner",
+      "status": "running",
+      "message": "Fail-open enabled: continue without baseline pose",
+      "ts": "2026-03-03T04:31:37.244715+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "planner",
+      "status": "running",
+      "message": "Planner generating hypothesis",
+      "ts": "2026-03-03T04:31:37.248488+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "planner",
+      "status": "completed",
+      "message": "Mutating positions 5, 6, and 11 to introduce aromatic or charged residues will improve binding affinity by optimizing in",
+      "ts": "2026-03-03T04:32:49.477896+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.prepare",
+      "status": "running",
+      "message": "Iteration directory and run context prepared",
+      "ts": "2026-03-03T04:32:49.479764+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.prepare",
+      "status": "completed",
+      "message": "Ready for mutation and docking",
+      "ts": "2026-03-03T04:32:49.481863+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.mutate",
+      "status": "running",
+      "message": "Generating peptide mutants",
+      "ts": "2026-03-03T04:32:49.484760+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.mutate",
+      "status": "completed",
+      "message": "Mutants generated",
+      "ts": "2026-03-03T04:32:49.487024+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine",
+      "status": "running",
+      "message": "Running FlexPepDock refinement (8 candidates, 4 parallel workers)",
+      "ts": "2026-03-03T04:32:49.488772+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand001",
+      "status": "running",
+      "message": "iter01_cand001: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:32:49.489786+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand002",
+      "status": "running",
+      "message": "iter01_cand002: AGCKFFFWKTITSC",
+      "ts": "2026-03-03T04:32:49.490706+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand003",
+      "status": "running",
+      "message": "iter01_cand003: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:32:49.491584+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand004",
+      "status": "running",
+      "message": "iter01_cand004: ARCNNFFWKTFTSC",
+      "ts": "2026-03-03T04:32:49.492470+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand005",
+      "status": "running",
+      "message": "iter01_cand005: AGCSPFFWKTFTSV",
+      "ts": "2026-03-03T04:32:49.493339+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand006",
+      "status": "running",
+      "message": "iter01_cand006: YGCINFFWKTFTSV",
+      "ts": "2026-03-03T04:32:49.494229+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand007",
+      "status": "running",
+      "message": "iter01_cand007: AGCKNQSWKTFTSC",
+      "ts": "2026-03-03T04:32:49.495217+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand008",
+      "status": "running",
+      "message": "iter01_cand008: AGCKNGFWKTSTSC",
+      "ts": "2026-03-03T04:32:49.496207+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand004",
+      "status": "failed",
+      "message": "iter01_cand004: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:33:00.592510+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand001",
+      "status": "failed",
+      "message": "iter01_cand001: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:33:07.779999+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand003",
+      "status": "failed",
+      "message": "iter01_cand003: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:33:36.737810+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand002",
+      "status": "completed",
+      "message": "iter01_cand002: ddG=6.21 seq=AGCKFFFWKTITSC",
+      "ts": "2026-03-03T04:34:10.330719+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand005",
+      "status": "completed",
+      "message": "iter01_cand005: ddG=-34.43 seq=AGCSPFFWKTFTSV",
+      "ts": "2026-03-03T04:34:14.964592+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand006",
+      "status": "completed",
+      "message": "iter01_cand006: ddG=13.36 seq=YGCINFFWKTFTSV",
+      "ts": "2026-03-03T04:34:17.643141+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand007",
+      "status": "completed",
+      "message": "iter01_cand007: ddG=-15.39 seq=AGCKNQSWKTFTSC",
+      "ts": "2026-03-03T04:35:03.948170+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine.iter01_cand008",
+      "status": "failed",
+      "message": "iter01_cand008: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:35:26.469893+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.refine",
+      "status": "completed",
+      "message": "Docking refinement completed with 4 failures",
+      "ts": "2026-03-03T04:35:26.473345+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "continue_to_next_iteration",
+      "status": "running",
+      "message": "Partial failures recorded; continuing to next iteration",
+      "ts": "2026-03-03T04:35:26.474312+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.score",
+      "status": "running",
+      "message": "Aggregating ddG/score/clash metrics",
+      "ts": "2026-03-03T04:35:26.476230+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "rosetta.score",
+      "status": "completed",
+      "message": "Rosetta scoring metrics ready",
+      "ts": "2026-03-03T04:35:26.478205+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "qc",
+      "status": "running",
+      "message": "Applying QC gates and ranking",
+      "ts": "2026-03-03T04:35:26.480144+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "qc",
+      "status": "completed",
+      "message": "QC ranking completed",
+      "ts": "2026-03-03T04:35:26.484299+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "critic",
+      "status": "running",
+      "message": "Critic analyzing candidate outcomes",
+      "ts": "2026-03-03T04:35:26.489267+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "critic",
+      "status": "completed",
+      "message": "",
+      "ts": "2026-03-03T04:35:55.098654+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "reporter",
+      "status": "running",
+      "message": "Reporter writing iteration artifacts",
+      "ts": "2026-03-03T04:35:55.101503+00:00"
+    },
+    {
+      "iteration": 1,
+      "stage": "reporter",
+      "status": "completed",
+      "message": "/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/08_reports/summary.md",
+      "ts": "2026-03-03T04:36:08.632883+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "planner",
+      "status": "running",
+      "message": "Planner generating hypothesis",
+      "ts": "2026-03-03T04:36:08.638930+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "planner",
+      "status": "completed",
+      "message": "Mutating positions 5, 6, and 11 to introduce aromatic residues and optimize charge distribution will further decrease dd",
+      "ts": "2026-03-03T04:36:23.073674+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.prepare",
+      "status": "running",
+      "message": "Iteration directory and run context prepared",
+      "ts": "2026-03-03T04:36:23.075823+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.prepare",
+      "status": "completed",
+      "message": "Ready for mutation and docking",
+      "ts": "2026-03-03T04:36:23.077847+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.mutate",
+      "status": "running",
+      "message": "Generating peptide mutants",
+      "ts": "2026-03-03T04:36:23.080981+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.mutate",
+      "status": "completed",
+      "message": "Mutants generated",
+      "ts": "2026-03-03T04:36:23.083762+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine",
+      "status": "running",
+      "message": "Running FlexPepDock refinement (8 candidates, 4 parallel workers)",
+      "ts": "2026-03-03T04:36:23.085837+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand001",
+      "status": "running",
+      "message": "iter02_cand001: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:36:23.086866+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand002",
+      "status": "running",
+      "message": "iter02_cand002: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:36:23.087900+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand003",
+      "status": "running",
+      "message": "iter02_cand003: AGCKNEFWKTLTSC",
+      "ts": "2026-03-03T04:36:23.088908+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand004",
+      "status": "running",
+      "message": "iter02_cand004: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:36:23.089957+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand005",
+      "status": "running",
+      "message": "iter02_cand005: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:36:23.090972+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand006",
+      "status": "running",
+      "message": "iter02_cand006: AGCKNFFWKTRTSC",
+      "ts": "2026-03-03T04:36:23.091972+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand007",
+      "status": "running",
+      "message": "iter02_cand007: AGCKNFEWKTKWSC",
+      "ts": "2026-03-03T04:36:23.093022+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand008",
+      "status": "running",
+      "message": "iter02_cand008: AGCKNFFWKTFMST",
+      "ts": "2026-03-03T04:36:23.094070+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand002",
+      "status": "failed",
+      "message": "iter02_cand002: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:36:43.617141+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand004",
+      "status": "failed",
+      "message": "iter02_cand004: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:37:10.623991+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand001",
+      "status": "failed",
+      "message": "iter02_cand001: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:37:13.193364+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand003",
+      "status": "completed",
+      "message": "iter02_cand003: ddG=-34.59 seq=AGCKNEFWKTLTSC",
+      "ts": "2026-03-03T04:37:37.204645+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand006",
+      "status": "failed",
+      "message": "iter02_cand006: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:37:39.531421+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand008",
+      "status": "failed",
+      "message": "iter02_cand008: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:37:41.625728+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand005",
+      "status": "failed",
+      "message": "iter02_cand005: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:37:45.224512+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine.iter02_cand007",
+      "status": "completed",
+      "message": "iter02_cand007: ddG=8.32 seq=AGCKNFEWKTKWSC",
+      "ts": "2026-03-03T04:38:31.005904+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.refine",
+      "status": "completed",
+      "message": "Docking refinement completed with 6 failures",
+      "ts": "2026-03-03T04:38:31.009696+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "continue_to_next_iteration",
+      "status": "running",
+      "message": "Partial failures recorded; continuing to next iteration",
+      "ts": "2026-03-03T04:38:31.010815+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.score",
+      "status": "running",
+      "message": "Aggregating ddG/score/clash metrics",
+      "ts": "2026-03-03T04:38:31.013017+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "rosetta.score",
+      "status": "completed",
+      "message": "Rosetta scoring metrics ready",
+      "ts": "2026-03-03T04:38:31.015233+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "qc",
+      "status": "running",
+      "message": "Applying QC gates and ranking",
+      "ts": "2026-03-03T04:38:31.017508+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "qc",
+      "status": "completed",
+      "message": "QC ranking completed",
+      "ts": "2026-03-03T04:38:31.022057+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "critic",
+      "status": "running",
+      "message": "Critic analyzing candidate outcomes",
+      "ts": "2026-03-03T04:38:31.027522+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "critic",
+      "status": "completed",
+      "message": "Structural integrity requires simultaneous optimization of energy, clash avoidance, and docking compatibility",
+      "ts": "2026-03-03T04:38:36.621674+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "reporter",
+      "status": "running",
+      "message": "Reporter writing iteration artifacts",
+      "ts": "2026-03-03T04:38:36.623896+00:00"
+    },
+    {
+      "iteration": 2,
+      "stage": "reporter",
+      "status": "completed",
+      "message": "/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/08_reports/summary.md",
+      "ts": "2026-03-03T04:38:42.985347+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "planner",
+      "status": "running",
+      "message": "Planner generating hypothesis",
+      "ts": "2026-03-03T04:38:42.992386+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "planner",
+      "status": "completed",
+      "message": "Introducing aromatic residues at positions 5 and 11, along with charged residues at position 6, will enhance binding aff",
+      "ts": "2026-03-03T04:38:54.256557+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.prepare",
+      "status": "running",
+      "message": "Iteration directory and run context prepared",
+      "ts": "2026-03-03T04:38:54.259062+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.prepare",
+      "status": "completed",
+      "message": "Ready for mutation and docking",
+      "ts": "2026-03-03T04:38:54.261358+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.mutate",
+      "status": "running",
+      "message": "Generating peptide mutants",
+      "ts": "2026-03-03T04:38:54.264720+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.mutate",
+      "status": "completed",
+      "message": "Mutants generated",
+      "ts": "2026-03-03T04:38:54.268044+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine",
+      "status": "running",
+      "message": "Running FlexPepDock refinement (8 candidates, 4 parallel workers)",
+      "ts": "2026-03-03T04:38:54.270300+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand001",
+      "status": "running",
+      "message": "iter03_cand001: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.271440+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand002",
+      "status": "running",
+      "message": "iter03_cand002: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.272577+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand003",
+      "status": "running",
+      "message": "iter03_cand003: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.273706+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand004",
+      "status": "running",
+      "message": "iter03_cand004: AGCKFEFWKTLTSC",
+      "ts": "2026-03-03T04:38:54.274819+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand005",
+      "status": "running",
+      "message": "iter03_cand005: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.275935+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand006",
+      "status": "running",
+      "message": "iter03_cand006: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.277069+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand007",
+      "status": "running",
+      "message": "iter03_cand007: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.278181+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand008",
+      "status": "running",
+      "message": "iter03_cand008: AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:38:54.279330+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand002",
+      "status": "failed",
+      "message": "iter03_cand002: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:04.458695+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand004",
+      "status": "failed",
+      "message": "iter03_cand004: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:09.616866+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand005",
+      "status": "failed",
+      "message": "iter03_cand005: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:20.017624+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand003",
+      "status": "failed",
+      "message": "iter03_cand003: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:27.027026+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand008",
+      "status": "failed",
+      "message": "iter03_cand008: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:37.166759+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand001",
+      "status": "failed",
+      "message": "iter03_cand001: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:39:37.711104+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand007",
+      "status": "failed",
+      "message": "iter03_cand007: FAILED (Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC)",
+      "ts": "2026-03-03T04:40:25.465225+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine.iter03_cand006",
+      "status": "completed",
+      "message": "iter03_cand006: ddG=-50.58 seq=AGCKNFFWKTFTSC",
+      "ts": "2026-03-03T04:40:28.306232+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.refine",
+      "status": "completed",
+      "message": "Docking refinement completed with 7 failures",
+      "ts": "2026-03-03T04:40:28.354603+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.score",
+      "status": "running",
+      "message": "Aggregating ddG/score/clash metrics",
+      "ts": "2026-03-03T04:40:28.357127+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "rosetta.score",
+      "status": "completed",
+      "message": "Rosetta scoring metrics ready",
+      "ts": "2026-03-03T04:40:28.359642+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "qc",
+      "status": "running",
+      "message": "Applying QC gates and ranking",
+      "ts": "2026-03-03T04:40:28.362099+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "qc",
+      "status": "completed",
+      "message": "QC ranking completed",
+      "ts": "2026-03-03T04:40:28.367368+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "critic",
+      "status": "running",
+      "message": "Critic analyzing candidate outcomes",
+      "ts": "2026-03-03T04:40:28.373627+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "critic",
+      "status": "completed",
+      "message": "Binding affinity optimization requires balancing energetic stability with conformational flexibility for proper ligand i",
+      "ts": "2026-03-03T04:40:43.639372+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "reporter",
+      "status": "running",
+      "message": "Reporter writing iteration artifacts",
+      "ts": "2026-03-03T04:40:43.642000+00:00"
+    },
+    {
+      "iteration": 3,
+      "stage": "reporter",
+      "status": "completed",
+      "message": "/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/08_reports/summary.md",
+      "ts": "2026-03-03T04:40:51.575980+00:00"
+    }
+  ],
+  "candidates": [
+    {
+      "rank": 1,
+      "id": "iter03_cand006",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": -50.579,
+      "totalScore": -475.318,
+      "clashScore": 0.0,
+      "finalScore": 50.579,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 2,
+      "id": "iter02_cand003",
+      "sequence": "AGCKNEFWKTLTSC",
+      "ddG": -34.593,
+      "totalScore": -467.651,
+      "clashScore": 0.0,
+      "finalScore": 34.593,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 3,
+      "id": "iter01_cand005",
+      "sequence": "AGCSPFFWKTFTSV",
+      "ddG": -34.434,
+      "totalScore": -473.085,
+      "clashScore": 0.0,
+      "finalScore": 34.434,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 4,
+      "id": "iter01_cand007",
+      "sequence": "AGCKNQSWKTFTSC",
+      "ddG": -15.389,
+      "totalScore": -451.843,
+      "clashScore": 2.0,
+      "finalScore": 15.389,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 5,
+      "id": "iter01_cand002",
+      "sequence": "AGCKFFFWKTITSC",
+      "ddG": 6.214,
+      "totalScore": -291.456,
+      "clashScore": 8.0,
+      "finalScore": -6.214,
+      "result": "FAIL",
+      "failReason": ""
+    },
+    {
+      "rank": 6,
+      "id": "iter02_cand007",
+      "sequence": "AGCKNFEWKTKWSC",
+      "ddG": 8.321,
+      "totalScore": -370.567,
+      "clashScore": 2.0,
+      "finalScore": -8.321,
+      "result": "FAIL",
+      "failReason": ""
+    },
+    {
+      "rank": 7,
+      "id": "iter01_cand006",
+      "sequence": "YGCINFFWKTFTSV",
+      "ddG": 13.364,
+      "totalScore": -164.111,
+      "clashScore": 6.0,
+      "finalScore": -13.364,
+      "result": "FAIL",
+      "failReason": ""
+    },
+    {
+      "rank": 8,
+      "id": "iter01_cand004",
+      "sequence": "ARCNNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: ARCNNFFWKTFTSC\n  Mutated pos 2: G -> R (ARG)\n  Mutated pos 4: K -> N (ASN)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 990.26\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_004.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence ARCNNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 9,
+      "id": "iter01_cand001",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: NAN occurred in H-bonding calculations!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc line: 1553\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/scoring/hbonds/hbonds_geom.cc:1553\n[ ERROR ] UtilityExitException\nERROR: NAN occurred in H-bonding calculations! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 10,
+      "id": "iter01_cand003",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 11,
+      "id": "iter01_cand008",
+      "sequence": "AGCKNGFWKTSTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNGFWKTSTSC\n  Mutated pos 6: F -> G (GLY)\n  Mutated pos 11: F -> S (SER)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 17.46\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_008.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNGFWKTSTSC --peptide-chain 1"
+    },
+    {
+      "rank": 12,
+      "id": "iter02_cand002",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 13,
+      "id": "iter02_cand004",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_004.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 14,
+      "id": "iter02_cand001",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 15,
+      "id": "iter02_cand006",
+      "sequence": "AGCKNFFWKTRTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTRTSC\n  Mutated pos 11: F -> R (ARG)\nApplied 1 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 64.25\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_006.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTRTSC --peptide-chain 1"
+    },
+    {
+      "rank": 16,
+      "id": "iter02_cand008",
+      "sequence": "AGCKNFFWKTFMST",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFMST\n  Mutated pos 12: T -> M (MET)\n  Mutated pos 14: C -> T (THR)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 1229.56 :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_008.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFMST --peptide-chain 1"
+    },
+    {
+      "rank": 17,
+      "id": "iter02_cand005",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range!\nERROR:: Exit from: /home/benchmark/rosetta/source/src/core/pose/Pose.cc line: 957\nTraceback (most recent call last):\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 525, in <module>\n    main()\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 313, in run_flexpep_refine_pose\n    fpd.apply(pose)\nRuntimeError: \n\nFile: /home/benchmark/rosetta/source/src/core/pose/Pose.cc:957\n[ ERROR ] UtilityExitException\nERROR: Pose::residue( Size const seqpos ): variable seqpos is out of range! :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 18,
+      "id": "iter03_cand002",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_002.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 19,
+      "id": "iter03_cand004",
+      "sequence": "AGCKFEFWKTLTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKFEFWKTLTSC\n  Mutated pos 5: N -> F (PHE)\n  Mutated pos 6: F -> E (GLU)\n  Mutated pos 11: F -> L (LEU)\nApplied 3 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 77.28\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_004.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKFEFWKTLTSC --peptide-chain 1"
+    },
+    {
+      "rank": 20,
+      "id": "iter03_cand005",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_005.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 21,
+      "id": "iter03_cand003",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_003.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 22,
+      "id": "iter03_cand008",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_008.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 23,
+      "id": "iter03_cand001",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_001.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    },
+    {
+      "rank": 24,
+      "id": "iter03_cand007",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": 999.0,
+      "totalScore": 999.0,
+      "clashScore": 999.0,
+      "finalScore": -999.0,
+      "result": "FAIL",
+      "failReason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNFFWKTFTSC\nApplied 0 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 49.00\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3) :: cmd=/home/helloworld/miniforge3/envs/bio-tools/bin/python /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input data/fold_test1_model_0.pdb --output /home/helloworld/Documents/workspace/repos/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/cand_007.pdb --protocol flexpep_refine --reference-complex data/fold_test1_model_0.pdb --target-sequence AGCKNFFWKTFTSC --peptide-chain 1"
+    }
+  ],
+  "historical_candidates": [
+    {
+      "rank": 1,
+      "id": "iter06_cand003",
+      "sequence": "AGCKYEFWKTFTSC",
+      "ddG": -144.1028,
+      "totalScore": 142.0244,
+      "clashScore": 0.0,
+      "finalScore": 144.103,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 2,
+      "id": "iter03_cand002",
+      "sequence": "AGCKYEFWKTVTSC",
+      "ddG": -96.3277,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 96.328,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 3,
+      "id": "iter05_cand002",
+      "sequence": "AGCKYFFWKTFTSC",
+      "ddG": -86.4426,
+      "totalScore": -354.577,
+      "clashScore": 0.0,
+      "finalScore": 86.443,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 4,
+      "id": "iter08_cand005",
+      "sequence": "AGCKHFFWHTFTSC",
+      "ddG": -51.2441,
+      "totalScore": -487.3629,
+      "clashScore": 0.0,
+      "finalScore": 51.244,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 5,
+      "id": "iter03_cand006",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": -50.5792,
+      "totalScore": -475.3179,
+      "clashScore": 0.0,
+      "finalScore": 50.579,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 6,
+      "id": "iter06_cand005",
+      "sequence": "APCKNFFWKTFTSC",
+      "ddG": -49.7079,
+      "totalScore": -486.6233,
+      "clashScore": 0.0,
+      "finalScore": 49.708,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 7,
+      "id": "iter05_cand006",
+      "sequence": "AGCKNFFWKEFTSH",
+      "ddG": -48.2052,
+      "totalScore": -471.6897,
+      "clashScore": 0.0,
+      "finalScore": 48.205,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 8,
+      "id": "iter03_cand008",
+      "sequence": "AMCKNFIWKAFTSC",
+      "ddG": -47.1815,
+      "totalScore": -354.4377,
+      "clashScore": 0.0,
+      "finalScore": 47.181,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 9,
+      "id": "iter04_cand003",
+      "sequence": "AGCKNFFWKTVTSC",
+      "ddG": -47.1705,
+      "totalScore": -464.2201,
+      "clashScore": 0.0,
+      "finalScore": 47.17,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 10,
+      "id": "iter06_cand002",
+      "sequence": "AGCKWFFWKTFTSC",
+      "ddG": -47.0529,
+      "totalScore": -198.8108,
+      "clashScore": 0.0,
+      "finalScore": 47.053,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 11,
+      "id": "iter05_cand004",
+      "sequence": "ATCKNFFWANFTSC",
+      "ddG": -46.4923,
+      "totalScore": -480.0301,
+      "clashScore": 0.0,
+      "finalScore": 46.492,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 12,
+      "id": "iter09_cand007",
+      "sequence": "AGCKNFFWKTMTSC",
+      "ddG": -46.4787,
+      "totalScore": -479.7855,
+      "clashScore": 0.0,
+      "finalScore": 46.479,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 13,
+      "id": "iter06_cand008",
+      "sequence": "AGCHNFFWKTFTSC",
+      "ddG": -46.3002,
+      "totalScore": -483.4341,
+      "clashScore": 0.0,
+      "finalScore": 46.3,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 14,
+      "id": "iter07_cand005",
+      "sequence": "YSCKNFFWKTFTSN",
+      "ddG": -46.0936,
+      "totalScore": -449.9835,
+      "clashScore": 0.0,
+      "finalScore": 46.094,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 15,
+      "id": "iter02_cand005",
+      "sequence": "YSCKNFFWKTFTSN",
+      "ddG": -46.0899,
+      "totalScore": -483.6918,
+      "clashScore": 0.0,
+      "finalScore": 46.09,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 16,
+      "id": "iter04_cand006",
+      "sequence": "AGCKNWFWVSFTSC",
+      "ddG": -45.3897,
+      "totalScore": -474.9781,
+      "clashScore": 0.0,
+      "finalScore": 45.39,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 17,
+      "id": "iter08_cand002",
+      "sequence": "AGCKWFFWKTLTSC",
+      "ddG": -44.9889,
+      "totalScore": -482.4269,
+      "clashScore": 0.0,
+      "finalScore": 44.989,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 18,
+      "id": "iter01_cand006",
+      "sequence": "AGCKDFFWKTFTSC",
+      "ddG": -44.9576,
+      "totalScore": -449.9963,
+      "clashScore": 0.0,
+      "finalScore": 44.958,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 19,
+      "id": "iter06_cand005",
+      "sequence": "YGCKNFFWKTFTST",
+      "ddG": -44.945,
+      "totalScore": -480.7673,
+      "clashScore": 0.0,
+      "finalScore": 44.945,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 20,
+      "id": "iter07_cand001",
+      "sequence": "AGCKFFFWKTFTSC",
+      "ddG": -43.9797,
+      "totalScore": -478.1,
+      "clashScore": 0.0,
+      "finalScore": 43.98,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 21,
+      "id": "iter01_cand001",
+      "sequence": "AGCKYDFWKTLTSC",
+      "ddG": -43.9181,
+      "totalScore": -443.7243,
+      "clashScore": 0.0,
+      "finalScore": 43.918,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 22,
+      "id": "iter01_cand007",
+      "sequence": "AGCKNFFWKTFSSC",
+      "ddG": -43.5485,
+      "totalScore": -480.2593,
+      "clashScore": 0.0,
+      "finalScore": 43.548,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 23,
+      "id": "iter03_cand008",
+      "sequence": "AGCANFFWKRFTSC",
+      "ddG": -43.3845,
+      "totalScore": -463.3788,
+      "clashScore": 0.0,
+      "finalScore": 43.385,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 24,
+      "id": "iter06_cand007",
+      "sequence": "GGCKNFFWKTFSSC",
+      "ddG": -43.3729,
+      "totalScore": -473.4795,
+      "clashScore": 0.0,
+      "finalScore": 43.373,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 25,
+      "id": "iter10_cand001",
+      "sequence": "AGCKYEFWKTITSC",
+      "ddG": -43.298,
+      "totalScore": -472.886,
+      "clashScore": 0.0,
+      "finalScore": 43.298,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 26,
+      "id": "iter04_cand006",
+      "sequence": "WGCKNFFWPTWTSC",
+      "ddG": -43.1092,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 43.109,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 27,
+      "id": "iter09_cand005",
+      "sequence": "AGCKFFFWKTVTSC",
+      "ddG": -43.0173,
+      "totalScore": -488.3605,
+      "clashScore": 0.0,
+      "finalScore": 43.017,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 28,
+      "id": "iter03_cand002",
+      "sequence": "AGCKWFFWKTLTSC",
+      "ddG": -42.9948,
+      "totalScore": -443.6084,
+      "clashScore": 0.0,
+      "finalScore": 42.995,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 29,
+      "id": "iter02_cand005",
+      "sequence": "AGCKKVFWKTFTSC",
+      "ddG": -42.9461,
+      "totalScore": -477.2361,
+      "clashScore": 0.0,
+      "finalScore": 42.946,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 30,
+      "id": "iter04_cand007",
+      "sequence": "AACKNFFWKTFTSC",
+      "ddG": -42.9284,
+      "totalScore": -478.3521,
+      "clashScore": 0.0,
+      "finalScore": 42.928,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 31,
+      "id": "iter09_cand002",
+      "sequence": "AGCKFDFWKTITSC",
+      "ddG": -42.4942,
+      "totalScore": -463.2569,
+      "clashScore": 0.0,
+      "finalScore": 42.494,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 32,
+      "id": "iter10_cand002",
+      "sequence": "AGCKWFFWKTITSC",
+      "ddG": -42.4637,
+      "totalScore": -454.5776,
+      "clashScore": 0.0,
+      "finalScore": 42.464,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 33,
+      "id": "iter01_cand008",
+      "sequence": "AGCKNFFWKTFTSQ",
+      "ddG": -42.4102,
+      "totalScore": -461.0716,
+      "clashScore": 0.0,
+      "finalScore": 42.41,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 34,
+      "id": "iter02_cand005",
+      "sequence": "AGCKWFFWKTITSC",
+      "ddG": -42.3377,
+      "totalScore": -468.4077,
+      "clashScore": 0.0,
+      "finalScore": 42.338,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 35,
+      "id": "iter04_cand005",
+      "sequence": "APCKNFFWKTFTSC",
+      "ddG": -42.2626,
+      "totalScore": -468.598,
+      "clashScore": 0.0,
+      "finalScore": 42.263,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 36,
+      "id": "iter05_cand007",
+      "sequence": "KGCKNFFWKTFTSC",
+      "ddG": -42.2221,
+      "totalScore": -452.8526,
+      "clashScore": 0.0,
+      "finalScore": 42.222,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 37,
+      "id": "iter01_cand003",
+      "sequence": "AGCKFDFWKTITSC",
+      "ddG": -42.1404,
+      "totalScore": -477.2389,
+      "clashScore": 0.0,
+      "finalScore": 42.14,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 38,
+      "id": "iter08_cand004",
+      "sequence": "AGCKNFFWHTFTSQ",
+      "ddG": -41.8828,
+      "totalScore": -391.9521,
+      "clashScore": 0.0,
+      "finalScore": 41.883,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 39,
+      "id": "iter05_cand003",
+      "sequence": "AGCKYFFWKTITSC",
+      "ddG": -41.5311,
+      "totalScore": -57.5116,
+      "clashScore": 0.0,
+      "finalScore": 41.531,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 40,
+      "id": "iter01_cand001",
+      "sequence": "AGCKWDFWKTFTSC",
+      "ddG": -41.1054,
+      "totalScore": -455.1928,
+      "clashScore": 0.0,
+      "finalScore": 41.105,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 41,
+      "id": "iter02_cand007",
+      "sequence": "AGCFIFFWKTFTSC",
+      "ddG": -41.1005,
+      "totalScore": -446.8762,
+      "clashScore": 0.0,
+      "finalScore": 41.1,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 42,
+      "id": "iter10_cand008",
+      "sequence": "AGCVNFFWKTMTSC",
+      "ddG": -41.065,
+      "totalScore": -439.2093,
+      "clashScore": 0.0,
+      "finalScore": 41.065,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 43,
+      "id": "iter08_cand006",
+      "sequence": "AGCRNFFWKTADSC",
+      "ddG": -41.0335,
+      "totalScore": -478.4253,
+      "clashScore": 0.0,
+      "finalScore": 41.033,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 44,
+      "id": "iter01_cand006",
+      "sequence": "AGCKNDFWKDFTSG",
+      "ddG": -41.002,
+      "totalScore": -487.9156,
+      "clashScore": 0.0,
+      "finalScore": 41.002,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 45,
+      "id": "iter04_cand003",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -40.8887,
+      "totalScore": -478.5874,
+      "clashScore": 0.0,
+      "finalScore": 40.889,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 46,
+      "id": "iter03_cand008",
+      "sequence": "AGCKAFMWPTFTSC",
+      "ddG": -40.7263,
+      "totalScore": -357.7299,
+      "clashScore": 0.0,
+      "finalScore": 40.726,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 47,
+      "id": "iter09_cand005",
+      "sequence": "AGCKWEFWKTFTSC",
+      "ddG": -40.7193,
+      "totalScore": -390.7971,
+      "clashScore": 0.0,
+      "finalScore": 40.719,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 48,
+      "id": "iter01_cand001",
+      "sequence": "AECKNFFWTTFTSC",
+      "ddG": -40.6559,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 40.656,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 49,
+      "id": "iter08_cand006",
+      "sequence": "AGCKNWFWVSFTSC",
+      "ddG": -40.6413,
+      "totalScore": -482.7863,
+      "clashScore": 0.0,
+      "finalScore": 40.641,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 50,
+      "id": "iter01_cand002",
+      "sequence": "AGCKYDFWKTFTSC",
+      "ddG": -40.5871,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 40.587,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 51,
+      "id": "iter01_cand002",
+      "sequence": "AGCKWFFWKTFTSC",
+      "ddG": -40.5466,
+      "totalScore": -482.6522,
+      "clashScore": 0.0,
+      "finalScore": 40.547,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_9999"
+    },
+    {
+      "rank": 52,
+      "id": "iter03_cand001",
+      "sequence": "AGCKYDFWKTLTSC",
+      "ddG": -40.5123,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 40.512,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 53,
+      "id": "iter03_cand003",
+      "sequence": "AGCKFFFWKTFTSC",
+      "ddG": -40.4635,
+      "totalScore": -412.2264,
+      "clashScore": 0.0,
+      "finalScore": 40.464,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 54,
+      "id": "iter07_cand002",
+      "sequence": "AGCKNEFWKTFTSC",
+      "ddG": -40.3973,
+      "totalScore": -481.5514,
+      "clashScore": 0.0,
+      "finalScore": 40.397,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 55,
+      "id": "iter07_cand004",
+      "sequence": "AGCKNFFWKTFRSC",
+      "ddG": -40.303,
+      "totalScore": -475.0044,
+      "clashScore": 0.0,
+      "finalScore": 40.303,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 56,
+      "id": "iter08_cand004",
+      "sequence": "AGCKYFFWKTVTSC",
+      "ddG": -40.2055,
+      "totalScore": -426.9778,
+      "clashScore": 0.0,
+      "finalScore": 40.206,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 57,
+      "id": "iter01_cand005",
+      "sequence": "YSCKNFFWKTFTSN",
+      "ddG": -40.1785,
+      "totalScore": -475.0663,
+      "clashScore": 0.0,
+      "finalScore": 40.178,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 58,
+      "id": "iter05_cand002",
+      "sequence": "AGCKFDFWKTVTSC",
+      "ddG": -40.1617,
+      "totalScore": -474.2705,
+      "clashScore": 0.0,
+      "finalScore": 40.162,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 59,
+      "id": "iter01_cand007",
+      "sequence": "AGCKEFMWKTFTSC",
+      "ddG": -40.1607,
+      "totalScore": -463.5366,
+      "clashScore": 0.0,
+      "finalScore": 40.161,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 60,
+      "id": "iter02_cand002",
+      "sequence": "AGCKYDFWKTITSC",
+      "ddG": -40.1111,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 40.111,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 61,
+      "id": "iter01_cand006",
+      "sequence": "WGCKNFFWPTWTSC",
+      "ddG": -40.0908,
+      "totalScore": -456.7214,
+      "clashScore": 0.0,
+      "finalScore": 40.091,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 62,
+      "id": "iter04_cand006",
+      "sequence": "WGCKNFFWPTWTSC",
+      "ddG": -40.0708,
+      "totalScore": -435.1796,
+      "clashScore": 0.0,
+      "finalScore": 40.071,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 63,
+      "id": "iter07_cand001",
+      "sequence": "AGCKYFFWKTLTSC",
+      "ddG": -39.9711,
+      "totalScore": -477.8187,
+      "clashScore": 0.0,
+      "finalScore": 39.971,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 64,
+      "id": "iter06_cand008",
+      "sequence": "AGCKNYFWKTQTSS",
+      "ddG": -39.9557,
+      "totalScore": -438.1782,
+      "clashScore": 0.0,
+      "finalScore": 39.956,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 65,
+      "id": "iter06_cand001",
+      "sequence": "AGCKYFFWKTLTSC",
+      "ddG": -39.6879,
+      "totalScore": -471.8051,
+      "clashScore": 0.0,
+      "finalScore": 39.688,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 66,
+      "id": "iter02_cand003",
+      "sequence": "AGCKNFFWKTLTSC",
+      "ddG": -39.6336,
+      "totalScore": -399.8587,
+      "clashScore": 0.0,
+      "finalScore": 39.634,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 67,
+      "id": "iter06_cand002",
+      "sequence": "AGCKNDFWKTVTSC",
+      "ddG": -39.4938,
+      "totalScore": -482.0998,
+      "clashScore": 0.0,
+      "finalScore": 39.494,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 68,
+      "id": "iter01_cand002",
+      "sequence": "AGCKYEFWKTVTSC",
+      "ddG": -39.4864,
+      "totalScore": -478.8853,
+      "clashScore": 0.0,
+      "finalScore": 39.486,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 69,
+      "id": "iter04_cand003",
+      "sequence": "AGCKFFFWKTFTSC",
+      "ddG": -39.4446,
+      "totalScore": -474.2509,
+      "clashScore": 0.0,
+      "finalScore": 39.445,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 70,
+      "id": "iter04_cand004",
+      "sequence": "AGCKNFFWKTVTSC",
+      "ddG": -39.4178,
+      "totalScore": -461.4177,
+      "clashScore": 0.0,
+      "finalScore": 39.418,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 71,
+      "id": "iter02_cand004",
+      "sequence": "AGCKNFFQITKTSC",
+      "ddG": -39.4113,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 39.411,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 72,
+      "id": "iter09_cand005",
+      "sequence": "DGCTNFFWKTPTSC",
+      "ddG": -39.2915,
+      "totalScore": -479.3395,
+      "clashScore": 0.0,
+      "finalScore": 39.291,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 73,
+      "id": "iter08_cand001",
+      "sequence": "AGCKYFFWKTLTSC",
+      "ddG": -39.279,
+      "totalScore": -458.3086,
+      "clashScore": 0.0,
+      "finalScore": 39.279,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 74,
+      "id": "iter10_cand006",
+      "sequence": "AGCKFEFWKTITSC",
+      "ddG": -39.2714,
+      "totalScore": -477.9031,
+      "clashScore": 0.0,
+      "finalScore": 39.271,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 75,
+      "id": "iter10_cand004",
+      "sequence": "ALCKYFFWKTFTSC",
+      "ddG": -39.1886,
+      "totalScore": -475.833,
+      "clashScore": 0.0,
+      "finalScore": 39.189,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 76,
+      "id": "iter10_cand003",
+      "sequence": "AGCKYEFWKTLTSC",
+      "ddG": -39.1528,
+      "totalScore": -463.1424,
+      "clashScore": 0.0,
+      "finalScore": 39.153,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 77,
+      "id": "iter07_cand002",
+      "sequence": "AGCKWFFWKTVTSC",
+      "ddG": -39.1364,
+      "totalScore": -480.5525,
+      "clashScore": 0.0,
+      "finalScore": 39.136,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 78,
+      "id": "iter02_cand005",
+      "sequence": "AGCKNDFWKTFGSE",
+      "ddG": -38.992,
+      "totalScore": -474.6984,
+      "clashScore": 0.0,
+      "finalScore": 38.992,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 79,
+      "id": "iter01_cand007",
+      "sequence": "AGCFIFFWKTFTSC",
+      "ddG": -38.9451,
+      "totalScore": -474.4507,
+      "clashScore": 0.0,
+      "finalScore": 38.945,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 80,
+      "id": "iter01_cand004",
+      "sequence": "AGCKNFFWKTKTSC",
+      "ddG": -38.8555,
+      "totalScore": -460.5982,
+      "clashScore": 0.0,
+      "finalScore": 38.855,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 81,
+      "id": "iter03_cand001",
+      "sequence": "AGCKFEFWKTVTSC",
+      "ddG": -38.7983,
+      "totalScore": -397.679,
+      "clashScore": 0.0,
+      "finalScore": 38.798,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 82,
+      "id": "iter09_cand006",
+      "sequence": "AGCKYDFWKTFTSC",
+      "ddG": -38.6632,
+      "totalScore": -471.2096,
+      "clashScore": 0.0,
+      "finalScore": 38.663,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 83,
+      "id": "iter03_cand003",
+      "sequence": "AGCKFDFWKTFTSC",
+      "ddG": -38.6159,
+      "totalScore": -487.9061,
+      "clashScore": 0.0,
+      "finalScore": 38.616,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 84,
+      "id": "iter02_cand001",
+      "sequence": "AGCKYDFWKTFTSC",
+      "ddG": -38.5584,
+      "totalScore": -470.6948,
+      "clashScore": 0.0,
+      "finalScore": 38.558,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 85,
+      "id": "iter10_cand003",
+      "sequence": "AGCKYEFWKTFTSC",
+      "ddG": -38.4334,
+      "totalScore": -182.9607,
+      "clashScore": 0.0,
+      "finalScore": 38.433,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 86,
+      "id": "iter02_cand003",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -38.3528,
+      "totalScore": -472.8163,
+      "clashScore": 0.0,
+      "finalScore": 38.353,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 87,
+      "id": "iter06_cand007",
+      "sequence": "KGCKNFFWKTFTSC",
+      "ddG": -38.3277,
+      "totalScore": -470.0152,
+      "clashScore": 0.0,
+      "finalScore": 38.328,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 88,
+      "id": "iter04_cand006",
+      "sequence": "AGCWNFFWKTFTSC",
+      "ddG": -38.3183,
+      "totalScore": -42.1511,
+      "clashScore": 0.0,
+      "finalScore": 38.318,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 89,
+      "id": "iter06_cand003",
+      "sequence": "AGCKWEFWKTLTSC",
+      "ddG": -38.2115,
+      "totalScore": -441.6861,
+      "clashScore": 0.0,
+      "finalScore": 38.212,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 90,
+      "id": "iter01_cand001",
+      "sequence": "AGCKFDFWKTITSC",
+      "ddG": -38.0159,
+      "totalScore": -449.541,
+      "clashScore": 0.0,
+      "finalScore": 38.016,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 91,
+      "id": "iter01_cand003",
+      "sequence": "AGCKNDFWKTLTSC",
+      "ddG": -37.8936,
+      "totalScore": -480.9424,
+      "clashScore": 0.0,
+      "finalScore": 37.894,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 92,
+      "id": "iter01_cand005",
+      "sequence": "AGCKWFFWKTFTSC",
+      "ddG": -37.8483,
+      "totalScore": -447.4286,
+      "clashScore": 0.0,
+      "finalScore": 37.848,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 93,
+      "id": "iter05_cand007",
+      "sequence": "AGCKNFFWKTMTSC",
+      "ddG": -37.7955,
+      "totalScore": -428.8556,
+      "clashScore": 0.0,
+      "finalScore": 37.795,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 94,
+      "id": "iter04_cand008",
+      "sequence": "AGCKNFFKKTFTSC",
+      "ddG": -37.6888,
+      "totalScore": -408.3768,
+      "clashScore": 0.0,
+      "finalScore": 37.689,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 95,
+      "id": "iter04_cand003",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -37.539,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 37.539,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 96,
+      "id": "iter01_cand003",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -37.4764,
+      "totalScore": -462.5129,
+      "clashScore": 0.0,
+      "finalScore": 37.476,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 97,
+      "id": "iter03_cand001",
+      "sequence": "AGCKWDFWKTVTSC",
+      "ddG": -37.4749,
+      "totalScore": -464.9769,
+      "clashScore": 0.0,
+      "finalScore": 37.475,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 98,
+      "id": "iter03_cand003",
+      "sequence": "AGCKFDFWKTITSC",
+      "ddG": -37.2191,
+      "totalScore": -436.652,
+      "clashScore": 0.0,
+      "finalScore": 37.219,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 99,
+      "id": "iter04_cand005",
+      "sequence": "AGCKWDFWKTITSC",
+      "ddG": -37.1232,
+      "totalScore": -441.3017,
+      "clashScore": 0.0,
+      "finalScore": 37.123,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 100,
+      "id": "iter08_cand005",
+      "sequence": "AGCKWEFWKTITSC",
+      "ddG": -36.973,
+      "totalScore": -469.6286,
+      "clashScore": 0.0,
+      "finalScore": 36.973,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 101,
+      "id": "iter01_cand004",
+      "sequence": "AFCKNFFWKTFTSC",
+      "ddG": -36.9319,
+      "totalScore": -464.1003,
+      "clashScore": 0.0,
+      "finalScore": 36.932,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 102,
+      "id": "iter07_cand002",
+      "sequence": "AGCKFFFWKTVTSC",
+      "ddG": -36.8631,
+      "totalScore": -483.5059,
+      "clashScore": 0.0,
+      "finalScore": 36.863,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 103,
+      "id": "iter01_cand001",
+      "sequence": "AGCKYEFWKTITSC",
+      "ddG": -36.8298,
+      "totalScore": -363.8021,
+      "clashScore": 0.0,
+      "finalScore": 36.83,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_9999"
+    },
+    {
+      "rank": 104,
+      "id": "iter07_cand008",
+      "sequence": "AMCKNFIWKAFTSC",
+      "ddG": -36.6697,
+      "totalScore": -396.2807,
+      "clashScore": 0.0,
+      "finalScore": 36.67,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 105,
+      "id": "iter01_cand003",
+      "sequence": "AGCKNDFWKTLTSC",
+      "ddG": -36.6409,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 36.641,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 106,
+      "id": "iter07_cand003",
+      "sequence": "AGCKYEFWKTFTSC",
+      "ddG": -36.6286,
+      "totalScore": -468.9754,
+      "clashScore": 0.0,
+      "finalScore": 36.629,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 107,
+      "id": "iter04_cand002",
+      "sequence": "AGCKWFFWKTLTSC",
+      "ddG": -36.5072,
+      "totalScore": -464.4664,
+      "clashScore": 0.0,
+      "finalScore": 36.507,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 108,
+      "id": "iter02_cand006",
+      "sequence": "WGCKNFFWPTWTSC",
+      "ddG": -36.5047,
+      "totalScore": -173.3848,
+      "clashScore": 0.0,
+      "finalScore": 36.505,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 109,
+      "id": "iter05_cand004",
+      "sequence": "AFCKNFFWKTFTSC",
+      "ddG": -36.5004,
+      "totalScore": -470.9896,
+      "clashScore": 0.0,
+      "finalScore": 36.5,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 110,
+      "id": "iter02_cand008",
+      "sequence": "AGCKNFFWKTFTSQ",
+      "ddG": -36.4678,
+      "totalScore": -186.5161,
+      "clashScore": 0.0,
+      "finalScore": 36.468,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 111,
+      "id": "iter10_cand002",
+      "sequence": "AGCKNDFWKTLTSC",
+      "ddG": -36.3101,
+      "totalScore": -446.6507,
+      "clashScore": 0.0,
+      "finalScore": 36.31,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 112,
+      "id": "iter03_cand004",
+      "sequence": "AGCKNFFWKTKTSC",
+      "ddG": -36.3039,
+      "totalScore": -446.7351,
+      "clashScore": 0.0,
+      "finalScore": 36.304,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 113,
+      "id": "iter06_cand002",
+      "sequence": "AGCKYFFWKTFTSC",
+      "ddG": -36.2189,
+      "totalScore": -465.1474,
+      "clashScore": 0.0,
+      "finalScore": 36.219,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 114,
+      "id": "iter10_cand005",
+      "sequence": "EGCKNFFWKTFTSQ",
+      "ddG": -35.9546,
+      "totalScore": -468.9023,
+      "clashScore": 0.0,
+      "finalScore": 35.955,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 115,
+      "id": "iter03_cand007",
+      "sequence": "AACKNFFWKTFTSC",
+      "ddG": -35.7268,
+      "totalScore": -471.5489,
+      "clashScore": 0.0,
+      "finalScore": 35.727,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 116,
+      "id": "iter06_cand001",
+      "sequence": "AGCKNDFWKTITSC",
+      "ddG": -35.6217,
+      "totalScore": -458.7951,
+      "clashScore": 0.0,
+      "finalScore": 35.622,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 117,
+      "id": "iter04_cand007",
+      "sequence": "AGCKEFMWKTFTSC",
+      "ddG": -35.5718,
+      "totalScore": -396.9504,
+      "clashScore": 0.0,
+      "finalScore": 35.572,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 118,
+      "id": "iter01_cand006",
+      "sequence": "ADCKNFFEGTFTSC",
+      "ddG": -35.4544,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 35.454,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 119,
+      "id": "iter02_cand006",
+      "sequence": "AGCKNFFWKWFTSC",
+      "ddG": -35.4392,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 35.439,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 120,
+      "id": "iter07_cand006",
+      "sequence": "AGCKQFFWKTFTSC",
+      "ddG": -35.4104,
+      "totalScore": -444.9068,
+      "clashScore": 0.0,
+      "finalScore": 35.41,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 121,
+      "id": "iter02_cand002",
+      "sequence": "AGCKWFFWKTLTSC",
+      "ddG": -35.2503,
+      "totalScore": -449.9894,
+      "clashScore": 0.0,
+      "finalScore": 35.25,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 122,
+      "id": "iter02_cand001",
+      "sequence": "AGCKNYFWKTITSC",
+      "ddG": -35.1792,
+      "totalScore": -317.6547,
+      "clashScore": 0.0,
+      "finalScore": 35.179,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 123,
+      "id": "iter03_cand006",
+      "sequence": "AGCKNFGWKTFTSC",
+      "ddG": -35.0406,
+      "totalScore": -403.0043,
+      "clashScore": 0.0,
+      "finalScore": 35.041,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 124,
+      "id": "iter08_cand003",
+      "sequence": "AGCKEFFWKTFTSC",
+      "ddG": -34.8849,
+      "totalScore": -462.1665,
+      "clashScore": 0.0,
+      "finalScore": 34.885,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 125,
+      "id": "iter09_cand003",
+      "sequence": "AGCKNDFWKTFTSC",
+      "ddG": -34.8812,
+      "totalScore": -400.4704,
+      "clashScore": 0.0,
+      "finalScore": 34.881,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 126,
+      "id": "iter09_cand003",
+      "sequence": "AGCKWDFWKTITSC",
+      "ddG": -34.8762,
+      "totalScore": -474.5298,
+      "clashScore": 0.0,
+      "finalScore": 34.876,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 127,
+      "id": "iter10_cand007",
+      "sequence": "AFCKEFFWKTFTSC",
+      "ddG": -34.8045,
+      "totalScore": -438.2325,
+      "clashScore": 0.0,
+      "finalScore": 34.804,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 128,
+      "id": "iter10_cand001",
+      "sequence": "AGCKWEFWKTVTSC",
+      "ddG": -34.6281,
+      "totalScore": -433.7655,
+      "clashScore": 0.0,
+      "finalScore": 34.628,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 129,
+      "id": "iter02_cand003",
+      "sequence": "AGCKNEFWKTLTSC",
+      "ddG": -34.5934,
+      "totalScore": -467.6507,
+      "clashScore": 0.0,
+      "finalScore": 34.593,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 130,
+      "id": "iter05_cand001",
+      "sequence": "AGCKFEFWKTVTSC",
+      "ddG": -34.5004,
+      "totalScore": -442.9475,
+      "clashScore": 0.0,
+      "finalScore": 34.5,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 131,
+      "id": "iter03_cand007",
+      "sequence": "AGCKNFFWITFTSC",
+      "ddG": -34.4656,
+      "totalScore": -432.0922,
+      "clashScore": 0.0,
+      "finalScore": 34.466,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 132,
+      "id": "iter02_cand005",
+      "sequence": "AGCKNFFWKHFTSM",
+      "ddG": -34.4489,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 34.449,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 133,
+      "id": "iter01_cand005",
+      "sequence": "AGCSPFFWKTFTSV",
+      "ddG": -34.4337,
+      "totalScore": -473.0852,
+      "clashScore": 0.0,
+      "finalScore": 34.434,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_3000"
+    },
+    {
+      "rank": 134,
+      "id": "iter07_cand003",
+      "sequence": "AGCKWDFWKTFTSC",
+      "ddG": -34.4036,
+      "totalScore": -475.4092,
+      "clashScore": 0.0,
+      "finalScore": 34.404,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 135,
+      "id": "iter07_cand004",
+      "sequence": "AHCKNFFGKTFTSI",
+      "ddG": -34.3464,
+      "totalScore": -468.9895,
+      "clashScore": 0.0,
+      "finalScore": 34.346,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 136,
+      "id": "iter03_cand007",
+      "sequence": "AGCKNFFWKTMTSC",
+      "ddG": -34.3251,
+      "totalScore": -456.9579,
+      "clashScore": 0.0,
+      "finalScore": 34.325,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 137,
+      "id": "iter02_cand006",
+      "sequence": "AGCKNFPWKHFTSC",
+      "ddG": -34.2381,
+      "totalScore": -399.4608,
+      "clashScore": 0.0,
+      "finalScore": 34.238,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 138,
+      "id": "iter05_cand006",
+      "sequence": "AGCKNFPWKHFTSC",
+      "ddG": -34.1857,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 34.186,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 139,
+      "id": "iter06_cand002",
+      "sequence": "AGCKNEFWKTFTSC",
+      "ddG": -34.1594,
+      "totalScore": -438.5733,
+      "clashScore": 0.0,
+      "finalScore": 34.159,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 140,
+      "id": "iter04_cand001",
+      "sequence": "AGCKFDFWKTLTSC",
+      "ddG": -34.1432,
+      "totalScore": -466.1811,
+      "clashScore": 0.0,
+      "finalScore": 34.143,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 141,
+      "id": "iter02_cand006",
+      "sequence": "AGCKNWFWVSFTSC",
+      "ddG": -34.1164,
+      "totalScore": -455.2391,
+      "clashScore": 0.0,
+      "finalScore": 34.116,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 142,
+      "id": "iter01_cand002",
+      "sequence": "AGCKYDFWKTFTSC",
+      "ddG": -33.9758,
+      "totalScore": -459.3469,
+      "clashScore": 0.0,
+      "finalScore": 33.976,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 143,
+      "id": "iter02_cand002",
+      "sequence": "AGCKYDFWKTITSC",
+      "ddG": -33.9135,
+      "totalScore": -477.5045,
+      "clashScore": 0.0,
+      "finalScore": 33.913,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 144,
+      "id": "iter05_cand002",
+      "sequence": "AGCKFEFWKTFTSC",
+      "ddG": -33.8697,
+      "totalScore": -474.8799,
+      "clashScore": 0.0,
+      "finalScore": 33.87,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 145,
+      "id": "iter08_cand008",
+      "sequence": "AGCENFFWKTFTSC",
+      "ddG": -33.8669,
+      "totalScore": -465.9117,
+      "clashScore": 0.0,
+      "finalScore": 33.867,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 146,
+      "id": "iter03_cand004",
+      "sequence": "AGCKFEFWKTITSC",
+      "ddG": -33.7367,
+      "totalScore": -450.6502,
+      "clashScore": 0.0,
+      "finalScore": 33.737,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 147,
+      "id": "iter04_cand001",
+      "sequence": "AGCKFEFWKTVTSC",
+      "ddG": -33.6922,
+      "totalScore": -456.0726,
+      "clashScore": 0.0,
+      "finalScore": 33.692,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 148,
+      "id": "iter05_cand004",
+      "sequence": "AGCKNEFWKTVTSC",
+      "ddG": -33.6745,
+      "totalScore": -459.0541,
+      "clashScore": 0.0,
+      "finalScore": 33.675,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 149,
+      "id": "iter05_cand003",
+      "sequence": "AGCKFFFWKTFTSC",
+      "ddG": -33.6452,
+      "totalScore": -376.361,
+      "clashScore": 0.0,
+      "finalScore": 33.645,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 150,
+      "id": "iter02_cand002",
+      "sequence": "AGCSNFFWKTQVSC",
+      "ddG": -33.471,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 33.471,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 151,
+      "id": "iter02_cand001",
+      "sequence": "AGCKWDFWKTVTSC",
+      "ddG": -33.4677,
+      "totalScore": -367.7614,
+      "clashScore": 0.0,
+      "finalScore": 33.468,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 152,
+      "id": "iter10_cand008",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": -33.3935,
+      "totalScore": -469.0364,
+      "clashScore": 0.0,
+      "finalScore": 33.394,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 153,
+      "id": "iter09_cand006",
+      "sequence": "AGCKNFFEKTFTSI",
+      "ddG": -33.3337,
+      "totalScore": -359.0625,
+      "clashScore": 0.0,
+      "finalScore": 33.334,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 154,
+      "id": "iter01_cand001",
+      "sequence": "AGCKWDFWKTFTSC",
+      "ddG": -33.2766,
+      "totalScore": -481.3552,
+      "clashScore": 0.0,
+      "finalScore": 33.277,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 155,
+      "id": "iter01_cand002",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -33.0208,
+      "totalScore": -464.4291,
+      "clashScore": 0.0,
+      "finalScore": 33.021,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 156,
+      "id": "iter06_cand005",
+      "sequence": "AGCKNFFWLTFTSC",
+      "ddG": -32.8678,
+      "totalScore": -442.7611,
+      "clashScore": 0.0,
+      "finalScore": 32.868,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 157,
+      "id": "iter09_cand008",
+      "sequence": "AGCANFFWKRFTSC",
+      "ddG": -32.8583,
+      "totalScore": -466.6589,
+      "clashScore": 0.0,
+      "finalScore": 32.858,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 158,
+      "id": "iter02_cand006",
+      "sequence": "AGCKNFGWKTFTSC",
+      "ddG": -32.8187,
+      "totalScore": -466.9897,
+      "clashScore": 0.0,
+      "finalScore": 32.819,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 159,
+      "id": "iter01_cand008",
+      "sequence": "AGCKNMFWKRFYSC",
+      "ddG": -32.7038,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 32.704,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 160,
+      "id": "iter05_cand006",
+      "sequence": "AGCKNFFEKTFTSI",
+      "ddG": -32.7038,
+      "totalScore": -481.3686,
+      "clashScore": 0.0,
+      "finalScore": 32.704,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 161,
+      "id": "iter06_cand006",
+      "sequence": "AGCKQFFWKTFTSC",
+      "ddG": -32.6287,
+      "totalScore": -467.3129,
+      "clashScore": 0.0,
+      "finalScore": 32.629,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 162,
+      "id": "iter04_cand002",
+      "sequence": "AGCKWDFWKTLTSC",
+      "ddG": -32.6004,
+      "totalScore": -457.5485,
+      "clashScore": 0.0,
+      "finalScore": 32.6,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 163,
+      "id": "iter04_cand004",
+      "sequence": "AGCKNIMWKTFTSC",
+      "ddG": -32.4302,
+      "totalScore": -468.7905,
+      "clashScore": 0.0,
+      "finalScore": 32.43,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 164,
+      "id": "iter03_cand002",
+      "sequence": "AGCKYEFWKTVTSC",
+      "ddG": -32.4234,
+      "totalScore": -461.6854,
+      "clashScore": 0.0,
+      "finalScore": 32.423,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 165,
+      "id": "iter03_cand006",
+      "sequence": "AGCKNFFEKTFTSI",
+      "ddG": -32.3423,
+      "totalScore": -481.9485,
+      "clashScore": 0.0,
+      "finalScore": 32.342,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 166,
+      "id": "iter07_cand008",
+      "sequence": "AGCKNYFWKTQTSS",
+      "ddG": -32.3352,
+      "totalScore": -454.1616,
+      "clashScore": 0.0,
+      "finalScore": 32.335,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 167,
+      "id": "iter08_cand007",
+      "sequence": "AGCKNFFNKTFTSC",
+      "ddG": -32.2372,
+      "totalScore": -434.0091,
+      "clashScore": 0.0,
+      "finalScore": 32.237,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 168,
+      "id": "iter03_cand008",
+      "sequence": "AGCENFFWKTFTSC",
+      "ddG": -32.2036,
+      "totalScore": -201.4788,
+      "clashScore": 0.0,
+      "finalScore": 32.204,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 169,
+      "id": "iter06_cand004",
+      "sequence": "AWCKNFFLKTFTSC",
+      "ddG": -32.1987,
+      "totalScore": -420.7412,
+      "clashScore": 0.0,
+      "finalScore": 32.199,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 170,
+      "id": "iter03_cand005",
+      "sequence": "AGCKQFVWETFTSC",
+      "ddG": -32.0999,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 32.1,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 171,
+      "id": "iter01_cand008",
+      "sequence": "AGCKNFFHKTFTSC",
+      "ddG": -32.0215,
+      "totalScore": -457.1188,
+      "clashScore": 0.0,
+      "finalScore": 32.022,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 172,
+      "id": "iter03_cand001",
+      "sequence": "AGCKYDFWKTLTSC",
+      "ddG": -31.9816,
+      "totalScore": -420.1003,
+      "clashScore": 0.0,
+      "finalScore": 31.982,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 173,
+      "id": "iter03_cand001",
+      "sequence": "AGCKNDFWKTITSC",
+      "ddG": -31.9369,
+      "totalScore": -458.5429,
+      "clashScore": 0.0,
+      "finalScore": 31.937,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 174,
+      "id": "iter08_cand008",
+      "sequence": "AGCKNQQWKTFQSC",
+      "ddG": -31.645,
+      "totalScore": -459.2506,
+      "clashScore": 0.0,
+      "finalScore": 31.645,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 175,
+      "id": "iter02_cand003",
+      "sequence": "AGCKNFFWKTLTSC",
+      "ddG": -31.6345,
+      "totalScore": -462.133,
+      "clashScore": 0.0,
+      "finalScore": 31.634,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 176,
+      "id": "iter09_cand008",
+      "sequence": "AGCKNFFWKTFTSS",
+      "ddG": -31.4666,
+      "totalScore": -453.9625,
+      "clashScore": 0.0,
+      "finalScore": 31.467,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 177,
+      "id": "iter08_cand007",
+      "sequence": "AACKNFFWKTFTSC",
+      "ddG": -31.3983,
+      "totalScore": -479.0222,
+      "clashScore": 0.0,
+      "finalScore": 31.398,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 178,
+      "id": "iter02_cand004",
+      "sequence": "AGCKWDFWKTVTSC",
+      "ddG": -31.1229,
+      "totalScore": -432.0929,
+      "clashScore": 0.0,
+      "finalScore": 31.123,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 179,
+      "id": "iter01_cand001",
+      "sequence": "AECKNFFWTTFTSC",
+      "ddG": -31.1226,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 31.123,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 180,
+      "id": "iter01_cand007",
+      "sequence": "AGCKNFFWKTFSSC",
+      "ddG": -31.0541,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 31.054,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 181,
+      "id": "iter08_cand006",
+      "sequence": "WGCKNFFAKTFTSC",
+      "ddG": -31.0511,
+      "totalScore": -443.4412,
+      "clashScore": 0.0,
+      "finalScore": 31.051,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 182,
+      "id": "iter10_cand001",
+      "sequence": "AGCKYEFWKTVTSC",
+      "ddG": -30.9375,
+      "totalScore": -401.4441,
+      "clashScore": 0.0,
+      "finalScore": 30.938,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 183,
+      "id": "iter04_cand005",
+      "sequence": "AGCKNDFWKTFTSC",
+      "ddG": -30.8587,
+      "totalScore": -431.5347,
+      "clashScore": 0.0,
+      "finalScore": 30.859,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 184,
+      "id": "iter01_cand004",
+      "sequence": "AVCKNFFWKTFTSC",
+      "ddG": -30.7907,
+      "totalScore": -462.1571,
+      "clashScore": 0.0,
+      "finalScore": 30.791,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 185,
+      "id": "iter02_cand001",
+      "sequence": "AGCKFFFWKTLTSC",
+      "ddG": -30.5993,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 30.599,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 186,
+      "id": "iter01_cand005",
+      "sequence": "AGCKNFFWKTHTSC",
+      "ddG": -30.2834,
+      "totalScore": -466.2727,
+      "clashScore": 0.0,
+      "finalScore": 30.283,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_4000"
+    },
+    {
+      "rank": 187,
+      "id": "iter03_cand008",
+      "sequence": "AGCKAFMWPTFTSC",
+      "ddG": -30.2207,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 30.221,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 188,
+      "id": "iter10_cand007",
+      "sequence": "AGCKRFDWKTFYSC",
+      "ddG": -30.0645,
+      "totalScore": -440.4747,
+      "clashScore": 0.0,
+      "finalScore": 30.064,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 189,
+      "id": "iter05_cand005",
+      "sequence": "ATCKNFFVKTFTSC",
+      "ddG": -29.9207,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 29.921,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 190,
+      "id": "iter03_cand005",
+      "sequence": "AGCKNDFWKTFGSE",
+      "ddG": -29.7221,
+      "totalScore": -453.7203,
+      "clashScore": 0.0,
+      "finalScore": 29.722,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 191,
+      "id": "iter09_cand001",
+      "sequence": "AGCKNEFWKTITSC",
+      "ddG": -29.2719,
+      "totalScore": -120.4716,
+      "clashScore": 0.0,
+      "finalScore": 29.272,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 192,
+      "id": "iter10_cand006",
+      "sequence": "AGCKNFFWDTSTSC",
+      "ddG": -29.2566,
+      "totalScore": -470.5882,
+      "clashScore": 0.0,
+      "finalScore": 29.257,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_6000"
+    },
+    {
+      "rank": 193,
+      "id": "iter03_cand007",
+      "sequence": "AGCKNRFWKTFTSC",
+      "ddG": -28.8515,
+      "totalScore": -426.8119,
+      "clashScore": 0.0,
+      "finalScore": 28.852,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 194,
+      "id": "iter10_cand005",
+      "sequence": "AGCKYEFWKTITSC",
+      "ddG": -28.786,
+      "totalScore": -427.4189,
+      "clashScore": 0.0,
+      "finalScore": 28.786,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 195,
+      "id": "iter09_cand007",
+      "sequence": "AGCKNDFWKTFTSC",
+      "ddG": -28.5596,
+      "totalScore": -463.9063,
+      "clashScore": 0.0,
+      "finalScore": 28.56,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 196,
+      "id": "iter02_cand002",
+      "sequence": "AGCKNDFWKTVTSC",
+      "ddG": -28.4564,
+      "totalScore": -333.3208,
+      "clashScore": 0.0,
+      "finalScore": 28.456,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 197,
+      "id": "iter10_cand004",
+      "sequence": "AHCKNFEWKMFTSC",
+      "ddG": -28.2925,
+      "totalScore": -438.4191,
+      "clashScore": 0.0,
+      "finalScore": 28.293,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_7000"
+    },
+    {
+      "rank": 198,
+      "id": "iter02_cand003",
+      "sequence": "AGCKMFFWKTFTSH",
+      "ddG": -28.1148,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 28.115,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    },
+    {
+      "rank": 199,
+      "id": "iter03_cand002",
+      "sequence": "AGCKNFFWKTITSC",
+      "ddG": -28.0342,
+      "totalScore": -446.3505,
+      "clashScore": 0.0,
+      "finalScore": 28.034,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_5000"
+    },
+    {
+      "rank": 200,
+      "id": "iter04_cand008",
+      "sequence": "AGCKNFFKKTFTSC",
+      "ddG": -28.0245,
+      "totalScore": 0.0,
+      "clashScore": 0.0,
+      "finalScore": 28.024,
+      "result": "PASS",
+      "failReason": "",
+      "runId": "sst14_mutdock_1000"
+    }
+  ],
+  "qc_gates": [
+    {
+      "name": "RosettaGate",
+      "criterion": "ddG <= -5.0",
+      "passed": 1,
+      "failed": 7,
+      "total": 8
+    }
+  ],
+  "convergence": [
+    {
+      "iteration": 1,
+      "bestDdG": -34.4337,
+      "topCandidates": 2,
+      "converged": false
+    },
+    {
+      "iteration": 2,
+      "bestDdG": -34.5934,
+      "topCandidates": 1,
+      "converged": false
+    },
+    {
+      "iteration": 3,
+      "bestDdG": -50.5792,
+      "topCandidates": 1,
+      "converged": false
+    }
+  ],
+  "live_apis": {
+    "esmfold": "pending",
+    "molmim": "pending"
+  },
+  "best_candidate": {
+    "id": "iter03_cand006",
+    "sequence": "AGCKNFFWKTFTSC",
+    "ddG": -50.579,
+    "totalScore": -475.318
+  },
+  "molecules": [],
+  "visualization_images": [],
+  "baseline": null,
+  "completed": true,
+  "convergence_status": {
+    "converged": false,
+    "p_value": null,
+    "cv": null,
+    "recommendation": "Need at least 6 iterations (have 3); keep running."
+  }
+}

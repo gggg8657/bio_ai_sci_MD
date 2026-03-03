@@ -1,0 +1,109 @@
+{
+  "run_id": "paper_validation_10trial",
+  "started_at": "2026-02-27T08:00:00+00:00",
+  "updated_at": "2026-02-27T10:00:00+00:00",
+  "iteration": 10,
+  "total_iterations": 10,
+  "llm_model": "PyRosetta FlexPepDock (10-trial validation)",
+  "target": "SSTR2",
+  "reference": "SST-14 native + literature analogs",
+  "steps": [],
+  "agents": [],
+  "rosetta_substeps": [],
+  "timeline": [],
+  "historical_candidates": [],
+  "qc_gates": [],
+  "convergence": [],
+  "live_apis": {},
+  "molecules": [],
+  "visualization_images": [],
+  "baseline": {
+    "sequence": "AGCKNFFWKTFTSC"
+  },
+  "candidates": [
+    {
+      "rank": 1,
+      "id": "NOV-01",
+      "sequence": "YSCKNFFWKTFTSN",
+      "ddG": -46.881,
+      "totalScore": -33.119,
+      "clashScore": 0.0,
+      "finalScore": 46.881,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 2,
+      "id": "LIT-01",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddG": -46.252,
+      "totalScore": -26.97,
+      "clashScore": 0.0,
+      "finalScore": 46.252,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 3,
+      "id": "LIT-02",
+      "sequence": "FCCKNFFWKTCTSC",
+      "ddG": -44.761,
+      "totalScore": -33.932,
+      "clashScore": 0.0,
+      "finalScore": 44.761,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 4,
+      "id": "NOV-02",
+      "sequence": "AGCKNDFWKTFGSE",
+      "ddG": -41.781,
+      "totalScore": -38.385,
+      "clashScore": 0.0,
+      "finalScore": 41.781,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 5,
+      "id": "SAN-02",
+      "sequence": "AGCKNFFWATFTSC",
+      "ddG": -39.905,
+      "totalScore": -28.053,
+      "clashScore": 0.0,
+      "finalScore": 39.905,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 6,
+      "id": "SAN-01",
+      "sequence": "AGCKNFFAKTFTSC",
+      "ddG": -39.504,
+      "totalScore": -30.562,
+      "clashScore": 0.0,
+      "finalScore": 39.504,
+      "result": "PASS",
+      "failReason": ""
+    },
+    {
+      "rank": 7,
+      "id": "LIT-03",
+      "sequence": "APCKNFFWKTFSSC",
+      "ddG": -38.531,
+      "totalScore": -29.126,
+      "clashScore": 0.0,
+      "finalScore": 38.531,
+      "result": "PASS",
+      "failReason": ""
+    }
+  ],
+  "best_candidate": {
+    "id": "NOV-01",
+    "sequence": "YSCKNFFWKTFTSN",
+    "ddG": -46.881,
+    "totalScore": -33.119
+  },
+  "completed": true
+}
