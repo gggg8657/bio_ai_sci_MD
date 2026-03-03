@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-02-24T17:17:37.595432+00:00",
-  "run_id": "sst14_mutdock_2000",
+  "created_at": "2026-02-28T03:41:00.993031+00:00",
+  "run_id": "sst14_mutdock_1000",
   "config": {
-    "template_pdb": "/mnt/g/repos/bio/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb",
+    "template_pdb": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb",
     "original_sequence": "AGCKNFFWKTFTSC",
     "design_positions": [
       1,
@@ -18,17 +18,19 @@
       12,
       14
     ],
-    "n_candidates": 2,
-    "seed_base": 2000,
+    "n_candidates": 8,
+    "seed_base": 1000,
     "conda_env": "bio-tools",
     "output_dir": "runs/pyrosetta_flow",
-    "peptide_chain": 2,
-    "max_iterations": 2,
+    "peptide_chain": 1,
+    "max_iterations": 10,
     "top_k": 5,
     "objective_mode": "auto",
     "rosetta_ddg_max": -5.0,
     "rosetta_clash_max": 10,
-    "planner_mode": "pyrosetta_only"
+    "planner_mode": "pyrosetta_only",
+    "max_parallel_workers": 4,
+    "llm_model_override": "qwen3:8b"
   },
   "notebook_mapping": [
     {
@@ -53,10 +55,10 @@
     }
   ],
   "baseline": {
-    "ddg": -39.802,
-    "total_score": -460.2963,
+    "ddg": -38.4945,
+    "total_score": -469.4487,
     "pre_score": 48.9961,
-    "score_delta": -509.2924,
+    "score_delta": -518.4448,
     "clash_score": 0.0,
     "constraint_violations": 0
   },
@@ -64,29 +66,33 @@
     {
       "summary": {
         "iteration": 1,
-        "run_id": "sst14_mutdock_2000",
-        "hypothesis": "초기 탐색: mutate -> dock -> QC -> critic -> reporter 경로로 PyRosetta 기반 기준선(baseline)을 확립한다.",
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Aromatic and hydrophobic residue substitutions at positions 5, 6, and 11 will improve binding affinity through enhanced hydrophobic interactions and charge complementarity with the SSTR2 binding pocket",
         "objective_mode": "ddg_only",
-        "n_candidates": 1,
-        "best_ddg": -18.3762,
-        "mean_ddg": -18.3762,
+        "n_candidates": 5,
+        "best_ddg": -43.5485,
+        "mean_ddg": -33.0717,
         "selected_ids": [
-          "iter01_cand001"
+          "iter01_cand001",
+          "iter01_cand004",
+          "iter01_cand002",
+          "iter01_cand005",
+          "iter01_cand007"
         ],
-        "critic_hypothesis": "이전 iteration과 동일한 파라미터로 재현성 확인 및 후보 다양성 탐색.",
+        "critic_hypothesis": "Initial hypothesis about ddG-driven design needs refinement - structural quality must be explicitly optimized alongside stability",
         "report_paths": {
-          "summary_md": "/mnt/g/repos/bio/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/08_reports/summary.md",
-          "rank_csv": "/mnt/g/repos/bio/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/08_reports/rank_table.csv"
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_01/08_reports/rank_table.csv"
         }
       },
       "candidates": [
         {
           "iteration": 1,
           "candidate_id": "iter01_cand001",
-          "sequence": "AGCKVFFWKTFHSC",
-          "ddg": -18.3762,
-          "total_score": -457.3942,
-          "clash_score": 1.0,
+          "sequence": "AGCKWDFWKTFTSC",
+          "ddg": -26.3598,
+          "total_score": -442.4753,
+          "clash_score": 0.0,
           "source": "mutate_then_dock",
           "selected": true,
           "objective_mode": "ddg_only",
@@ -94,11 +100,83 @@
         },
         {
           "iteration": 1,
-          "candidate_id": "iter01_cand002",
-          "sequence": "AGCSNFFWKTQVSC",
-          "ddg": 6.8374,
-          "total_score": -371.1975,
+          "candidate_id": "iter01_cand004",
+          "sequence": "AVCKNFFWKTFTSC",
+          "ddg": -30.7907,
+          "total_score": -462.1571,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand003",
+          "sequence": "AGCKNDFWKTLTSC",
+          "ddg": 22.498,
+          "total_score": -394.4793,
           "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand002",
+          "sequence": "AGCKYDFWKTFTSC",
+          "ddg": -26.8112,
+          "total_score": -454.7591,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand005",
+          "sequence": "AGCKWFFWKTFTSC",
+          "ddg": -37.8483,
+          "total_score": -447.4286,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand006",
+          "sequence": "ADCKNFFEGTFTSC",
+          "ddg": -8.2935,
+          "total_score": -430.3558,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand007",
+          "sequence": "AGCKNFFWKTFSSC",
+          "ddg": -43.5485,
+          "total_score": -480.2593,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_only",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 1,
+          "candidate_id": "iter01_cand008",
+          "sequence": "AGCKNMFWKRFYSC",
+          "ddg": -19.2329,
+          "total_score": -432.7075,
+          "clash_score": 1.0,
           "source": "mutate_then_dock",
           "selected": false,
           "objective_mode": "ddg_only",
@@ -109,29 +187,105 @@
     {
       "summary": {
         "iteration": 2,
-        "run_id": "sst14_mutdock_2000",
-        "hypothesis": "이전 iteration과 동일한 파라미터로 재현성 확인 및 후보 다양성 탐색.",
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Introducing aromatic residues at position 5 and charged residues at position 6 will enhance binding affinity through improved hydrophobic and electrostatic interactions with the SSTR2 receptor.",
         "objective_mode": "ddg_plus_constraints",
-        "n_candidates": 1,
-        "best_ddg": -7.5694,
-        "mean_ddg": -7.5694,
+        "n_candidates": 5,
+        "best_ddg": -42.3377,
+        "mean_ddg": -33.9044,
         "selected_ids": [
-          "iter02_cand002"
+          "iter02_cand004",
+          "iter02_cand002",
+          "iter02_cand003",
+          "iter02_cand001",
+          "iter02_cand005"
         ],
-        "critic_hypothesis": "이전 iteration과 동일한 파라미터로 재현성 확인 및 후보 다양성 탐색.",
+        "critic_hypothesis": "Structural validity requires balancing energy optimization with geometric constraints rather than prioritizing extreme ddG values",
         "report_paths": {
-          "summary_md": "/mnt/g/repos/bio/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/08_reports/summary.md",
-          "rank_csv": "/mnt/g/repos/bio/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/08_reports/rank_table.csv"
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/08_reports/rank_table.csv"
         }
       },
       "candidates": [
         {
           "iteration": 2,
-          "candidate_id": "iter02_cand001",
-          "sequence": "AGCMNYFWKMFTSC",
-          "ddg": -34.0812,
-          "total_score": -440.2688,
+          "candidate_id": "iter02_cand004",
+          "sequence": "AGCKWDFWKTVTSC",
+          "ddg": -31.1229,
+          "total_score": -432.0929,
+          "clash_score": 1.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand002",
+          "sequence": "AGCKYDFWKTITSC",
+          "ddg": -33.9135,
+          "total_score": -477.5045,
           "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand003",
+          "sequence": "AGCKNFFWKTLTSC",
+          "ddg": -39.6336,
+          "total_score": -399.8587,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand001",
+          "sequence": "AGCKFFFWKTLTSC",
+          "ddg": -22.5142,
+          "total_score": -427.6683,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand005",
+          "sequence": "AGCKWFFWKTITSC",
+          "ddg": -42.3377,
+          "total_score": -468.4077,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand007",
+          "sequence": "AGCKNDFWKTFTSC",
+          "ddg": 999.0,
+          "total_score": 999.0,
+          "clash_score": 999.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNDFWKTFTSC\n  Mutated pos 6: F -> D (ASP)\nApplied 1 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 52.88\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n  [disulfide] Post-refinement SG-SG distance: 2.046 A (INTACT)\nTraceback (most recent call last):\n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 506, in <module>\n    print(f\"Post-refinement total_score: {total_score:.2f} (delta={score_delta:.2f})\", file=sys.stderr)\n    ^^^^^^\n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 485, in main\n    pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 376, in compute_total_score\n    \"\"\"\n        \nTypeError: __call__(): incompatible function arguments. The following argument types are supported:\n    1. (self: pyrosetta.rosetta.core.scoring.ScoreFunction, pose: pyrosetta.rosetta.core.pose.Pose) -> float\n\nInvoked with: <pyrosetta.rosetta.core.scoring.ScoreFunction object at 0x1075de870>, (<pyrosetta.rosetta.core.pose.Pose object at 0x107593d70>, {'disulfide_intact': True, 'sg_sg_distance': 2.0461}) :: cmd=/Users/gimdongju/miniforge3/envs/bio-tools/bin/python /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb --output /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_007.pdb --protocol flexpep_refine --reference-complex /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb --target-sequence AGCKNDFWKTFTSC --peptide-chain 1"
+        },
+        {
+          "iteration": 2,
+          "candidate_id": "iter02_cand006",
+          "sequence": "AGCKNFFWKTVTSC",
+          "ddg": 18.6069,
+          "total_score": -364.7293,
+          "clash_score": 4.0,
           "source": "mutate_then_dock",
           "selected": false,
           "objective_mode": "ddg_plus_constraints",
@@ -139,10 +293,977 @@
         },
         {
           "iteration": 2,
-          "candidate_id": "iter02_cand002",
-          "sequence": "TGCKYFFKKTFTSC",
-          "ddg": -7.5694,
-          "total_score": -440.6174,
+          "candidate_id": "iter02_cand008",
+          "sequence": "AGCKNEFWKTITSC",
+          "ddg": 999.0,
+          "total_score": 999.0,
+          "clash_score": 999.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": "Script failed: flexpep_dock.py :: Mode: MutateResidue from reference complex\nReference peptide (chain 1): AGCKNFFWKTFTSC (14 residues)\nTarget sequence: AGCKNEFWKTITSC\n  Mutated pos 6: F -> E (GLU)\n  Mutated pos 11: F -> I (ILE)\nApplied 2 mutations\n  Reordering: peptide chain 1 → last (chain 2)\n  Reordered: 2 chains, 383 residues (chain order: B → A)\nPre-refinement total_score: 26.85\n  [disulfide] Added SG-SG constraint: res 372 <-> res 383 (harmonic 2.05 A, sd=0.3)\n  [disulfide] Post-refinement SG-SG distance: 2.066 A (INTACT)\nTraceback (most recent call last):\n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 520, in <module>\n    # stdout = JSON only (parsed by step06_rosetta.py)\n    ^^^^^^\n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 499, in main\n    \n  File \"/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py\", line 390, in compute_total_score\n    return scorefxn(pose)\n           ^^^^^^^^^^^^^^\nTypeError: __call__(): incompatible function arguments. The following argument types are supported:\n    1. (self: pyrosetta.rosetta.core.scoring.ScoreFunction, pose: pyrosetta.rosetta.core.pose.Pose) -> float\n\nInvoked with: <pyrosetta.rosetta.core.scoring.ScoreFunction object at 0x1172fedb0>, (<pyrosetta.rosetta.core.pose.Pose object at 0x1171544b0>, {'disulfide_intact': True, 'sg_sg_distance': 2.0658}) :: cmd=/Users/gimdongju/miniforge3/envs/bio-tools/bin/python /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/AG_src/scripts/flexpep_dock.py --input /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb --output /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_02/cand_008.pdb --protocol flexpep_refine --reference-complex /Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/data/fold_test1_model_0.pdb --target-sequence AGCKNEFWKTITSC --peptide-chain 1"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 3,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Optimizing aromatic/charged residues at positions 5-6 and hydrophobic diversity at 11 will improve binding affinity by enhancing electrostatic complementarity and hydrophobic packing in the SSTR2 pocket",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -40.7263,
+        "mean_ddg": -35.7309,
+        "selected_ids": [
+          "iter03_cand001",
+          "iter03_cand002",
+          "iter03_cand003",
+          "iter03_cand004",
+          "iter03_cand008"
+        ],
+        "critic_hypothesis": "Structural modeling requires tighter integration of docking constraints with energy minimization to achieve both low ddG and acceptable clash scores",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_03/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand001",
+          "sequence": "AGCKYDFWKTLTSC",
+          "ddg": -31.9816,
+          "total_score": -420.1003,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand002",
+          "sequence": "AGCKYEFWKTVTSC",
+          "ddg": -32.4234,
+          "total_score": -461.6854,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand003",
+          "sequence": "AGCKFDFWKTITSC",
+          "ddg": -37.2191,
+          "total_score": -436.652,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand004",
+          "sequence": "AGCKNFFWKTKTSC",
+          "ddg": -36.3039,
+          "total_score": -446.7351,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand005",
+          "sequence": "AGCKQFVWETFTSC",
+          "ddg": 32.5167,
+          "total_score": -242.153,
+          "clash_score": 13.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand007",
+          "sequence": "AGCKNRFWKTFTSC",
+          "ddg": -28.8515,
+          "total_score": -426.8119,
+          "clash_score": 3.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand008",
+          "sequence": "AGCKAFMWPTFTSC",
+          "ddg": -40.7263,
+          "total_score": -357.7299,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 3,
+          "candidate_id": "iter03_cand006",
+          "sequence": "AGCKNDFWKDFTSG",
+          "ddg": -21.3789,
+          "total_score": -383.7898,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 4,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Mutating positions 5, 6, and 11 to aromatic or charged residues will enhance binding affinity by optimizing hydrophobic interactions and charge complementarity in the SSTR2 binding pocket.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -40.8887,
+        "mean_ddg": -37.6727,
+        "selected_ids": [
+          "iter04_cand001",
+          "iter04_cand003",
+          "iter04_cand006",
+          "iter04_cand008",
+          "iter04_cand007"
+        ],
+        "critic_hypothesis": "Structural sampling is limited by overly strict clash tolerance and constraint-based objective function, requiring parameter adjustments to improve model quality.",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_04/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_04/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand004",
+          "sequence": "AGCSNFFKETFTSC",
+          "ddg": -24.0013,
+          "total_score": -462.6821,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand001",
+          "sequence": "AGCKFDFWKTLTSC",
+          "ddg": -34.1432,
+          "total_score": -466.1811,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand002",
+          "sequence": "AGCKWDFWKTLTSC",
+          "ddg": -32.6004,
+          "total_score": -457.5485,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand003",
+          "sequence": "AGCKNFFWKTITSC",
+          "ddg": -40.8887,
+          "total_score": -478.5874,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand005",
+          "sequence": "AGCKNFFWKTHTSC",
+          "ddg": -21.9837,
+          "total_score": -449.3876,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand006",
+          "sequence": "WGCKNFFWPTWTSC",
+          "ddg": -40.0708,
+          "total_score": -435.1796,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand008",
+          "sequence": "AGCKNFFKKTFTSC",
+          "ddg": -37.6888,
+          "total_score": -408.3768,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 4,
+          "candidate_id": "iter04_cand007",
+          "sequence": "AGCKEFMWKTFTSC",
+          "ddg": -35.5718,
+          "total_score": -396.9504,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 5,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Mutating positions 5, 6, and 11 to introduce aromatic, charged, or hydrophobic residues will enhance binding affinity by optimizing interactions with the SSTR2 receptor's binding pocket.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 4,
+        "best_ddg": -40.1617,
+        "mean_ddg": -29.7508,
+        "selected_ids": [
+          "iter05_cand002",
+          "iter05_cand001",
+          "iter05_cand004",
+          "iter05_cand006"
+        ],
+        "critic_hypothesis": "Structural constraints are overriding energy optimization, requiring balance between energy and structural quality parameters",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_05/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand002",
+          "sequence": "AGCKFDFWKTVTSC",
+          "ddg": -40.1617,
+          "total_score": -474.2705,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand001",
+          "sequence": "AGCKWEFWKTFTSC",
+          "ddg": -24.2369,
+          "total_score": -445.0376,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand004",
+          "sequence": "AFCKNFFWKTFTSC",
+          "ddg": -36.5004,
+          "total_score": -470.9896,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand003",
+          "sequence": "AGCKYEFWKTLTSC",
+          "ddg": 2.7794,
+          "total_score": -410.2472,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand005",
+          "sequence": "ATCKNFFVKTFTSC",
+          "ddg": -3.8068,
+          "total_score": 119.3016,
+          "clash_score": 11.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand006",
+          "sequence": "AGCKNFPWKHFTSC",
+          "ddg": -18.1042,
+          "total_score": -331.083,
+          "clash_score": 6.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand007",
+          "sequence": "NRCKNNFWKTFTSC",
+          "ddg": 38.3946,
+          "total_score": -363.1033,
+          "clash_score": 6.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 5,
+          "candidate_id": "iter05_cand008",
+          "sequence": "AGCKNFFHKTFTSC",
+          "ddg": 28.9405,
+          "total_score": -347.7859,
+          "clash_score": 5.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 6,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Mutating positions 5, 6, and 11 to introduce aromatic/hydrophobic residues will further decrease ddG by optimizing hydrophobic interactions with the SSTR2 binding pocket.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -39.4938,
+        "mean_ddg": -31.2412,
+        "selected_ids": [
+          "iter06_cand003",
+          "iter06_cand001",
+          "iter06_cand002",
+          "iter06_cand007",
+          "iter06_cand006"
+        ],
+        "critic_hypothesis": "Structural quality metrics (pLDDT/dock) require explicit prioritization alongside ddG optimization to ensure biologically relevant designs",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_06/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_06/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand003",
+          "sequence": "AGCKWEFWKTLTSC",
+          "ddg": -38.2115,
+          "total_score": -441.6861,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand001",
+          "sequence": "AGCKNDFWKTITSC",
+          "ddg": -35.6217,
+          "total_score": -458.7951,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand002",
+          "sequence": "AGCKNDFWKTVTSC",
+          "ddg": -39.4938,
+          "total_score": -482.0998,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand004",
+          "sequence": "AGCTHKFWKTFTSC",
+          "ddg": 7.9037,
+          "total_score": -394.8893,
+          "clash_score": 5.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand007",
+          "sequence": "AGCFIFFWKTFTSC",
+          "ddg": -23.2119,
+          "total_score": -305.0455,
+          "clash_score": 6.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand006",
+          "sequence": "AGCKDFFWKTFTSC",
+          "ddg": -19.6672,
+          "total_score": -441.3144,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand005",
+          "sequence": "AGCKNFFWKTFTSY",
+          "ddg": 79.6782,
+          "total_score": -273.7377,
+          "clash_score": 10.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 6,
+          "candidate_id": "iter06_cand008",
+          "sequence": "AGCKNFFWKTFTSQ",
+          "ddg": -17.2718,
+          "total_score": -406.8226,
+          "clash_score": 3.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 7,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Aromatic residue enrichment at position 5 and charge optimization at position 6 will further lower ddG while maintaining structural compatibility with the SSTR2 binding pocket.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -46.0936,
+        "mean_ddg": -39.5905,
+        "selected_ids": [
+          "iter07_cand002",
+          "iter07_cand004",
+          "iter07_cand001",
+          "iter07_cand005",
+          "iter07_cand008"
+        ],
+        "critic_hypothesis": "The ddG threshold was incorrectly set too high, preventing selection of highly stable candidates. Adjusting the threshold will better balance stability and structural quality.",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_07/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand002",
+          "sequence": "AGCKFFFWKTVTSC",
+          "ddg": -36.8631,
+          "total_score": -483.5059,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand004",
+          "sequence": "AHCKNFFGKTFTSI",
+          "ddg": -34.3464,
+          "total_score": -468.9895,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand001",
+          "sequence": "AGCKFFFWKTFTSC",
+          "ddg": -43.9797,
+          "total_score": -478.1,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand003",
+          "sequence": "AGCKNEFWKTFTSC",
+          "ddg": -9.6468,
+          "total_score": -401.9213,
+          "clash_score": 3.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand006",
+          "sequence": "AGCKNFGWKTFTSC",
+          "ddg": -27.6592,
+          "total_score": -453.0127,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand005",
+          "sequence": "YSCKNFFWKTFTSN",
+          "ddg": -46.0936,
+          "total_score": -449.9835,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand008",
+          "sequence": "AMCKNFIWKAFTSC",
+          "ddg": -36.6697,
+          "total_score": -396.2807,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 7,
+          "candidate_id": "iter07_cand007",
+          "sequence": "AGCKNFFWITFTSC",
+          "ddg": 57.4725,
+          "total_score": -341.6706,
+          "clash_score": 9.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 8,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Introducing aromatic residues at position 5 and charge optimization at position 6 will enhance binding affinity by improving hydrophobic interactions and electrostatic complementarity with the SSTR2 receptor.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -44.9889,
+        "mean_ddg": -40.1318,
+        "selected_ids": [
+          "iter08_cand004",
+          "iter08_cand001",
+          "iter08_cand002",
+          "iter08_cand006",
+          "iter08_cand008"
+        ],
+        "critic_hypothesis": "Binding affinity (ddG) and structural quality (pLDDT) are inversely correlated in current sampling, requiring parameter adjustments to balance these metrics",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_08/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_08/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand003",
+          "sequence": "AGCKFDFWKTFTSC",
+          "ddg": 21.9406,
+          "total_score": -374.506,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand004",
+          "sequence": "AGCKNFFWHTFTSQ",
+          "ddg": -41.8828,
+          "total_score": -391.9521,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand001",
+          "sequence": "AGCKYFFWKTLTSC",
+          "ddg": -39.279,
+          "total_score": -458.3086,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand002",
+          "sequence": "AGCKWFFWKTLTSC",
+          "ddg": -44.9889,
+          "total_score": -482.4269,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand005",
+          "sequence": "AGCKNDFWKTFGSE",
+          "ddg": -14.8477,
+          "total_score": -428.0144,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand006",
+          "sequence": "AGCKNWFWVSFTSC",
+          "ddg": -40.6413,
+          "total_score": -482.7863,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand007",
+          "sequence": "AACKNFFWKTFTSC",
+          "ddg": -31.3983,
+          "total_score": -479.0222,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 8,
+          "candidate_id": "iter08_cand008",
+          "sequence": "AGCENFFWKTFTSC",
+          "ddg": -33.8669,
+          "total_score": -465.9117,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 9,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Introducing aromatic residues at position 5 and charged residues at position 6 will enhance hydrophobic interactions and electrostatic complementarity with the SSTR2 binding pocket, improving binding affinity.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -46.4787,
+        "mean_ddg": -37.3677,
+        "selected_ids": [
+          "iter09_cand003",
+          "iter09_cand005",
+          "iter09_cand006",
+          "iter09_cand007",
+          "iter09_cand008"
+        ],
+        "critic_hypothesis": "Structural quality is constrained by overly restrictive energy thresholds and clash parameters, requiring balanced optimization of ddG and structural metrics.",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_09/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_09/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand004",
+          "sequence": "ATCKNFFWANFTSC",
+          "ddg": -22.1555,
+          "total_score": -449.3783,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand003",
+          "sequence": "AGCKWDFWKTITSC",
+          "ddg": -34.8762,
+          "total_score": -474.5298,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand001",
+          "sequence": "AGCKFEFWKTVTSC",
+          "ddg": 14.3386,
+          "total_score": -397.1068,
+          "clash_score": 4.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand002",
+          "sequence": "AGCKFEFWKTFTSC",
+          "ddg": -26.9312,
+          "total_score": -460.1405,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand005",
+          "sequence": "DGCTNFFWKTPTSC",
+          "ddg": -39.2915,
+          "total_score": -479.3395,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand006",
+          "sequence": "AGCKNFFEKTFTSI",
+          "ddg": -33.3337,
+          "total_score": -359.0625,
+          "clash_score": 6.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand007",
+          "sequence": "AGCKNFFWKTMTSC",
+          "ddg": -46.4787,
+          "total_score": -479.7855,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 9,
+          "candidate_id": "iter09_cand008",
+          "sequence": "AGCANFFWKRFTSC",
+          "ddg": -32.8583,
+          "total_score": -466.6589,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        }
+      ]
+    },
+    {
+      "summary": {
+        "iteration": 10,
+        "run_id": "sst14_mutdock_1000",
+        "hypothesis": "Introducing aromatic residues at positions 5 and 6, and hydrophobic residues at position 11 will enhance binding affinity by optimizing interactions with the SSTR2 receptor's binding pocket.",
+        "objective_mode": "ddg_plus_constraints",
+        "n_candidates": 5,
+        "best_ddg": -39.2714,
+        "mean_ddg": -34.9025,
+        "selected_ids": [
+          "iter10_cand003",
+          "iter10_cand001",
+          "iter10_cand006",
+          "iter10_cand005",
+          "iter10_cand008"
+        ],
+        "critic_hypothesis": "Structural validity requires stricter stability thresholds and increased clash tolerance to balance energy minimization with proper geometry",
+        "report_paths": {
+          "summary_md": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/08_reports/summary.md",
+          "rank_csv": "/Users/gimdongju/Documents/workspace/secu/PRST_N_FM/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri/runs/pyrosetta_flow/sst14_agentic_mutdock/iter_10/08_reports/rank_table.csv"
+        }
+      },
+      "candidates": [
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand002",
+          "sequence": "AGCKYFFWKTFTSC",
+          "ddg": 17.2552,
+          "total_score": -408.4121,
+          "clash_score": 3.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand003",
+          "sequence": "AGCKYEFWKTFTSC",
+          "ddg": -38.4334,
+          "total_score": -182.9607,
+          "clash_score": 5.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand004",
+          "sequence": "AGCKNEFWKTVTSC",
+          "ddg": 24.3288,
+          "total_score": -222.9462,
+          "clash_score": 11.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand001",
+          "sequence": "AGCKWEFWKTVTSC",
+          "ddg": -34.6281,
+          "total_score": -433.7655,
+          "clash_score": 3.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand006",
+          "sequence": "AGCKFEFWKTITSC",
+          "ddg": -39.2714,
+          "total_score": -477.9031,
+          "clash_score": 0.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand005",
+          "sequence": "AGCKYEFWKTITSC",
+          "ddg": -28.786,
+          "total_score": -427.4189,
+          "clash_score": 2.0,
+          "source": "mutate_then_dock",
+          "selected": true,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand007",
+          "sequence": "AGCKWEFWKTITSC",
+          "ddg": 29.3847,
+          "total_score": -391.3878,
+          "clash_score": 6.0,
+          "source": "mutate_then_dock",
+          "selected": false,
+          "objective_mode": "ddg_plus_constraints",
+          "fail_reason": ""
+        },
+        {
+          "iteration": 10,
+          "candidate_id": "iter10_cand008",
+          "sequence": "AGCKNFFWKTFTSC",
+          "ddg": -33.3935,
+          "total_score": -469.0364,
           "clash_score": 0.0,
           "source": "mutate_then_dock",
           "selected": true,
@@ -154,11 +1275,59 @@
   ],
   "final_candidates": [
     {
-      "iteration": 2,
-      "candidate_id": "iter02_cand002",
-      "sequence": "TGCKYFFKKTFTSC",
-      "ddg": -7.5694,
-      "total_score": -440.6174,
+      "iteration": 10,
+      "candidate_id": "iter10_cand003",
+      "sequence": "AGCKYEFWKTFTSC",
+      "ddg": -38.4334,
+      "total_score": -182.9607,
+      "clash_score": 5.0,
+      "source": "mutate_then_dock",
+      "selected": true,
+      "objective_mode": "ddg_plus_constraints",
+      "fail_reason": ""
+    },
+    {
+      "iteration": 10,
+      "candidate_id": "iter10_cand001",
+      "sequence": "AGCKWEFWKTVTSC",
+      "ddg": -34.6281,
+      "total_score": -433.7655,
+      "clash_score": 3.0,
+      "source": "mutate_then_dock",
+      "selected": true,
+      "objective_mode": "ddg_plus_constraints",
+      "fail_reason": ""
+    },
+    {
+      "iteration": 10,
+      "candidate_id": "iter10_cand006",
+      "sequence": "AGCKFEFWKTITSC",
+      "ddg": -39.2714,
+      "total_score": -477.9031,
+      "clash_score": 0.0,
+      "source": "mutate_then_dock",
+      "selected": true,
+      "objective_mode": "ddg_plus_constraints",
+      "fail_reason": ""
+    },
+    {
+      "iteration": 10,
+      "candidate_id": "iter10_cand005",
+      "sequence": "AGCKYEFWKTITSC",
+      "ddg": -28.786,
+      "total_score": -427.4189,
+      "clash_score": 2.0,
+      "source": "mutate_then_dock",
+      "selected": true,
+      "objective_mode": "ddg_plus_constraints",
+      "fail_reason": ""
+    },
+    {
+      "iteration": 10,
+      "candidate_id": "iter10_cand008",
+      "sequence": "AGCKNFFWKTFTSC",
+      "ddg": -33.3935,
+      "total_score": -469.0364,
       "clash_score": 0.0,
       "source": "mutate_then_dock",
       "selected": true,
@@ -169,10 +1338,10 @@
   "summary": {
     "mode": "agentic_mutate_then_dock",
     "objective_mode_requested": "auto",
-    "iterations": 2,
-    "best_final_ddg": -7.5694,
-    "run_status": "success",
-    "failure_stage": "",
-    "error_summary": ""
+    "iterations": 10,
+    "best_final_ddg": -39.2714,
+    "run_status": "completed_with_warnings",
+    "failure_stage": "iteration_2_rosetta_partial",
+    "error_summary": "2 candidate refine failures (latest iteration=2)"
   }
 }

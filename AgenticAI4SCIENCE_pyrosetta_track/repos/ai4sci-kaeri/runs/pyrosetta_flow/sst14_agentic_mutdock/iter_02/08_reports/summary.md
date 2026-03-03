@@ -1,27 +1,16 @@
-# SSTR2 펩타이드 바인더 실험 요약
+# Iteration 2 Summary: sst14_mutdock_1000
 
-        - **Run ID**: `sst14_mutdock_2000`
-        - **Iteration**: 2
-        - **생성 시각**: 2026-02-24 17:17 UTC
-        - **총 통과 후보**: 1개
+            - **Run ID**: `sst14_mutdock_1000`
+            - **Iteration**: 2
+            - **생성 시각**: 2026-02-28 02:51 UTC
+            - **생성 방식**: LLM (Qwen 2.5 7B)
 
-        ## 상위 후보 랭킹 (Top 10)
+            ## Summary
 
-        | Rank | ID | pLDDT | Dock | ddG | lDDT | Score |
-|------|-----|-------|------|-----|------|-------|
-| 1 | iter02_cand002 | 80.0 | -7.24 | -7.57 | 0.750 | 1.0000 |
+            Iteration 2 yielded 5 candidates with all passing QC gates. While ddG values demonstrate strong binding affinity (ranging from -22.5 to -42.3), all top candidates exhibit critical structural abnormalities, as indicated by pLDDT=0.0 and docking scores of 0.00. These metrics suggest severe structural failures despite favorable energy predictions. The systemic nature of these failures indicates a need to refine conformational sampling and energy function calibration. Further validation of structural integrity is required before progressing to experimental testing.
 
+            ## Recommendations
 
-        ## Scientist Critic 분석
-
-**구조적 인사이트**
-통과 후보 1개 중 최상위: iter02_cand002 (pLDDT=80.0, ddG=-7.57, dock=-7.24). 전체 평균: pLDDT=80.0, ddG=-7.57. 통과율: 50.0%.
-
-**실패 유형 분포**
-- dock_score: 1
-
-**다음 Iteration 파라미터 변경 제안 (최대 2개)**
-변경 없음
-
-**다음 Iteration 가설**
-> 이전 iteration과 동일한 파라미터로 재현성 확인 및 후보 다양성 탐색.
+            - Prioritize refinement of conformational sampling protocols to address systemic structural failures
+- Re-evaluate energy function parameters to better balance binding affinity and structural validity
+- Implement additional structural validation checks before advancing to experimental phases
