@@ -104,3 +104,21 @@ def choose_objective_mode(requested: str, iteration: int) -> str:
         return requested
     # auto mode: 초반 탐색은 ddg_only, 이후는 제약 포함
     return "ddg_only" if iteration == 1 else "ddg_plus_constraints"
+
+
+def get_bandit_guidance(records: List[Dict[str, Any]], n_focus: int = 3) -> Dict[str, Any]:
+    """Create a PositionBandit, initialize from history, and return guidance dict.
+
+    The returned dict is compatible with Planner's mutation_guidance format:
+        {"focus_positions": [5, 6, 11], "source": "bandit_thompson"}
+    """
+    from .bandit import PositionBandit
+
+    bandit = PositionBandit()
+    bandit.initialize_from_history(records)
+    focus = bandit.sample_focus_positions(n=n_focus)
+    return {
+        "focus_positions": focus,
+        "source": "bandit_thompson",
+        "arm_stats": {str(k): v for k, v in bandit.get_arm_stats().items()},
+    }

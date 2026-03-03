@@ -2,24 +2,58 @@ import { FlaskConical, Wifi, WifiOff, Cpu, History, ChevronDown } from 'lucide-r
 import { PipelineStatus } from './components/PipelineStatus'
 import { AgentMonitor } from './components/AgentMonitor'
 import { CandidateTable } from './components/CandidateTable'
+import { PharmacologyPanel } from './components/PharmacologyPanel'
+import { ValidationPanel } from './components/ValidationPanel'
 import { QCGateChart } from './components/QCGateChart'
 import { ConvergenceGraph } from './components/ConvergenceGraph'
 import { RiskMatrix } from './components/RiskMatrix'
 import { VisualizationPanel } from './components/VisualizationPanel'
-import { useState } from 'react'
+import { AgentFlowDiagram } from './components/AgentFlowDiagram'
+import { ExperimentControl } from './components/ExperimentControl'
+import { MoleculeViewer } from './components/MoleculeViewer'
+import { useState, useCallback } from 'react'
 import type { TimelineEvent, VisualizationImage } from './types'
 import { usePipelineStatus } from './hooks/usePipelineStatus'
+import { useExperiment } from './hooks/useExperiment'
 import { PIPELINE_STEPS, AGENTS, CANDIDATES, QC_GATES, CONVERGENCE_DATA, CURRENT_ITERATION, TOTAL_ITERATIONS } from './data/mockData'
 import './index.css'
 
 function App() {
   const live = usePipelineStatus(2000)
+  const experiment = useExperiment(3000)
   const isLive = live.connected && live.steps.length > 0
   const currentRunFailed = isLive && (
     live.steps.some(step => step.status === 'failed') ||
     live.timeline.some(event => event.status === 'failed')
   )
   const showHistoricalFallback = isLive && currentRunFailed && live.candidates.length === 0 && live.historicalCandidates.length > 0
+
+  // 3D Viewer state
+  const [viewerPdb, setViewerPdb] = useState<{ url: string; id: string } | null>(null)
+
+  // Shared selection state for CandidateTable → ValidationPanel
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<Set<string>>(new Set())
+
+  const handleView3D = useCallback((candidateId: string) => {
+    // Parse candidateId to construct correct PDB file path
+    // candidateId format: "iter01_cand001" → "iter_01/cand_001.pdb"
+    //                     "baseline_SST14" → "baseline_refined.pdb"
+    const base = 'pyrosetta_flow/sst14_agentic_mutdock'
+    let pdbUrl: string
+
+    const iterMatch = candidateId.match(/^iter(\d+)_cand(\d+)$/)
+    if (iterMatch) {
+      const iterNum = iterMatch[1].padStart(2, '0')
+      const candNum = iterMatch[2].padStart(3, '0')
+      pdbUrl = `/api/structures/${base}/iter_${iterNum}/cand_${candNum}.pdb`
+    } else if (candidateId.startsWith('baseline')) {
+      pdbUrl = `/api/structures/${base}/baseline_refined.pdb`
+    } else {
+      pdbUrl = `/api/structures/${base}/${candidateId}.pdb`
+    }
+
+    setViewerPdb({ url: pdbUrl, id: candidateId })
+  }, [])
 
   // Use live data when connected, fallback to mock
   const steps = isLive ? live.steps : PIPELINE_STEPS
@@ -147,6 +181,9 @@ function App() {
       {/* ── Main Dashboard ── */}
       <main className="max-w-[1800px] mx-auto px-5 py-5 space-y-4">
 
+        {/* Row 0: Experiment Control Panel */}
+        <ExperimentControl experiment={experiment} iteration={iteration} totalIterations={totalIterations} />
+
         {/* Row 1: Pipeline Status (full width) */}
         <section className="card border border-slate-800/80">
           <p className="text-xs text-slate-300">
@@ -194,8 +231,17 @@ function App() {
         {/* Row 2: Agent Monitor (left) + Candidate Table (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-start">
           <AgentMonitor agents={agents} iteration={iteration} executionMode={executionMode} />
-          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} />
+          <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} onSelectionChange={setSelectedCandidateIds} />
         </div>
+
+        {/* Row 2.5: Unified Validation (preset + custom criteria) */}
+        <ValidationPanel candidates={candidates} selectedIds={selectedCandidateIds} />
+
+        {/* Row 2.6: Pharmacology Panel */}
+        <PharmacologyPanel candidates={candidates} />
+
+        {/* Row 2.6: Agent Flow Diagram (Figure 1 from the paper) */}
+        <AgentFlowDiagram agents={agents} rosettaSubsteps={rosettaSubsteps} iteration={iteration} totalIterations={totalIterations} />
 
         {/* Row 3: QC Gate Chart + Convergence Graph */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -219,6 +265,15 @@ function App() {
           </span>
         </div>
       </footer>
+
+      {/* 3D Molecule Viewer Modal */}
+      {viewerPdb && (
+        <MoleculeViewer
+          pdbUrl={viewerPdb.url}
+          candidateId={viewerPdb.id}
+          onClose={() => setViewerPdb(null)}
+        />
+      )}
     </div>
   )
 }

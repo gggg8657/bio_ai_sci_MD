@@ -179,7 +179,7 @@ export function PipelineStatus({
       {executionMode === 'pyrosettaOnly' && rosettaSubsteps.length > 0 && (
         <div className="mt-4 border-t border-slate-800 pt-3">
           <div className="text-[11px] text-slate-400 mb-2 uppercase tracking-wider">Rosetta Internal Steps</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
             {rosettaSubsteps.map(substep => (
               <div
                 key={substep.id}

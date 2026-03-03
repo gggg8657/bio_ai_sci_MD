@@ -26,6 +26,7 @@ class FlowConfig:
     rosetta_clash_max: int = 10
     planner_mode: str = "pyrosetta_only"  # default | pyrosetta_only
     max_parallel_workers: int = 4  # Max parallel FlexPepDock processes
+    llm_model_override: str | None = None  # CLI/env override for LLM model name
 
 
 @dataclass

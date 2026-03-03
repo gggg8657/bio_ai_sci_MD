@@ -23,7 +23,20 @@ OUTPUT_DIR = REPO_ROOT / "runs" / "paper_validation"
 CONDA_ENV = "bio-tools"
 PEPTIDE_CHAIN = 1
 N_TRIALS = 10
-MAX_WORKERS = 8  # parallel trials per candidate
+MAX_WORKERS = 2  # parallel trials per candidate (limited by CPU)
+
+
+def _resolve_conda_python(conda_env: str) -> str:
+    """Resolve the Python executable path for a conda environment."""
+    for base in [
+        Path.home() / "miniforge3",
+        Path.home() / "miniconda3",
+        Path.home() / "anaconda3",
+    ]:
+        env_python = base / "envs" / conda_env / "bin" / "python"
+        if env_python.exists():
+            return str(env_python)
+    return ""
 
 # WT SST14 reference
 WT_SEQ = "AGCKNFFWKTFTSC"
@@ -128,7 +141,11 @@ def run_flexpep(
             "--target-sequence", sequence,
         ]
 
-    cmd = ["conda", "run", "-n", CONDA_ENV, "python", str(FLEXPEP_SCRIPT), *cmd_args]
+    env_python = _resolve_conda_python(CONDA_ENV)
+    if env_python:
+        cmd = [env_python, str(FLEXPEP_SCRIPT), *cmd_args]
+    else:
+        cmd = ["conda", "run", "-n", CONDA_ENV, "python", str(FLEXPEP_SCRIPT), *cmd_args]
 
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, check=False)

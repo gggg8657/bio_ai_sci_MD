@@ -1,82 +1,81 @@
-﻿# =============================================================================
-# SSTR2 Peptide Binder Design Pipeline - 二쇱슂 ?뚯씠?꾨씪???ㅼ젙
-# SSTR2 (Somatostatin Receptor Type 2) ?⑺??대뱶 諛붿씤???꾩젨???ㅺ퀎 ?먮쫫
+# =============================================================================
+# SSTR2 Peptide Binder Design Pipeline Configuration
 # =============================================================================
 
 # --- Run Identification ---
-# ?ㅽ뻾 ?앸퀎?? YYYYMMDD_HHMM_iterXX ?뺤떇 ?ъ슜
 run_id_format: "YYYYMMDD_HHMM_iterXX"
 run_id_example: "20260217_1430_iter01"
 
-# --- Iteration Parameters (諛섎났 ?ㅽ뿕 ?뚮씪誘명꽣) ---
+# --- Iteration Parameters ---
 iteration:
-  n_backbone: 10            # RFdiffusion?쇰줈 ?앹꽦??諛붿씠?ㅽ룷癒?諛깅낯 ??  k_seq_per_backbone: 8     # ProteinMPNN??諛깅낯???앹꽦???쒗????  top_m_rosetta: 10         # Rosetta ?뺤젣(refinement)???섍만 ?꾨낫 ??  max_iterations: 10         # ?꾩껜 ?먮룞 諛섎났 ?잛닔 ?곹븳
-  adaptive_enabled: true           # ?곸쓳??諛섎났 ?쒖꽦??  convergence_min_candidates: 3    # ?섎졃 ?먯젙???꾪븳 理쒖냼 ?곗닔 ?꾨낫 ??(ddG 湲곗?)
-  convergence_ddg_threshold: -30.0 # "?곗닔" ?꾨낫 ddG ?꾧퀎媛?  no_improvement_patience: 2       # N???곗냽 媛쒖꽑 ?놁쑝硫?議곌린 醫낅즺
-  min_iterations: 2                # 理쒖냼 諛섎났 ?잛닔 (?섎졃 ?먯젙 ???꾩닔 ?ㅽ뻾)
-  mutation_rate_increase: 0.5      # 諛섎났留덈떎 蹂???ㅼ뼇??利앷???
-# --- Receptor Configuration (?섏슜泥??ㅼ젙: SSTR2) ---
+  n_backbone: 10
+  k_seq_per_backbone: 8
+  top_m_rosetta: 10
+  max_iterations: 10
+  adaptive_enabled: true
+  convergence_min_candidates: 3
+  convergence_ddg_threshold: -30.0
+  no_improvement_patience: 2
+  min_iterations: 2
+  mutation_rate_increase: 0.5
+
+# --- Receptor Configuration (SSTR2) ---
 receptor:
   name: "SSTR2"
   full_name: "Somatostatin Receptor Type 2"
   chain: "B"
-  # ?ъ폆(?쒖꽦 遺?? ?붽린 紐⑸줉 - PDB 踰덊샇 湲곗?
   pocket_residues:
-    - 119  # TM2 helix
+    - 119   # TM2 helix
     - 120
-    - 122  # hotspot
+    - 122   # hotspot
     - 123
     - 124
-    - 127  # hotspot
+    - 127   # hotspot
     - 180
     - 181
-    - 184  # hotspot
+    - 184   # hotspot
     - 185
     - 193
-    - 197  # hotspot
+    - 197   # hotspot
     - 200
     - 201
-    - 205  # hotspot
+    - 205   # hotspot
     - 268
     - 269
-    - 272  # hotspot
+    - 272   # hotspot
     - 290
-    - 294  # hotspot
+    - 294   # hotspot
     - 295
     - 298
 
-# --- Reference Peptide (DOTATATE 湲곗? ?쒖뿴) ---
+# --- Reference Peptide (DOTATATE) ---
 reference_peptide:
   name: "DOTATATE"
   full_name: "DOTA-[Tyr3]-octreotate"
-  sequence: "AGCKNFFWKTFTSC"    # 14-aa DOTATATE peptide (1-letter code)
+  sequence: "AGCKNFFWKTFTSC"
   length: 14
-  cys_positions: [3, 14]         # Disulfide bond: Cys3-Cys14 (original DOTATATE)
-  frozen_residues: ["C3", "C14", "F7", "W8", "K9", "T10"]  # Fixed residues during ProteinMPNN design
-  notes: "Cyclic somatostatin analogue targeting SSTR2. The Cys3-Cys14 disulfide is essential for bioactivity. Positions 7-10 (FWKT) are the binding hotspot core."
+  cys_positions: [3, 14]
+  frozen_residues: ["C3", "C14", "F7", "W8", "K9", "T10"]
+  notes: "Cyclic somatostatin analogue targeting SSTR2. Cys3-Cys14 disulfide essential for bioactivity. Positions 7-10 (FWKT) are binding hotspot core."
 
-# --- Sequence Constraints (?쒖뿴 怨좎젙 ?붽린 ?쒖빟議곌굔) ---
-# ProteinMPNN ?ㅺ퀎 ??怨좎젙???붽린 ?꾩튂 (1-indexed)
+# --- Sequence Constraints ---
 sequence_constraints:
   enabled: true
-  fixed_positions:          # position (1-indexed): amino acid (1-letter code)
-    3: "C"                  # Cys3 - ?댄솴??寃고빀 ?듭빱 (disulfide bond)
-    14: "C"                 # Cys14 - ?댄솴??寃고빀 ?듭빱 (original DOTATATE)
-    7: "F"                  # Phe7 - 泥대궡 寃고빀 ?レ뒪??(binding hotspot)
-    8: "W"                  # Trp8 - 泥대궡 寃고빀 ?レ뒪??(binding hotspot)
-    9: "K"                  # Lys9 - 泥대궡 寃고빀 ?レ뒪??(binding hotspot)
-    10: "T"                 # Thr10 - 泥대궡 寃고빀 ?レ뒪??(binding hotspot)
-  disulfide_pairs:          # ?댄솴??寃고빀 ??(1-indexed)
-    - [3, 14]               # Original DOTATATE: Cys3-Cys14
-  notes: "Positions 3,14=C for disulfide bond stability (original DOTATATE). Positions 7-10=FWKT for binding hotspot."
+  fixed_positions:
+    3: "C"    # Cys3 - disulfide bond
+    14: "C"   # Cys14 - disulfide bond
+    7: "F"    # Phe7 - binding hotspot
+    8: "W"    # Trp8 - binding hotspot
+    9: "K"    # Lys9 - binding hotspot
+    10: "T"   # Thr10 - binding hotspot
+  disulfide_pairs:
+    - [3, 14]
+  notes: "Positions 3,14=C for disulfide stability. Positions 7-10=FWKT for binding hotspot."
 
-# --- RFdiffusion Contigs (backbone ?ㅺ퀎 ?곸뿭 ?뺤쓽) ---
-# B1-369: ?섏슜泥?泥댁씤 B ?꾩껜 怨좎젙
-# 0: ?섏슜泥댁? 諛붿씤???ъ씠 gap
-# 10-30: 諛붿씤???⑺??대뱶 湲몄씠 踰붿쐞 (10~30 ?붽린)
+# --- RFdiffusion Contigs ---
 contigs: "B1-369/0 10-30"
 
-# --- Hotspot Residues (?レ뒪???붽린: 諛붿씤?붽? 諛섎뱶???묒큺?댁빞 ???섏슜泥??붽린) ---
+# --- Hotspot Residues ---
 hotspot_res:
   - "B122"
   - "B127"
@@ -86,139 +85,141 @@ hotspot_res:
   - "B272"
   - "B294"
 
-# --- Off-Target Receptors (?ㅽ봽?源??섏슜泥? ?좏깮???ㅽ겕由щ떇) ---
-# SSTR2?먮뒗 媛뺥븯寃? ?꾨옒 ?섏슜泥댁뿉???쏀븯寃?寃고빀?섎뒗 ?꾨낫瑜??좊퀎
+# --- Off-Target Receptors (selectivity screening) ---
 off_target_receptors:
   - name: "SSTR1"
     full_name: "Somatostatin Receptor Type 1"
-    pdb_source: "alphafold"          # alphafold | openfold3 | existing_pdb
+    pdb_source: "alphafold"
     uniprot_id: "P30872"
     chain: "A"
-    notes: "SSTR ?쒕툕???以?SSTR2? 媛???좎궗???ъ폆 援ъ“"
+    notes: "Most similar pocket to SSTR2"
   - name: "SSTR3"
     full_name: "Somatostatin Receptor Type 3"
     pdb_source: "alphafold"
     uniprot_id: "P32745"
     chain: "A"
-    notes: "SSTR2 ?鍮?TM6/TM7 ?곸뿭 李⑥씠"
+    notes: "TM6/TM7 region differs from SSTR2"
   - name: "SSTR4"
     full_name: "Somatostatin Receptor Type 4"
     pdb_source: "alphafold"
     uniprot_id: "P31391"
     chain: "A"
-    notes: "媛????? ?쒖뿴 ?좎궗??
+    notes: "Lowest sequence similarity"
   - name: "SSTR5"
     full_name: "Somatostatin Receptor Type 5"
     pdb_source: "alphafold"
     uniprot_id: "P35346"
     chain: "A"
-    notes: "GLP-1 ?좎궗泥댁???援먯감 諛섏쓳 二쇱쓽"
+    notes: "Cross-reactivity with GLP-1 pathway"
 
-# --- Selectivity Screening Parameters (?좏깮???ㅽ겕由щ떇 ?뚮씪誘명꽣) ---
+# --- Selectivity Screening Parameters ---
 selectivity:
   enabled: true
-  engine: "pyrosetta"                # pyrosetta | diffdock | boltz2 (off-target docking engine)
-  top_k_for_selectivity: 20         # SSTR2 ?꾪궧 ?곸쐞 K媛쒕쭔 off-target ?꾪궧 ?섑뻾
-  parallel_offtargets: false         # PyRosetta ?쒖감 ?ㅽ뻾 (硫붾え由??쒖빟)
-  offtarget_timeout_sec: 300         # off-target ?꾪궧 ?꾨낫????꾩븘??(珥?
+  engine: "pyrosetta"
+  top_k_for_selectivity: 20
+  parallel_offtargets: false
+  offtarget_timeout_sec: 300
 
-# --- Output Directories (異쒕젰 ?붾젆?좊━ 援ъ“) ---
+# --- Output Directories ---
 output_base_dir: "runs/"
 
-# ?대뜑 援ъ“ ?쒗뵆由? runs/{run_id}/
 folder_structure:
   "00_config":
-    description: "蹂듭궗???뚯씠?꾨씪???ㅼ젙 ?뚯씪, 寃뚯씠???꾧퀎媛? ???덉??ㅽ듃由?
+    description: "Pipeline config and threshold files"
     contents:
       - "pipeline_config.yaml"
       - "gate_thresholds.yaml"
       - "tool_registry.yaml"
   "01_receptor":
-    description: "?섏슜泥?PDB ?뚯씪, ?ъ폆 ?붽린 JSON"
+    description: "Receptor PDB and pocket residue JSON"
     contents:
       - "{receptor_name}_clean.pdb"
       - "pocket_residues.json"
   "02_backbones":
-    description: "RFdiffusion ?앹꽦 諛깅낯 PDB ?뚯씪??
+    description: "RFdiffusion backbone PDB files"
     contents:
-      - "backbone_{i:02d}.pdb"          # i = 0 .. n_backbone-1
+      - "backbone_{i:02d}.pdb"
   "03_sequences":
-    description: "ProteinMPNN ?앹꽦 ?쒗??FASTA ?뚯씪??
+    description: "ProteinMPNN designed FASTA files"
     contents:
       - "backbone_{i:02d}_seq_{j:02d}.fasta"
   "04_esmfold_qc":
-    description: "ESMFold 援ъ“ ?덉륫 寃곌낵 諛?QC 由ы룷??
+    description: "ESMFold structure prediction and QC report"
     contents:
       - "{seq_id}_esmfold.pdb"
       - "qc_summary.json"
   "05_docking":
-    description: "DiffDock / Boltz2 ?꾪궧 寃곌낵 ?ъ쫰 諛??먯닔"
+    description: "DiffDock/Boltz2 docking results"
     contents:
       - "{seq_id}_pose_{rank}.pdb"
       - "docking_scores.json"
   "05b_selectivity":
-    description: "Off-target(SSTR1/3/4/5) ?꾪궧 諛??좏깮???ㅽ겕由щ떇 寃곌낵"
+    description: "Off-target docking and selectivity screening results"
     contents:
       - "{seq_id}_offtarget_{receptor_name}.json"
       - "selectivity_scores.json"
       - "selectivity_summary.json"
   "06_rosetta":
-    description: "PyRosetta FlexPepDock ?뺤젣 寃곌낵 諛?ddG 怨꾩궛"
+    description: "PyRosetta FlexPepDock refinement and ddG scores"
     contents:
       - "{seq_id}_refined.pdb"
       - "rosetta_scores.json"
   "07_analysis":
-    description: "FoldMason 援ъ“ 鍮꾧탳, PyMOL ?뚮뜑留? ?쒖쐞 ?뚯씠釉?
+    description: "FoldMason comparison, PyMOL renders, rank table"
     contents:
       - "rank_table.csv"
       - "foldmason_lddt.json"
       - "renders/"
       - "summary.md"
   "08_reports":
-    description: "?ㅽ뿕 ?명듃遺?lab notebook), 寃곗젙 濡쒓렇, ?ㅼ쓬 諛섎났 怨꾪쉷"
+    description: "Lab notebook, decision log, next iteration plan"
     contents:
       - "lab_notebook_iter{iteration:02d}.md"
       - "decision_log_iter{iteration:02d}.md"
       - "next_iteration_plan.yaml"
 
 # --- Approach B: BLOSUM62 Text-Level Mutation ---
-# Approach A(RFdiffusion?뭁roteinMPNN) ????띿뒪???덈꺼 蹂???앹꽦
-# enabled: true濡?蹂寃???Approach B ?쒖꽦??approach_b:
+approach_b:
   enabled: true
-  seed_sequence: "AGCKNFFWKTFTSC"  # ?먮낯 DOTATATE: Cys3-Cys14 ?댄솴?붽껐??  fixed_positions:
-    3: "C"       # Cys3 - ?댄솴??寃고빀 ?듭빱
-    7: "F"       # Phe7 - 寃고빀 ?レ뒪??    8: "W"       # Trp8 - 寃고빀 ?レ뒪??    9: "K"       # Lys9 - 寃고빀 ?レ뒪??    10: "T"      # Thr10 - 寃고빀 ?レ뒪??    14: "C"      # Cys14 - ?댄솴??寃고빀 ?듭빱
+  seed_sequence: "AGCKNFFWKTFTSC"
+  fixed_positions:
+    3: "C"
+    7: "F"
+    8: "W"
+    9: "K"
+    10: "T"
+    14: "C"
   mutable_positions: [1, 2, 4, 5, 6, 11, 12, 13]
-  min_blosum_score: 0              # 理쒖냼 BLOSUM62 移섑솚 ?먯닔
-  max_mutations_per_variant: 3     # ?숈떆 蹂??理쒕? ??  max_variants: 200                # 理쒕? ?앹꽦 蹂?댁껜 ??  strategy: "random"               # random | greedy
-  hydrophobicity_max_delta: 2.0    # Kyte-Doolittle ?뚯닔??蹂???쒗븳
-  stability_prescreen: true        # ?덉젙???ъ쟾 ?ㅽ겕由щ떇 ?쒖꽦??  stability_prescreen_min_hours: 0.6   # ?ъ쟾 ?ㅽ겕由щ떇 理쒖냼 諛섍컧湲?(?쒓컙, base half-life without modifications)
+  min_blosum_score: 0
+  max_mutations_per_variant: 3
+  max_variants: 200
+  strategy: "random"
+  hydrophobicity_max_delta: 2.0
+  stability_prescreen: true
+  stability_prescreen_min_hours: 0.6
 
-# --- Rosetta Configuration (PyRosetta ?ㅼ젙) ---
-# PyRosetta FlexPepDock ?뺤젣 諛?ddG 怨꾩궛 ?ㅼ젙
-# conda_env: PyRosetta媛 ?ㅼ튂??conda ?섍꼍 ?대쫫
-# fallback_to_simulation: PyRosetta 誘몄꽕移????쒕??덉씠??fallback ?щ?
+# --- Rosetta Configuration ---
 rosetta:
-  enabled: true                        # Rosetta Step06 ?ㅽ뻾 ?щ?
-  conda_env: "bio-tools"               # PyRosetta媛 ?ㅼ튂??conda ?섍꼍
-  protocol: "flexpep_refine"           # flexpep_refine | fast_relax
-  timeout_per_candidate_sec: 1800      # ?꾨낫??理쒕? ?ㅽ뻾 ?쒓컙 (30遺?
-  total_timeout_sec: 7200              # Step06 ?꾩껜 理쒕? ?쒓컙 (2?쒓컙)
-  fallback_to_simulation: true         # PyRosetta 誘몄꽕移????쒕??덉씠??fallback
-  top_m_rosetta: 5                     # Rosetta???섍만 ?꾨낫 ??(Approach B 理쒖쟻媛?
-  fast_relax_before_dock: false        # FlexPepDock ??FastRelax ?ㅽ뻾 ?щ?
-  fast_design_enabled: false           # FastDesign ?쒖뿴 ?ㅺ퀎 ?쒖꽦??  fast_design_n_candidates: 20         # FastDesign ?꾨낫 ??  fast_design_seed_base: 1000          # ?ы쁽?깆쓣 ?꾪븳 ?쒕뜡 ?쒕뱶
+  enabled: true
+  conda_env: "bio-tools"
+  protocol: "flexpep_refine"
+  timeout_per_candidate_sec: 1800
+  total_timeout_sec: 7200
+  fallback_to_simulation: true
+  top_m_rosetta: 5
+  fast_relax_before_dock: false
+  fast_design_enabled: false
+  fast_design_n_candidates: 20
+  fast_design_seed_base: 1000
 
-# --- LLM Configuration (LLM ?ㅼ젙) ---
-# Qwen 2.5 7B瑜?Ollama ?먮뒗 vLLM 諛깆뿏?쒕줈 ?몄텧
-# provider: "none" = 洹쒖튃 湲곕컲 (LLM 誘몄궗??, "ollama" = Ollama, "vllm" = vLLM
+# --- LLM Configuration ---
 llm:
-  provider: "ollama"                  # none | ollama | vllm
-  model: "gemma3:1b"                  # Ollama 紐⑤뜽紐?(vLLM ?? "Qwen/Qwen3-8B")
-  base_url: "http://localhost:11434"  # Ollama: 11434, vLLM: 8000
-  api_key: null                       # vLLM API ??(?꾩슂 ??
-  timeout: 120                        # ?붿껌 ??꾩븘??(珥?
-  temperature: 0.3                    # ?앹꽦 ?⑤룄 (??쓣?섎줉 寃곗젙??
-  max_tokens: 4096                    # 理쒕? ?앹꽦 ?좏겙 ??  # LLM-backed ?먯씠?꾪듃: planner, critic, reporter
-  # Code-based ?먯씠?꾪듃: qc_ranker, diversity_manager, builder (LLM 遺덊븘??
-
+  provider: "ollama"
+  model: "qwen3:8b"
+  base_url: "http://localhost:11434"
+  api_key: null
+  timeout: 120
+  temperature: 0.3
+  max_tokens: 4096
+  # LLM-backed agents: planner, critic, reporter
+  # Code-based agents: qc_ranker, diversity_manager, builder (no LLM needed)

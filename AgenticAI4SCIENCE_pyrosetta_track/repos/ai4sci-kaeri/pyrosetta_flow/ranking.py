@@ -32,6 +32,35 @@ def load_experiment_records(log_path: Path) -> List[Dict[str, Any]]:
     return rows
 
 
+def extract_historical_sequences(records: List[Dict[str, Any]]) -> set[str]:
+    """Extract all previously attempted sequences for cross-run deduplication."""
+    return {
+        r["sequence"]
+        for r in records
+        if r.get("record_type") == "candidate" and r.get("sequence")
+    }
+
+
+def summarize_top_hits(records: List[Dict[str, Any]], top_n: int = 10) -> List[Dict[str, Any]]:
+    """Return top-N successful candidates sorted by ddG for planner context."""
+    successes = [
+        r for r in records
+        if r.get("record_type") == "candidate"
+        and r.get("status") == "success"
+        and float(r.get("ddg", 999)) < 0
+    ]
+    ranked = sorted(successes, key=lambda r: float(r.get("ddg", 999)))[:top_n]
+    return [
+        {
+            "sequence": r["sequence"],
+            "ddg": round(float(r["ddg"]), 2),
+            "run_id": r.get("run_id", ""),
+            "iteration": r.get("iteration", 0),
+        }
+        for r in ranked
+    ]
+
+
 def build_historical_candidates(records: List[Dict[str, Any]], limit: int = 200) -> List[Dict[str, Any]]:
     """Build aggregated ranking list from success/failure experiment records."""
     candidate_rows: List[Dict[str, Any]] = [r for r in records if r.get("record_type") == "candidate"]

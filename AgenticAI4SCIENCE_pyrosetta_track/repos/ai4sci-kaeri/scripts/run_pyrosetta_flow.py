@@ -71,6 +71,11 @@ def parse_args() -> argparse.Namespace:
         default=4,
         help="Max parallel FlexPepDock processes per iteration",
     )
+    parser.add_argument(
+        "--llm-model",
+        default=None,
+        help="Override LLM model name (e.g. qwen3:8b). Priority: CLI > LLM_MODEL env > config file",
+    )
     return parser.parse_args()
 
 
@@ -89,6 +94,7 @@ def main() -> None:
         rosetta_clash_max=args.rosetta_clash_max,
         planner_mode="pyrosetta_only" if args.planner_mode in {"pyrosetta-only", "pyrosetta_only"} else "default",
         max_parallel_workers=args.max_workers,
+        llm_model_override=args.llm_model,
     )
     artifacts = run_pyrosetta_agentic_mutdock_flow(cfg)
     artifacts.write_json(args.output_json)

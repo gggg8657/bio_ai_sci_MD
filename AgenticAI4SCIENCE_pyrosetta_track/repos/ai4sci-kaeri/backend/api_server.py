@@ -25,6 +25,10 @@ from datetime import datetime, timezone
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from threading import Lock
+import subprocess
+import signal
+import urllib.request
+import urllib.error
 
 # Analysis & validation modules (Task #2, #3)
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -232,6 +236,15 @@ def _refresh_all_analysis() -> dict:
     return {"refreshed": list(outputs.keys()), "directory": str(VALIDATION_DIR)}
 
 
+def _compute_sar_pssm() -> dict:
+    """Compute SAR PSSM from experiment records."""
+    from backend.sar_analysis import compute_sar_pssm, compute_epistasis_pairs
+    records = _load_experiment_records()
+    pssm_result = compute_sar_pssm(records)
+    pssm_result["epistasis_pairs"] = compute_epistasis_pairs(records)
+    return pssm_result
+
+
 def _run_math_validation_sync(body: dict) -> dict:
     """Run selective math validation (synchronous worker)."""
     from backend.validation import validate_batch
@@ -278,6 +291,175 @@ def _get_last_validation_results() -> dict:
     return {"error": "No validation results found. Run POST /api/validation/run first."}
 
 
+# ---------------------------------------------------------------------------
+# Experiment control state (Task #3 UI)
+# ---------------------------------------------------------------------------
+
+_experiment_lock = Lock()
+_experiment_proc: subprocess.Popen | None = None
+_experiment_run_id: str | None = None
+
+_DEFAULT_EXPERIMENT_CONFIG = {
+    "max_iterations": 5,
+    "n_candidates": 8,
+    "top_k": 5,
+    "llm_model": "qwen3:8b",
+    "objective_mode": "auto",
+}
+
+
+def _get_experiment_config() -> dict:
+    return dict(_DEFAULT_EXPERIMENT_CONFIG)
+
+
+def _list_ollama_models() -> dict:
+    """Query local Ollama for available models."""
+    try:
+        req = urllib.request.Request("http://localhost:11434/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            models = [m.get("name", "") for m in data.get("models", [])]
+            return {"models": models}
+    except (urllib.error.URLError, OSError, json.JSONDecodeError):
+        return {"models": ["qwen3:8b"], "error": "Ollama not reachable, showing default"}
+
+
+def _resolve_bio_tools_python() -> str:
+    """Find the bio-tools conda env Python for running experiments."""
+    for base in [
+        Path.home() / "miniforge3",
+        Path.home() / "miniconda3",
+        Path.home() / "anaconda3",
+    ]:
+        p = base / "envs" / "bio-tools" / "bin" / "python"
+        if p.exists():
+            return str(p)
+    return sys.executable  # fallback
+
+
+def _start_experiment(config: dict) -> dict:
+    global _experiment_proc, _experiment_run_id
+    with _experiment_lock:
+        if _experiment_proc is not None and _experiment_proc.poll() is None:
+            return {"error": "Experiment already running", "run_id": _experiment_run_id}
+
+        run_id = f"sst14_mutdock_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        _experiment_run_id = run_id
+
+        template_pdb = str(_REPO_ROOT / "data" / "fold_test1_model_0.pdb")
+        python_bin = _resolve_bio_tools_python()
+
+        cmd = [
+            python_bin,
+            str(_REPO_ROOT / "scripts" / "run_pyrosetta_flow.py"),
+            "--input", template_pdb,
+            "--max-iterations", str(config.get("max_iterations", 5)),
+            "--n-candidates", str(config.get("n_candidates", 8)),
+            "--top-k", str(config.get("top_k", 5)),
+            "--llm-model", str(config.get("llm_model", "qwen3:8b")),
+            "--planner-mode", "pyrosetta-only",
+        ]
+
+        # Pass feature toggles as env vars so runner can check them
+        features = config.get("features", {})
+        env = os.environ.copy()
+        for feat_key, feat_val in features.items():
+            env[f"FEAT_{feat_key.upper()}"] = "1" if feat_val else "0"
+
+        try:
+            _experiment_proc = subprocess.Popen(
+                cmd,
+                cwd=str(_REPO_ROOT),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                preexec_fn=os.setsid,
+                env=env,
+            )
+            return {"status": "started", "run_id": run_id, "pid": _experiment_proc.pid}
+        except (OSError, FileNotFoundError) as exc:
+            _experiment_proc = None
+            return {"error": f"Failed to start: {exc}"}
+
+
+def _stop_experiment() -> dict:
+    global _experiment_proc, _experiment_run_id
+    with _experiment_lock:
+        if _experiment_proc is None or _experiment_proc.poll() is not None:
+            _experiment_proc = None
+            return {"status": "not_running"}
+        try:
+            os.killpg(os.getpgid(_experiment_proc.pid), signal.SIGTERM)
+            _experiment_proc.wait(timeout=10)
+        except (ProcessLookupError, subprocess.TimeoutExpired):
+            try:
+                os.killpg(os.getpgid(_experiment_proc.pid), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        run_id = _experiment_run_id
+        _experiment_proc = None
+        _experiment_run_id = None
+        return {"status": "stopped", "run_id": run_id}
+
+
+def _experiment_status() -> dict:
+    with _experiment_lock:
+        if _experiment_proc is None:
+            return {"running": False, "run_id": None}
+        if _experiment_proc.poll() is not None:
+            return {"running": False, "run_id": _experiment_run_id, "exit_code": _experiment_proc.returncode}
+        return {"running": True, "run_id": _experiment_run_id, "pid": _experiment_proc.pid}
+
+
+def _compute_admet_single(sequence: str) -> dict:
+    """Compute combined ADMET + nephrotox for a single sequence."""
+    import re
+    # Validate: only standard amino acid letters
+    seq = sequence.upper().strip()
+    if not seq or not re.fullmatch(r"[ACDEFGHIKLMNPQRSTVWY]+", seq):
+        return {"error": f"Invalid amino acid sequence: {sequence!r}"}
+    from backend.admet import compute_admet_full
+    return compute_admet_full(seq)
+
+
+def _compute_admet_batch(sequences: list[str]) -> dict:
+    """Compute ADMET + nephrotox for a batch of sequences."""
+    if not isinstance(sequences, list) or not sequences:
+        return {"error": "sequences must be a non-empty array of strings"}
+    if len(sequences) > MAX_VALIDATION_BATCH:
+        return {"error": f"Too many sequences ({len(sequences)}). Max batch size is {MAX_VALIDATION_BATCH}."}
+    results = [_compute_admet_single(s) for s in sequences]
+    return {"results": results}
+
+
+def _compute_pharmacology_batch(sequences: list[str], reference: str = "AGCKNFFWKTFTSC") -> dict:
+    """Compute all 13 pharmacological properties for a batch of sequences."""
+    if not isinstance(sequences, list) or not sequences:
+        return {"error": "sequences must be a non-empty array of strings"}
+    if len(sequences) > MAX_VALIDATION_BATCH:
+        return {"error": f"Too many sequences ({len(sequences)}). Max batch size is {MAX_VALIDATION_BATCH}."}
+    from backend.pharmacology import compute_pharmacology
+    results = [compute_pharmacology(s, reference) for s in sequences]
+    return {"results": results}
+
+
+def _serve_pdb(rel_path: str) -> tuple[bytes, str] | None:
+    """Serve a PDB file. Returns (data, content_type) or None."""
+    base_runs = _REPO_ROOT / "runs"
+    base_data = _REPO_ROOT / "data"
+
+    # Try runs/ first, then data/
+    for base in (base_runs, base_data):
+        file_path = (base / rel_path).resolve()
+        # Security: only serve .pdb files within allowed directories
+        if not str(file_path).startswith(str(base.resolve())):
+            continue
+        if not file_path.suffix.lower() == ".pdb":
+            continue
+        if file_path.exists() and file_path.is_file():
+            return file_path.read_bytes(), "chemical/x-pdb"
+    return None
+
+
 class StatusHandler(BaseHTTPRequestHandler):
     """Handles GET /api/status, POST /api/status, GET /api/runs, POST /api/validate/selected."""
 
@@ -306,9 +488,32 @@ class StatusHandler(BaseHTTPRequestHandler):
             self._send_json(_serve_or_compute_analysis("cross_run_variance"))
         elif self.path == "/api/analysis/summary":
             self._send_json(_serve_or_compute_analysis("summary"))
-        # --- Validation endpoints (Task #3) ---
+        # --- SAR PSSM endpoint ---
+        elif self.path == "/api/analysis/sar-pssm":
+            self._send_json(_compute_sar_pssm())
+        # --- Validation endpoints ---
         elif self.path == "/api/validation/results":
             self._send_json(_get_last_validation_results())
+        elif self.path == "/api/validation/criteria":
+            from backend.unified_validation import get_criteria_registry
+            self._send_json(get_criteria_registry())
+        # --- Experiment control endpoints (Task #3 UI) ---
+        elif self.path == "/api/experiment/config":
+            self._send_json(_get_experiment_config())
+        elif self.path == "/api/experiment/models":
+            self._send_json(_list_ollama_models())
+        elif self.path == "/api/experiment/status":
+            self._send_json(_experiment_status())
+        # --- ADMET + Nephrotoxicity (Task #3 ADMET) ---
+        elif self.path.startswith("/api/admet/"):
+            seq = self.path[len("/api/admet/"):]
+            if seq:
+                self._send_json(_compute_admet_single(seq))
+            else:
+                self.send_error(400, "Missing sequence in URL path")
+        # --- PDB structure serving (Task #4) ---
+        elif self.path.startswith("/api/structures/"):
+            self._serve_pdb_file(self.path[len("/api/structures/"):])
         else:
             self.send_error(404, "Not Found")
 
@@ -345,7 +550,25 @@ class StatusHandler(BaseHTTPRequestHandler):
                 self._send_json(result)
             except Exception as exc:
                 self.send_error(500, str(exc))
-        # --- Math validation (Task #3) ---
+        # --- Unified validation (pharmacology + statistical) ---
+        elif self.path == "/api/validate/unified":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                from backend.unified_validation import validate_unified
+                result = validate_unified(
+                    sequences=data.get("sequences", []),
+                    criteria=data.get("criteria"),
+                    threshold_overrides=data.get("thresholds"),
+                    reference=data.get("reference", "AGCKNFFWKTFTSC"),
+                )
+                self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+            except Exception as exc:
+                self.send_error(500, str(exc))
+        # --- Math validation (legacy) ---
         elif self.path == "/api/validation/run":
             content_length = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(content_length)
@@ -360,6 +583,50 @@ class StatusHandler(BaseHTTPRequestHandler):
                 self.send_error(400, str(exc))
             except Exception as exc:
                 self.send_error(500, str(exc))
+        # --- Experiment control (Task #3 UI) ---
+        elif self.path == "/api/experiment/run":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body) if body else {}
+                result = _start_experiment(data)
+                if "error" in result:
+                    self._send_json(result)
+                else:
+                    self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+        elif self.path == "/api/experiment/stop":
+            self._send_json(_stop_experiment())
+        # --- ADMET batch (Task #3 ADMET) ---
+        elif self.path == "/api/admet/batch":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                sequences = data.get("sequences", [])
+                result = _compute_admet_batch(sequences)
+                if "error" in result:
+                    self.send_error(400, result["error"])
+                else:
+                    self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
+        # --- Pharmacology full report ---
+        elif self.path == "/api/pharmacology/batch":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+                sequences = data.get("sequences", [])
+                reference = data.get("reference", "AGCKNFFWKTFTSC")
+                result = _compute_pharmacology_batch(sequences, reference)
+                if "error" in result:
+                    self.send_error(400, result["error"])
+                else:
+                    self._send_json(result)
+            except (json.JSONDecodeError, OSError) as exc:
+                self.send_error(400, str(exc))
         else:
             self.send_error(404, "Not Found")
 
@@ -393,6 +660,21 @@ class StatusHandler(BaseHTTPRequestHandler):
             self._send_json(data)
         except (json.JSONDecodeError, OSError) as exc:
             self.send_error(500, str(exc))
+
+    def _serve_pdb_file(self, rel_path: str) -> None:
+        """Serve a PDB structure file."""
+        result = _serve_pdb(rel_path)
+        if result is None:
+            self.send_error(404, "PDB file not found")
+            return
+        data, content_type = result
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self._cors_headers()
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "public, max-age=60")
+        self.end_headers()
+        self.wfile.write(data)
 
     def _serve_image(self, rel_path: str) -> None:
         """Serve image files from the runs directory."""

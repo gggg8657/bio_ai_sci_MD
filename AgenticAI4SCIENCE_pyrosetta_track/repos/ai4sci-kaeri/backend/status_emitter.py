@@ -65,7 +65,9 @@ DEFAULT_ROSETTA_SUBSTEPS = [
     {"id": "step06_mutate", "label": "Mutate", "status": "pending"},
     {"id": "step06_refine", "label": "Refine", "status": "pending"},
     {"id": "step06_score", "label": "Score", "status": "pending"},
-    {"id": "step06_qc", "label": "QC", "status": "pending"},
+    {"id": "step06_qc", "label": "QC Gate", "status": "pending"},
+    {"id": "step06_critic", "label": "Critic", "status": "pending"},
+    {"id": "step06_reporter", "label": "Reporter", "status": "pending"},
 ]
 
 
@@ -220,6 +222,11 @@ class StatusEmitter:
             "topCandidates": top_candidates,
             "converged": converged,
         })
+        self.flush()
+
+    def set_convergence(self, data: Dict[str, Any]) -> None:
+        """Write convergence detection results to state."""
+        self._state["convergence_status"] = data
         self.flush()
 
     def set_baseline(self, baseline: Dict[str, Any]) -> None:

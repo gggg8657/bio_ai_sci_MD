@@ -36,7 +36,11 @@ def init_pyrosetta() -> None:
     """Initialize PyRosetta with muted output (all logs to stderr)."""
     import pyrosetta
     pyrosetta.init(
-        options="-mute all -ex1 -ex2aro -ignore_unrecognized_res -flexPepDocking:pep_refine",
+        options=(
+            "-mute all -ex1 -ex2aro -ignore_unrecognized_res"
+            " -flexPepDocking:pep_refine"
+            " -constraints:cst_fa_weight 1.0"
+        ),
         silent=True,
     )
 
@@ -233,22 +237,91 @@ def reorder_peptide_last(
 
 
 # ---------------------------------------------------------------------------
+# Disulfide constraint helpers
+# ---------------------------------------------------------------------------
+
+def _find_peptide_cys_residues(pose: "pyrosetta.Pose") -> List[int]:
+    """Find Cys residue numbers in the last chain (peptide after reordering)."""
+    n_chains = pose.num_chains()
+    cys_residues = []
+    for i in range(1, pose.total_residue() + 1):
+        if pose.chain(i) == n_chains and pose.residue(i).name1() == "C":
+            cys_residues.append(i)
+    return cys_residues
+
+
+def _add_disulfide_constraint(
+    pose: "pyrosetta.Pose",
+    cys1_resnum: int,
+    cys2_resnum: int,
+) -> None:
+    """Add SG-SG AtomPairConstraint for a disulfide bond (2.05 A, sd=0.3)."""
+    from pyrosetta.rosetta.core.scoring.constraints import AtomPairConstraint
+    from pyrosetta.rosetta.core.scoring.func import HarmonicFunc
+    from pyrosetta.rosetta.core.id import AtomID
+
+    sg1 = AtomID(pose.residue(cys1_resnum).atom_index("SG"), cys1_resnum)
+    sg2 = AtomID(pose.residue(cys2_resnum).atom_index("SG"), cys2_resnum)
+    func = HarmonicFunc(2.05, 0.3)
+    constraint = AtomPairConstraint(sg1, sg2, func)
+    pose.add_constraint(constraint)
+    print(
+        f"  [disulfide] Added SG-SG constraint: res {cys1_resnum} <-> res {cys2_resnum} "
+        f"(harmonic 2.05 A, sd=0.3)",
+        file=sys.stderr,
+    )
+
+
+def _check_disulfide_distance(
+    pose: "pyrosetta.Pose",
+    cys1_resnum: int,
+    cys2_resnum: int,
+) -> Tuple[bool, float]:
+    """Check SG-SG distance after refinement. Returns (intact, distance)."""
+    sg1_xyz = pose.residue(cys1_resnum).xyz("SG")
+    sg2_xyz = pose.residue(cys2_resnum).xyz("SG")
+    distance = sg1_xyz.distance(sg2_xyz)
+    intact = distance < 3.0
+    print(
+        f"  [disulfide] Post-refinement SG-SG distance: {distance:.3f} A "
+        f"({'INTACT' if intact else 'BROKEN'})",
+        file=sys.stderr,
+    )
+    return intact, distance
+
+
+# ---------------------------------------------------------------------------
 # FlexPepDock protocols
 # ---------------------------------------------------------------------------
 
 def run_flexpep_refine_pose(
     pose: "pyrosetta.Pose", output_pdb: str
-) -> "pyrosetta.Pose":
-    """Run FlexPepDock refinement on an existing Pose."""
+) -> Tuple["pyrosetta.Pose", Dict]:
+    """Run FlexPepDock refinement on an existing Pose.
+
+    Returns (refined_pose, disulfide_info) where disulfide_info may contain
+    disulfide_intact and sg_sg_distance if exactly 2 Cys found in the peptide.
+    """
     from pyrosetta.rosetta.protocols.flexpep_docking import FlexPepDockingProtocol
+
+    disulfide_info: Dict = {}
+    cys_residues = _find_peptide_cys_residues(pose)
+    if len(cys_residues) == 2:
+        _add_disulfide_constraint(pose, cys_residues[0], cys_residues[1])
 
     fpd = FlexPepDockingProtocol()
     fpd.apply(pose)
+
+    if len(cys_residues) == 2:
+        intact, dist = _check_disulfide_distance(pose, cys_residues[0], cys_residues[1])
+        disulfide_info["disulfide_intact"] = intact
+        disulfide_info["sg_sg_distance"] = round(dist, 4)
+
     pose.dump_pdb(output_pdb)
-    return pose
+    return pose, disulfide_info
 
 
-def run_flexpep_refine(input_pdb: str, output_pdb: str) -> "pyrosetta.Pose":
+def run_flexpep_refine(input_pdb: str, output_pdb: str) -> Tuple["pyrosetta.Pose", Dict]:
     """Run FlexPepDock refinement protocol on a receptor-peptide complex."""
     import pyrosetta
 
@@ -258,18 +331,32 @@ def run_flexpep_refine(input_pdb: str, output_pdb: str) -> "pyrosetta.Pose":
 
 def run_flexpep_abinitio_pose(
     pose: "pyrosetta.Pose", output_pdb: str
-) -> "pyrosetta.Pose":
-    """Run FlexPepDock ab-initio on an existing Pose."""
+) -> Tuple["pyrosetta.Pose", Dict]:
+    """Run FlexPepDock ab-initio on an existing Pose.
+
+    Returns (refined_pose, disulfide_info).
+    """
     from pyrosetta.rosetta.protocols.flexpep_docking import FlexPepDockingProtocol
+
+    disulfide_info: Dict = {}
+    cys_residues = _find_peptide_cys_residues(pose)
+    if len(cys_residues) == 2:
+        _add_disulfide_constraint(pose, cys_residues[0], cys_residues[1])
 
     fpd = FlexPepDockingProtocol()
     fpd.set_lowres_preoptimize(True)
     fpd.apply(pose)
+
+    if len(cys_residues) == 2:
+        intact, dist = _check_disulfide_distance(pose, cys_residues[0], cys_residues[1])
+        disulfide_info["disulfide_intact"] = intact
+        disulfide_info["sg_sg_distance"] = round(dist, 4)
+
     pose.dump_pdb(output_pdb)
-    return pose
+    return pose, disulfide_info
 
 
-def run_flexpep_abinitio(input_pdb: str, output_pdb: str) -> "pyrosetta.Pose":
+def run_flexpep_abinitio(input_pdb: str, output_pdb: str) -> Tuple["pyrosetta.Pose", Dict]:
     """Run FlexPepDock ab-initio protocol from PDB file."""
     import pyrosetta
 
@@ -372,6 +459,8 @@ def main() -> None:
         and Path(args.reference_complex).exists()
     )
 
+    disulfide_info: Dict = {}
+
     if use_reference:
         print(
             f"Mode: MutateResidue from reference complex",
@@ -391,9 +480,9 @@ def main() -> None:
 
         # Run FlexPepDock on the mutated pose
         if args.protocol == "flexpep_abinitio":
-            pose = run_flexpep_abinitio_pose(pose, args.output)
+            pose, disulfide_info = run_flexpep_abinitio_pose(pose, args.output)
         else:
-            pose = run_flexpep_refine_pose(pose, args.output)
+            pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)
     else:
         # Direct PDB mode
         import pyrosetta as _pyr
@@ -404,9 +493,9 @@ def main() -> None:
         print(f"Pre-refinement total_score: {pre_score:.2f}", file=sys.stderr)
 
         if args.protocol == "flexpep_abinitio":
-            pose = run_flexpep_abinitio_pose(pose, args.output)
+            pose, disulfide_info = run_flexpep_abinitio_pose(pose, args.output)
         else:
-            pose = run_flexpep_refine_pose(pose, args.output)
+            pose, disulfide_info = run_flexpep_refine_pose(pose, args.output)
 
     # Score the refined pose
     total_score = compute_total_score(pose)
@@ -424,6 +513,9 @@ def main() -> None:
         "clash_score": clash,
         "constraint_violations": 0,
     }
+    if disulfide_info:
+        result["disulfide_intact"] = disulfide_info["disulfide_intact"]
+        result["sg_sg_distance"] = disulfide_info["sg_sg_distance"]
 
     # stdout = JSON only (parsed by step06_rosetta.py)
     print(json.dumps(result))
