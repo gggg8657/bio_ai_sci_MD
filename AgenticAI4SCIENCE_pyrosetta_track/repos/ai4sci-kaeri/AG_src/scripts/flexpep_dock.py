@@ -306,8 +306,31 @@ def run_flexpep_refine_pose(
 
     disulfide_info: Dict = {}
     cys_residues = _find_peptide_cys_residues(pose)
+
+    # Use PyRosetta built-in disulfide detection instead of manual AtomPairConstraint.
+    # Manual constraint after PDB dump→reload chain reordering can corrupt AtomIDs
+    # and cause segfaults in FlexPepDockingProtocol.apply().
     if len(cys_residues) == 2:
-        _add_disulfide_constraint(pose, cys_residues[0], cys_residues[1])
+        try:
+            pose.conformation().detect_disulfides()
+            print(
+                f"  [disulfide] Auto-detected disulfides via conformation().detect_disulfides()",
+                file=sys.stderr,
+            )
+        except Exception as exc:
+            print(
+                f"  [disulfide] detect_disulfides() failed ({exc}), "
+                f"falling back to manual constraint",
+                file=sys.stderr,
+            )
+            try:
+                _add_disulfide_constraint(pose, cys_residues[0], cys_residues[1])
+            except Exception as exc2:
+                print(
+                    f"  [disulfide] Manual constraint also failed ({exc2}), "
+                    f"proceeding without disulfide constraint",
+                    file=sys.stderr,
+                )
 
     fpd = FlexPepDockingProtocol()
     fpd.apply(pose)

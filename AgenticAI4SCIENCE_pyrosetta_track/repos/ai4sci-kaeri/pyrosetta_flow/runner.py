@@ -279,7 +279,9 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
 
     iterations_out: List[Dict[str, Any]] = []
     final_selected: List[CandidateResult] = []
-    seen_sequences = {config.original_sequence} | historical_sequences
+    # Only dedup within current run — cross-run history excluded to preserve
+    # search space. Native sequence is always excluded to prevent fallback.
+    seen_sequences = {config.original_sequence}
     critic_feedback: Dict[str, Any] = {}
 
     # Multi-Armed Bandit: data-driven fallback for focus_positions
@@ -359,9 +361,18 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
             n_guided = min(guidance.get("n_guided", config.n_candidates), config.n_candidates)
 
             for idx in range(1, config.n_candidates + 1):
-                mutant = config.original_sequence
-                for trial in range(20):
-                    if idx <= n_guided and guidance.get("focus_positions"):
+                mutant = None
+                for trial in range(50):
+                    # Escalate mutation count on repeated dedup failures
+                    force_n_mutations = None
+                    if trial >= 30:
+                        force_n_mutations = min(len(config.design_positions), 4)
+                    elif trial >= 20:
+                        force_n_mutations = 3
+                    elif trial >= 10:
+                        force_n_mutations = 2
+
+                    if idx <= n_guided and guidance.get("focus_positions") and trial < 20:
                         proposal = generate_guided_mutant(
                             config.original_sequence,
                             config.design_positions,
@@ -373,11 +384,21 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                             config.original_sequence,
                             config.design_positions,
                             rng=random.Random(config.seed_base + iteration * 1000 + idx * 100 + trial),
+                            n_mutations=force_n_mutations,
                         )
-                    if proposal not in seen_sequences:
+                    if proposal != config.original_sequence and proposal not in seen_sequences:
                         mutant = proposal
                         seen_sequences.add(proposal)
                         break
+                # Guaranteed: never submit native sequence as candidate
+                if mutant is None:
+                    mutant = generate_random_mutant(
+                        config.original_sequence,
+                        config.design_positions,
+                        rng=random.Random(config.seed_base + iteration * 1000 + idx * 100 + 99),
+                        n_mutations=max(2, len(config.design_positions) // 2),
+                    )
+                    seen_sequences.add(mutant)
                 candidate_jobs.append(
                     {
                         "idx": idx,
