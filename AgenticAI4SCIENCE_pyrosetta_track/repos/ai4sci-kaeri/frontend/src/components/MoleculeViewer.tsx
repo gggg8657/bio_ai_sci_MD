@@ -7,6 +7,7 @@ import { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { DefaultPluginSpec } from 'molstar/lib/mol-plugin/spec'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 import { PdbProvider } from 'molstar/lib/mol-plugin-state/formats/trajectory'
+import { PresetStructureRepresentations } from 'molstar/lib/mol-plugin-state/builder/structure/representation-preset'
 import { Asset } from 'molstar/lib/mol-util/assets'
 import { Color } from 'molstar/lib/mol-util/color'
 
@@ -235,20 +236,22 @@ async function applyViewMode(plugin: PluginContext, mode: ViewMode) {
   const struct = structures[0]
 
   try {
-    // Apply preset directly — Mol* presets handle clearing old representations internally.
-    // Do NOT manually clear components first, as that destroys the hierarchy state.
-    const presetName =
-      mode === 'complex'        ? 'polymer-and-ligand' :
-      mode === 'backbone'       ? 'polymer-cartoon' :
-      mode === 'contacts'       ? 'protein-and-nucleic' :
-      mode === 'electrostatics' ? 'molecular-surface' :
-      'polymer-and-ligand'
+    const presetMap = {
+      complex: PresetStructureRepresentations['polymer-and-ligand'],
+      backbone: PresetStructureRepresentations['polymer-cartoon'],
+      contacts: PresetStructureRepresentations['protein-and-nucleic'],
+      electrostatics: PresetStructureRepresentations['molecular-surface'],
+    } as const
 
-    await plugin.managers.structure.component.applyPreset(struct as never, presetName as never)
+    const provider = presetMap[mode] ?? presetMap.complex
 
-    // Reset camera to fit the structure
+    await plugin.managers.structure.component.applyPreset(
+      [struct],
+      provider,
+    )
+
     plugin.managers.camera.reset()
-  } catch {
-    // If preset fails, silently ignore — structure is still visible
+  } catch (err) {
+    console.warn(`[MoleculeViewer] applyViewMode(${mode}) failed:`, err)
   }
 }
