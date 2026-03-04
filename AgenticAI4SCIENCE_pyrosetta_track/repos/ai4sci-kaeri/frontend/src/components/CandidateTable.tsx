@@ -138,7 +138,7 @@ function ClashCell({ value }: { value: number }) {
       !isRed && !isAmber && 'text-green-400',
     )}>
       {value.toFixed(2)}
-      {isRed && <span className="text-[9px] ml-1 text-red-500">FAIL</span>}
+      {isRed && <span className="text-[10px] ml-1 text-red-500">FAIL</span>}
     </span>
   )
 }
@@ -147,7 +147,7 @@ function ClashCell({ value }: { value: number }) {
 function TrialBadge({ source }: { source?: 'live' | 'historical' }) {
   if (source === 'historical') return null
   return (
-    <span className="text-[8px] text-amber-400/70 font-semibold ml-1" title="Single-trial measurement. Baseline uses best-of-3 trials. ddG variance across seeds can be significant.">
+    <span className="text-[10px] text-amber-400/70 font-semibold ml-1" title="Single-trial measurement. Baseline uses best-of-3 trials. ddG variance across seeds can be significant.">
       1-trial
     </span>
   )
@@ -264,7 +264,7 @@ function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
         onKeyDown={e => { if (e.key === 'Escape') setShowDetail(false) }}
       >
         {stats.median.toFixed(1)}
-        <span className="text-[8px] text-slate-500 ml-0.5">({stats.count}x)</span>
+        <span className="text-[10px] text-slate-500 ml-0.5">({stats.count}x)</span>
       </span>
       {showDetail && (
         <div className="absolute left-0 top-5 z-50 w-48 bg-slate-800 border border-slate-700 rounded-lg p-2 shadow-xl text-[10px] text-slate-300 leading-relaxed">
@@ -436,7 +436,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                 >
                   <div className="flex items-center gap-1">
                     <span>{col.label}</span>
-                    {col.unit && <span className="text-slate-600 text-[9px]">({col.unit})</span>}
+                    {col.unit && <span className="text-slate-600 text-[10px]">({col.unit})</span>}
                     <SortIcon col={col.key} sortKey={sort.sortKey} sortDir={sort.sortDir} />
                   </div>
                   <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
@@ -450,7 +450,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap group/th relative">
                 <div className="flex items-center gap-1">
                   <span>Repro.</span>
-                  <span className="text-slate-600 text-[9px]">(ddG)</span>
+                  <span className="text-slate-600 text-[10px]">(ddG)</span>
                 </div>
                 <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
                   ddG reproducibility across multiple trials/seeds for the same sequence. Shows median and trial count. &quot;unverified&quot; = single trial only. Range &gt;50 is red, &gt;20 is amber.

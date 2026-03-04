@@ -114,7 +114,7 @@ function RiskBadge({ item, onClick }: RiskBadgeProps) {
     <button
       onClick={onClick}
       className={cn(
-        'inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold border cursor-pointer transition-all duration-150 hover:scale-105 hover:shadow-lg text-left leading-tight',
+        'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border cursor-pointer transition-all duration-150 hover:scale-105 hover:shadow-lg text-left leading-tight',
         styles.badge
       )}
       aria-label={`${item.priority}: ${item.label}`}
@@ -192,7 +192,7 @@ export function RiskMatrix() {
           <div className="flex gap-1">
             {/* Row labels */}
             <div className="flex flex-col gap-1 w-20 shrink-0">
-              <div className="text-[9px] text-slate-600 text-center mb-1">
+              <div className="text-[10px] text-slate-600 text-center mb-1">
                 Impact →<br />Prob ↓
               </div>
               {IMPACTS.map(impact => (

@@ -108,7 +108,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
               disabled={running}
               className="w-16 text-xs font-mono bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 focus:border-cyan-500 focus:outline-none disabled:opacity-40 text-center"
             />
-            <span className="text-[9px] text-slate-600 leading-tight">mutate-dock-score loops</span>
+            <span className="text-[10px] text-slate-600 leading-tight">mutate-dock-score loops</span>
           </div>
         </div>
 
@@ -128,7 +128,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
             />
             <span className="text-xs font-mono text-cyan-300 w-5 text-right">{config.n_candidates}</span>
           </div>
-          <p className="text-[9px] text-slate-600 leading-tight">mutants per iteration</p>
+          <p className="text-[10px] text-slate-600 leading-tight">mutants per iteration</p>
         </div>
 
         {/* Top-K */}
@@ -147,7 +147,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
             />
             <span className="text-xs font-mono text-cyan-300 w-5 text-right">{config.top_k}</span>
           </div>
-          <p className="text-[9px] text-slate-600 leading-tight">best passed to critic</p>
+          <p className="text-[10px] text-slate-600 leading-tight">best passed to critic</p>
         </div>
 
         {/* LLM Model dropdown */}
@@ -222,7 +222,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
         >
           {showFeatures ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           Add-on Features
-          <span className="text-[9px] font-mono text-slate-600 ml-1">
+          <span className="text-[10px] font-mono text-slate-600 ml-1">
             ({enabledCount}/{totalCount} on)
           </span>
         </button>
@@ -247,7 +247,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
                     <span className="text-[10px] font-semibold text-slate-300">{meta.label}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
-                        'text-[8px] px-1.5 py-0.5 rounded-full border font-medium',
+                        'text-[10px] px-1.5 py-0.5 rounded-full border font-medium',
                         TAG_COLORS[meta.tag] ?? 'bg-slate-700 text-slate-400 border-slate-600'
                       )}>
                         {meta.tag}
@@ -263,7 +263,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
                       </div>
                     </div>
                   </div>
-                  <span className="text-[9px] text-slate-500 leading-tight">{meta.desc}</span>
+                  <span className="text-[10px] text-slate-500 leading-tight">{meta.desc}</span>
                 </button>
               ),
             )}

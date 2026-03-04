@@ -1,11 +1,21 @@
 # TODO — AI-Scientist SSTR2 Pipeline
 
-**Updated**: 2026-03-04
-**Status**: REFACTORING_PLAN.md 22항목 중 22항목 완료 ✓
+**Updated**: 2026-03-04 (evening)
+**Status**: REFACTORING_PLAN.md 22항목 완료 + Medium/Infra 4항목 추가 완료 ✓
 
 ---
 
-## Completed (2026-03-04)
+## Completed (2026-03-04 evening — Medium + Infrastructure)
+
+| ID | 작업 | 비고 |
+|----|------|------|
+| L1 | MetricCard/StatusBadge React.memo | 불필요 리렌더 방지, primitive props shallow compare |
+| L2 | 폰트 사이즈 3단계 표준화 | text-[8px]/[9px]→[10px], text-[11px]→text-xs, 10파일 ~51줄 (SVG 예외 유지) |
+| — | CI/CD: Frontend Job | Node 20, npm ci → lint → test → build (tsc 포함) |
+| — | CI/CD: ai4sci-kaeri Python Job | py_compile + flake8 critical + flake8 style(exit-zero) |
+| — | VisualizationPanel PyMOL emit | runner.py에서 generate_pymol_renders → set_visualization_images 연동 |
+
+## Completed (2026-03-04 — Refactoring + Fixes)
 
 | ID | 작업 | 비고 |
 |----|------|------|
@@ -40,19 +50,16 @@
 
 ## Remaining TODO
 
-### Medium Priority
+### Code Quality
 
-- [ ] **L1: MetricCard React.memo**
-  - PharmacologyPanel.tsx:160 — 불필요한 리렌더 방지
+- [ ] **ESLint set-state-in-effect 경고 수정** (5건)
+  - AgentMonitor.tsx:222, PharmacologyPanel.tsx:185/195, usePipelineStatus.ts:298
+  - PipelineContext.tsx react-refresh/only-export-components
+  - 기능상 문제 없음, 코드 품질 개선 수준
 
-- [ ] **L2: 색상/폰트 일관성 정리**
-  - text-[10px]/text-xs/text-[11px] → 공통 tailwind utility 통일
-  - 대비율 WCAG AA 확인
-
-- [ ] **VisualizationPanel 정적 이미지 연동**
-  - PyMOL 설치 완료, Step07 코드 수정 완료
-  - 파이프라인 재실행 시 PNG 이미지 자동 생성 가능
-  - 대시보드 VisualizationPanel에서 정적 이미지 표시 연동
+- [ ] **WCAG AA 대비율 감사**
+  - L2 폰트 표준화 완료 → 실제 대비율 값 측정 필요
+  - text-slate-500 on bg-slate-900: 최소 4.5:1 확인
 
 ### Paper / Experiment
 
@@ -73,9 +80,11 @@
 
 ### Infrastructure
 
-- [ ] **CI/CD 파이프라인**
-  - GitHub Actions: lint + type-check + test
-  - pre-commit hook으로 tsc --noEmit 강제
+- [x] **CI/CD 파이프라인** ✓ (7 jobs)
+  - Jobs 1-5: Python lint, BioNeMo import, PDB/CIF validation, docs check, NIM smoke
+  - Job 6: Frontend lint + test + build (Node 20)
+  - Job 7: ai4sci-kaeri Python lint (flake8)
+  - [ ] pre-commit hook으로 tsc --noEmit 강제 (optional)
 
 ---
 

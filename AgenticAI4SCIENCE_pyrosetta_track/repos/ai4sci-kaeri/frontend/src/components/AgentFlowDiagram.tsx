@@ -131,7 +131,7 @@ function DetailPanel({ agent, onClose }: { agent: Agent; onClose: () => void }) 
         {/* Last message */}
         <div>
           <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Latest Message</span>
-          <p className="text-[11px] text-slate-300 mt-1 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5">
+          <p className="text-xs text-slate-300 mt-1 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5">
             {agent.lastMessage || 'No messages yet'}
           </p>
         </div>
@@ -149,14 +149,14 @@ function ReportDisplay({ report }: { report: AgentReport }) {
       <div className="space-y-1.5">
         <span className="text-[10px] text-yellow-400 font-semibold uppercase tracking-wide">Planner Hypothesis</span>
         {report.hypothesis && (
-          <p className="text-[11px] text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap">
+          <p className="text-xs text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap">
             {report.hypothesis}
           </p>
         )}
         {report.strategy && (
           <div>
             <span className="text-[10px] text-slate-500">Strategy: </span>
-            <span className="text-[11px] text-slate-400">{report.strategy}</span>
+            <span className="text-xs text-slate-400">{report.strategy}</span>
           </div>
         )}
       </div>
@@ -168,7 +168,7 @@ function ReportDisplay({ report }: { report: AgentReport }) {
       <div className="space-y-1.5">
         <span className="text-[10px] text-purple-400 font-semibold uppercase tracking-wide">Critic Hypothesis</span>
         {report.hypothesis && (
-          <p className="text-[11px] text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap">
+          <p className="text-xs text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap">
             {report.hypothesis}
           </p>
         )}
@@ -195,7 +195,7 @@ function ReportDisplay({ report }: { report: AgentReport }) {
       <div className="space-y-1.5">
         <span className="text-[10px] text-cyan-400 font-semibold uppercase tracking-wide">Reporter Summary</span>
         {report.summary && (
-          <pre className="text-[11px] text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap break-words">
+          <pre className="text-xs text-slate-300 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5 whitespace-pre-wrap break-words">
             {report.summary}
           </pre>
         )}

@@ -153,7 +153,7 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
                 onClick={() => setViewMode(mode.key)}
                 title={mode.desc}
                 className={cn(
-                  'px-2.5 py-1 rounded-md text-[11px] font-medium transition-all border',
+                  'px-2.5 py-1 rounded-md text-xs font-medium transition-all border',
                   viewMode === mode.key
                     ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                     : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600 hover:text-slate-300'

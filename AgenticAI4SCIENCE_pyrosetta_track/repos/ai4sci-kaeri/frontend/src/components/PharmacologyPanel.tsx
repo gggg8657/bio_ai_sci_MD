@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { memo, useState, useEffect, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import type { Candidate } from '../types'
 import { ChevronDown, Loader2 } from 'lucide-react'
@@ -105,7 +105,7 @@ interface PharmacologyResult {
 
 // --- Helper components ---
 
-function MetricCard({
+const MetricCard = memo(function MetricCard({
   label,
   children,
   className,
@@ -122,9 +122,9 @@ function MetricCard({
       <div className="text-sm">{children}</div>
     </div>
   )
-}
+})
 
-function StatusBadge({
+const StatusBadge = memo(function StatusBadge({
   label,
   color,
 }: {
@@ -143,7 +143,7 @@ function StatusBadge({
       {label}
     </span>
   )
-}
+})
 
 // --- Main component ---
 

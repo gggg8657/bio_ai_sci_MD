@@ -107,7 +107,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
             {failedImages.has(img.type) ? (
               <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-600">
                 <Image className="w-6 h-6" />
-                <span className="text-[9px]">{LABELS[img.type] || img.label}</span>
+                <span className="text-[10px]">{LABELS[img.type] || img.label}</span>
               </div>
             ) : (
               <img
@@ -127,7 +127,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
               </div>
             </div>
             <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-slate-950/60 text-center">
-              <span className="text-[9px] text-slate-400 font-medium uppercase tracking-wider">
+              <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
                 {LABELS[img.type] || img.label}
               </span>
             </div>

@@ -99,7 +99,7 @@ function App() {
               <h1 className="text-sm font-bold text-slate-100 leading-tight tracking-tight">
                 AI-Scientist: SSTR2 Peptide Binder Design Pipeline
               </h1>
-              <p className="text-[11px] text-slate-500 leading-tight">
+              <p className="text-xs text-slate-500 leading-tight">
                 Agentic Multi-Step Optimization &middot; AG_src Monitor
               </p>
             </div>
@@ -165,7 +165,7 @@ function App() {
               {live.viewingArchive ? (
                 <>
                   <History className="w-3 h-3 text-amber-400" />
-                  <span className="text-amber-400 font-semibold text-[11px]">Archive</span>
+                  <span className="text-amber-400 font-semibold text-xs">Archive</span>
                 </>
               ) : isLive ? (
                 <>
@@ -174,12 +174,12 @@ function App() {
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
                   </span>
                   <Wifi className="w-3 h-3 text-green-400" />
-                  <span className="text-green-400 font-semibold text-[11px]">Live</span>
+                  <span className="text-green-400 font-semibold text-xs">Live</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="w-3 h-3 text-slate-500" />
-                  <span className="text-slate-500 font-semibold text-[11px]">Mock</span>
+                  <span className="text-slate-500 font-semibold text-xs">Mock</span>
                 </>
               )}
             </div>
@@ -198,7 +198,7 @@ function App() {
           <p className="text-xs text-slate-300">
             Iteration loop: <span className="font-mono text-blue-300">mutate -&gt; dock -&gt; QC -&gt; Critic -&gt; Reporter</span>
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Each iteration records reporter output and critic hypotheses before advancing to the next cycle.
           </p>
         </section>
@@ -226,7 +226,7 @@ function App() {
               <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
                 Loop Timeline
               </h2>
-              <span className="text-[11px] text-slate-500">{timeline.length} events</span>
+              <span className="text-xs text-slate-500">{timeline.length} events</span>
             </div>
             <LoopTimeline events={timeline} />
           </section>
@@ -264,7 +264,7 @@ function App() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-slate-800/60 mt-6">
-        <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between text-[11px] text-slate-600">
+        <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between text-xs text-slate-600">
           <span>AI4SCI KAERI &middot; Agentic Pipeline Monitor v0.2</span>
           <span className="flex items-center gap-2">
             {isLive && live.runId && (
@@ -385,7 +385,7 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
                           return (
                             <div key={`${child.ts}-${cidx}`} className="flex items-center gap-2 text-xs">
                               <span className="text-slate-700 select-none">{isLast ? '└─' : '├─'}</span>
-                              <span className={`px-1.5 py-0.5 rounded-full border font-semibold text-[9px] ${eventPill(child.status)}`}>
+                              <span className={`px-1.5 py-0.5 rounded-full border font-semibold text-[10px] ${eventPill(child.status)}`}>
                                 {child.status === 'completed' ? '✓' : child.status === 'failed' ? '✗' : child.status === 'running' ? '⟳' : '·'}
                               </span>
                               <span className="text-slate-400 font-mono text-[10px]">{candId}</span>
@@ -464,7 +464,7 @@ function RunSelector({
                   <span className="font-mono font-medium">{run.run_id}</span>
                   <span className="flex items-center gap-1">
                     {run.run_id.includes('4paper') && (
-                      <span className="bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded px-1 py-0.5 text-[9px] font-semibold">4paper</span>
+                      <span className="bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded px-1 py-0.5 text-[10px] font-semibold">4paper</span>
                     )}
                     {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
                   </span>

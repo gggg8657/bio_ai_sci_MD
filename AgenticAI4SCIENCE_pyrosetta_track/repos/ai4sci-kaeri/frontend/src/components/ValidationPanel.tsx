@@ -16,7 +16,7 @@ const VERDICT_STYLES: Record<UnifiedVerdict, string> = {
 
 function VerdictBadge({ verdict, passRate }: { verdict: UnifiedVerdict; passRate: number }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border', VERDICT_STYLES[verdict])}>
+    <span className={cn('inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border', VERDICT_STYLES[verdict])}>
       {verdict === 'PASS' && <CheckCircle2 className="w-3 h-3" />}
       {verdict === 'CAUTION' && <AlertTriangle className="w-3 h-3" />}
       {verdict === 'FAIL' && <XCircle className="w-3 h-3" />}
@@ -255,7 +255,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowConfig(s => !s)}
-            className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600 hover:text-slate-300 transition-all"
+            className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600 hover:text-slate-300 transition-all"
           >
             {showConfig ? 'Hide Config' : 'Config'}
             {showConfig ? <ChevronUp className="w-3 h-3 inline ml-1" /> : <ChevronDown className="w-3 h-3 inline ml-1" />}
@@ -287,7 +287,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
                 key={key}
                 onClick={() => applyPreset(key)}
                 className={cn(
-                  'px-3 py-1 rounded-md text-[11px] font-medium border transition-all',
+                  'px-3 py-1 rounded-md text-xs font-medium border transition-all',
                   activePreset === key
                     ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                     : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600',
@@ -299,7 +299,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
             <button
               onClick={() => setActivePreset(null)}
               className={cn(
-                'px-3 py-1 rounded-md text-[11px] font-medium border transition-all',
+                'px-3 py-1 rounded-md text-xs font-medium border transition-all',
                 activePreset === null
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                   : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600',
@@ -322,7 +322,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
                     onChange={() => toggleCriterion(id)}
                     className="w-3 h-3 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/50"
                   />
-                  <span className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
+                  <span className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
                 </label>
               ))}
             </div>
@@ -337,7 +337,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
                     onChange={() => toggleCriterion(id)}
                     className="w-3 h-3 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/50"
                   />
-                  <span className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
+                  <span className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
                 </label>
               ))}
               {/* Statistical */}
@@ -350,7 +350,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
                     onChange={() => toggleCriterion(id)}
                     className="w-3 h-3 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500/50"
                   />
-                  <span className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
+                  <span className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors">{def.label}</span>
                 </label>
               ))}
             </div>

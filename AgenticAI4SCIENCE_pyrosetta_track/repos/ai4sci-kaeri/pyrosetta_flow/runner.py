@@ -33,6 +33,7 @@ from .adapter import (
     notebook_mapping,
     validate_config,
 )
+from AG_src.pipeline.step07_analysis import generate_pymol_renders
 from .ranking import (
     append_experiment_records,
     build_historical_candidates,
@@ -842,6 +843,38 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 "totalScore": round(best.total_score, 3),
             }
         )
+    # -- Optional: generate PyMOL visualization renders --
+    try:
+        if final_selected:
+            viz_dir = flow_dir / "renders"
+            top_pdbs = [
+                str(flow_dir / f"iter_{c.iteration:02d}" / f"cand_{int(c.candidate_id.split('cand')[1]):03d}.pdb")
+                for c in sorted(final_selected, key=lambda x: x.ddg)[:3]
+            ]
+            render_paths = generate_pymol_renders(
+                top_candidates=top_pdbs,
+                receptor_pdb=config.template_pdb,
+                output_dir=viz_dir,
+            )
+            if render_paths:
+                view_labels = {
+                    "overview": "Overview",
+                    "closeup": "Close-up",
+                    "interface": "Interface",
+                    "electrostatics": "Electrostatics",
+                }
+                viz_images = [
+                    {
+                        "type": view,
+                        "label": view_labels.get(view, view),
+                        "url": f"/api/images/{Path(png_path).relative_to(repo_root)}",
+                    }
+                    for view, png_path in render_paths.items()
+                ]
+                emitter.set_visualization_images(viz_images)
+    except Exception as viz_exc:
+        print(f"  [viz] PyMOL render skipped: {viz_exc}", file=sys.stderr)
+
     emitter.set_completed()
 
     return FlowArtifacts.from_parts(
