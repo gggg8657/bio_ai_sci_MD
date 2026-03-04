@@ -13,7 +13,7 @@ import { Color } from 'molstar/lib/mol-util/color'
 
 import 'molstar/build/viewer/molstar.css'
 
-export type ViewMode = 'complex' | 'backbone' | 'contacts' | 'electrostatics'
+export type ViewMode = 'complex' | 'cartoon' | 'ball-and-stick' | 'surface'
 
 interface MoleculeViewerProps {
   pdbUrl: string
@@ -22,10 +22,10 @@ interface MoleculeViewerProps {
 }
 
 const VIEW_MODES: { key: ViewMode; label: string; desc: string }[] = [
-  { key: 'complex', label: 'Binding Complex', desc: 'Cartoon + surface for receptor, sticks for peptide' },
-  { key: 'backbone', label: 'Backbone', desc: 'Cartoon representation with rainbow coloring' },
-  { key: 'contacts', label: 'Contacts', desc: 'Interaction contacts at the interface' },
-  { key: 'electrostatics', label: 'Electrostatics', desc: 'Surface coloring by charge' },
+  { key: 'complex', label: 'Complex', desc: 'Cartoon for polymer chains, sticks for ligands/waters/ions' },
+  { key: 'cartoon', label: 'Cartoon', desc: 'Clean backbone ribbon only' },
+  { key: 'ball-and-stick', label: 'Ball & Stick', desc: 'All atoms shown as spheres and bonds' },
+  { key: 'surface', label: 'Surface', desc: 'Molecular surface representation' },
 ]
 
 export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerProps) {
@@ -237,10 +237,10 @@ async function applyViewMode(plugin: PluginContext, mode: ViewMode) {
 
   try {
     const presetMap = {
-      complex: PresetStructureRepresentations['polymer-and-ligand'],
-      backbone: PresetStructureRepresentations['polymer-cartoon'],
-      contacts: PresetStructureRepresentations['protein-and-nucleic'],
-      electrostatics: PresetStructureRepresentations['molecular-surface'],
+      'complex':        PresetStructureRepresentations['polymer-and-ligand'],
+      'cartoon':        PresetStructureRepresentations['polymer-cartoon'],
+      'ball-and-stick': PresetStructureRepresentations['atomic-detail'],
+      'surface':        PresetStructureRepresentations['molecular-surface'],
     } as const
 
     const provider = presetMap[mode] ?? presetMap.complex

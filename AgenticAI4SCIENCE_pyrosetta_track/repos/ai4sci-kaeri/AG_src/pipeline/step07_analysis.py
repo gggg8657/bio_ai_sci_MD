@@ -363,16 +363,28 @@ def generate_pymol_renders(
         "conda", "run", "-n", _CONDA_ENV,
         _PYMOL_BIN, "-c", str(script_path),
     ]
+    # Validate PDB files exist before invoking PyMOL
+    if receptor_pdb and not Path(receptor_pdb).exists():
+        logger.warning("[Step07] Receptor PDB not found: %s", receptor_pdb)
+    for pdb in top_candidates:
+        if not Path(pdb).exists():
+            logger.warning("[Step07] Candidate PDB not found: %s", pdb)
+
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
         if proc.returncode != 0:
-            logger.warning("[Step07] PyMOL render failed: %s", proc.stderr[:400])
+            logger.error(
+                "[Step07] PyMOL render failed (rc=%d).\nstderr: %s\nstdout: %s",
+                proc.returncode, proc.stderr[:800], proc.stdout[:400],
+            )
         for view in _RENDER_VIEWS:
             p = output_dir / f"{view}.png"
             if p.exists():
                 render_paths[view] = str(p)
+        if not render_paths:
+            logger.warning("[Step07] PyMOL produced no PNG files in %s", output_dir)
     except Exception as exc:
-        logger.warning("[Step07] PyMOL unavailable: %s. Skipping renders.", exc)
+        logger.error("[Step07] PyMOL execution error: %s", exc)
 
     return render_paths
 
@@ -402,15 +414,18 @@ def generate_comparison_panel(
     output_dir = Path(output_path).parent
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    pml = f"load {receptor_pdb}, receptor\n"
+    rec = str(Path(receptor_pdb).resolve()).replace("\\", "/")
+    pml = f"load '{rec}', receptor\n"
     for i, pdb in enumerate(pdbs):
-        pml += f"load {pdb}, cand{i+1}\n"
+        p = str(Path(pdb).resolve()).replace("\\", "/")
+        pml += f"load '{p}', cand{i+1}\n"
+    out = str(Path(output_path).resolve()).replace("\\", "/")
     pml += (
         "bg_color white\n"
         "show cartoon, all\n"
         "color slate, receptor\n"
         "set grid_mode, 1\n"
-        f"png {output_path}, width=2400, height=600, dpi=300, ray=1\n"
+        f"png {out}, width=2400, height=600, dpi=300, ray=1\n"
         "quit\n"
     )
 
@@ -436,9 +451,16 @@ def _build_pymol_script(
     receptor_pdb: str,
     output_dir: Path,
 ) -> str:
-    """四種類の PyMOL レンダリングスクリプトを生成する。"""
+    """Generate PyMOL rendering script for four standard views.
+
+    Notes:
+        - ``load`` uses quoted absolute paths (handles spaces in path).
+        - ``png`` must NOT use quotes (PyMOL treats quotes as literal filename chars).
+    """
+    rec = str(Path(receptor_pdb).resolve()).replace("\\", "/")
+    out = str(Path(output_dir).resolve()).replace("\\", "/")
     lines = [
-        f"load {receptor_pdb}, receptor",
+        f"load '{rec}', receptor",
         "bg_color white",
         "hide everything",
         "show cartoon, receptor",
@@ -447,33 +469,34 @@ def _build_pymol_script(
     colors = ["red", "orange", "yellow", "green", "cyan"]
     for i, pdb in enumerate(candidate_pdbs[:5]):
         obj = f"cand{i+1}"
+        pdb_abs = str(Path(pdb).resolve()).replace("\\", "/")
         lines += [
-            f"load {pdb}, {obj}",
+            f"load '{pdb_abs}', {obj}",
             f"show cartoon, {obj}",
             f"color {colors[i % len(colors)]}, {obj}",
         ]
     # overview
     lines += [
         "orient",
-        f"png {output_dir}/overview.png, width=1200, height=900, dpi=150, ray=1",
+        f"png {out}/overview.png, width=1200, height=900, dpi=150, ray=1",
     ]
     # closeup
     lines += [
         "zoom polymer and (byres (receptor within 8 of cand1))",
-        f"png {output_dir}/closeup.png, width=1200, height=900, dpi=150, ray=1",
+        f"png {out}/closeup.png, width=1200, height=900, dpi=150, ray=1",
     ]
     # interface sticks
     lines += [
         "show sticks, byres (receptor within 5 of cand1)",
         "show sticks, byres (cand1 within 5 of receptor)",
-        f"png {output_dir}/interface.png, width=1200, height=900, dpi=150, ray=1",
+        f"png {out}/interface.png, width=1200, height=900, dpi=150, ray=1",
     ]
     # electrostatics (APBS if available; fallback to surface)
     lines += [
         "hide sticks",
         "show surface, receptor",
         "set transparency, 0.3, receptor",
-        f"png {output_dir}/electrostatics.png, width=1200, height=900, dpi=150, ray=1",
+        f"png {out}/electrostatics.png, width=1200, height=900, dpi=150, ray=1",
         "quit",
     ]
     return "\n".join(lines) + "\n"
