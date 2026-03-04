@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
-$backendArgs = @('backend/api_server.py')
+$backendArgs = @('-m', 'uvicorn', 'backend.main:app', '--host', '0.0.0.0', '--port', '8787')
 $frontendCmd = 'npm.cmd'
 $frontendArgs = @('run', 'dev', '--', '--host')
 $pipelineArgs = @(

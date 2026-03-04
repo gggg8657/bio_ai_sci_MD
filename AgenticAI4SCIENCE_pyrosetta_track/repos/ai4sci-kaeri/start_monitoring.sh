@@ -90,7 +90,7 @@ trap cleanup SIGINT SIGTERM EXIT
 
 # ── 1. Start Backend API Server ──
 log "${BOLD}Starting backend API server (port 8787)...${RESET}"
-python3 "$ROOT_DIR/backend/api_server.py" &
+python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8787 &
 PIDS+=($!)
 sleep 1
 

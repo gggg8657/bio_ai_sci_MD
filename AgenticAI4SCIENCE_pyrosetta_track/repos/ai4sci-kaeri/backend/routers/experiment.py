@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import signal
 import subprocess
 import sys
+import threading
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -19,7 +21,47 @@ from backend.state import (
 )
 import backend.state as state
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
+
+# Max runtime in seconds (env-configurable, default 1 hour)
+EXPERIMENT_MAX_RUNTIME = int(os.environ.get("EXPERIMENT_MAX_RUNTIME", "3600"))
+
+
+def _reap_if_dead() -> None:
+    """Clean up state if the experiment process has exited (zombie prevention)."""
+    if state.experiment_proc is not None and state.experiment_proc.poll() is not None:
+        state.experiment_proc = None
+
+
+def _watchdog(pid: int, run_id: str, timeout: int) -> None:
+    """Background thread that kills the experiment if it exceeds *timeout* seconds."""
+    try:
+        with experiment_lock:
+            proc = state.experiment_proc
+        if proc is None:
+            return
+        try:
+            proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            logger.warning(
+                "Experiment %s (pid %d) exceeded max runtime %ds — terminating",
+                run_id, pid, timeout,
+            )
+            try:
+                os.killpg(os.getpgid(pid), signal.SIGTERM)
+                proc.wait(timeout=10)
+            except (ProcessLookupError, subprocess.TimeoutExpired):
+                try:
+                    os.killpg(os.getpgid(pid), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            with experiment_lock:
+                if state.experiment_proc is proc:
+                    state.experiment_proc = None
+                    state.experiment_run_id = None
+    except Exception:
+        logger.exception("Watchdog error for experiment %s", run_id)
 
 
 def _resolve_bio_tools_python() -> str:
@@ -55,14 +97,9 @@ def list_models():
 @router.get("/experiment/status")
 def get_status():
     with experiment_lock:
+        _reap_if_dead()
         if state.experiment_proc is None:
-            return {"running": False, "run_id": None}
-        if state.experiment_proc.poll() is not None:
-            return {
-                "running": False,
-                "run_id": state.experiment_run_id,
-                "exit_code": state.experiment_proc.returncode,
-            }
+            return {"running": False, "run_id": state.experiment_run_id}
         return {
             "running": True,
             "run_id": state.experiment_run_id,
@@ -74,7 +111,10 @@ def get_status():
 def start_experiment(config: dict | None = None):
     config = config or {}
     with experiment_lock:
-        if state.experiment_proc is not None and state.experiment_proc.poll() is None:
+        # Reap zombie before checking — avoids "already running" false positive
+        _reap_if_dead()
+
+        if state.experiment_proc is not None:
             return {"error": "Experiment already running", "run_id": state.experiment_run_id}
 
         run_id = f"sst14_mutdock_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
@@ -108,7 +148,23 @@ def start_experiment(config: dict | None = None):
                 preexec_fn=os.setsid,
                 env=env,
             )
-            return {"status": "started", "run_id": run_id, "pid": state.experiment_proc.pid}
+            pid = state.experiment_proc.pid
+
+            # Launch watchdog thread to enforce max runtime
+            max_runtime = int(config.get("max_runtime", EXPERIMENT_MAX_RUNTIME))
+            threading.Thread(
+                target=_watchdog,
+                args=(pid, run_id, max_runtime),
+                daemon=True,
+                name=f"exp-watchdog-{run_id}",
+            ).start()
+
+            return {
+                "status": "started",
+                "run_id": run_id,
+                "pid": pid,
+                "max_runtime": max_runtime,
+            }
         except (OSError, FileNotFoundError) as exc:
             state.experiment_proc = None
             raise HTTPException(status_code=500, detail=f"Failed to start: {exc}")
@@ -117,8 +173,8 @@ def start_experiment(config: dict | None = None):
 @router.post("/experiment/stop")
 def stop_experiment():
     with experiment_lock:
-        if state.experiment_proc is None or state.experiment_proc.poll() is not None:
-            state.experiment_proc = None
+        _reap_if_dead()
+        if state.experiment_proc is None:
             return {"status": "not_running"}
         try:
             os.killpg(os.getpgid(state.experiment_proc.pid), signal.SIGTERM)
