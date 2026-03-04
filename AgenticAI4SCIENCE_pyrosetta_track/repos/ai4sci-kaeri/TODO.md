@@ -1,9 +1,21 @@
 # TODO — AI-Scientist SSTR2 Pipeline
 
-**Updated**: 2026-03-03
-**Status**: REFACTORING_PLAN.md 22항목 중 19항목 완료
+**Updated**: 2026-03-04
+**Status**: REFACTORING_PLAN.md 22항목 중 22항목 완료 ✓
 
 ---
+
+## Completed (2026-03-04)
+
+| ID | 작업 | 비고 |
+|----|------|------|
+| — | Vitest + 32 frontend tests | hooks + CandidateTable, React Testing Library |
+| L3 | 실험 watchdog + zombie reap | 타임아웃/리소스/헬스체크, legacy 서버 제거 |
+| M7 | ARCHITECTURE.md 듀얼 파이프라인 설계 | 8-step full vs 2-step Rosetta 통합 문서 |
+| — | MoleculeViewer 4-mode preset 수정 | Mol* applyPreset API: ([struct], provider) 형식 |
+| — | MoleculeViewer 뷰 모드 이름 정리 | Complex/Cartoon/Ball&Stick/Surface |
+| — | Step07 PyMOL 경로 수정 | load=따옴표, png=따옴표 없음, 절대경로, 에러 로깅, PDB 검증 |
+| — | paper_validation_4paper 데이터 정합 | VALIDATION_REPORT.md top-3 mean 기준 정렬 |
 
 ## Completed (2026-03-03)
 
@@ -28,13 +40,6 @@
 
 ## Remaining TODO
 
-### High Priority
-
-- [ ] **M7: 듀얼 아키텍처 통합 설계 문서**
-  - AG_src/pipeline (8-step full) vs pyrosetta_flow (2-step Rosetta)
-  - 향후 3-ARM 파이프라인 통합 고려한 공통 인터페이스 설계
-  - 공통 StatusEmitter, 공통 FlowConfig 기반 추상화 방향 문서화
-
 ### Medium Priority
 
 - [ ] **L1: MetricCard React.memo**
@@ -44,9 +49,10 @@
   - text-[10px]/text-xs/text-[11px] → 공통 tailwind utility 통일
   - 대비율 WCAG AA 확인
 
-- [ ] **L3: 실험 프로세스 관리 강화**
-  - experiment router에 타임아웃, 리소스 제한, 헬스체크 추가
-  - zombie 프로세스 방지
+- [ ] **VisualizationPanel 정적 이미지 연동**
+  - PyMOL 설치 완료, Step07 코드 수정 완료
+  - 파이프라인 재실행 시 PNG 이미지 자동 생성 가능
+  - 대시보드 VisualizationPanel에서 정적 이미지 표시 연동
 
 ### Paper / Experiment
 
@@ -67,22 +73,15 @@
 
 ### Infrastructure
 
-- [ ] **Frontend 테스트 추가**
-  - 현재: 0% (backend/pipeline만 테스트 있음)
-  - Vitest + React Testing Library 설정
-  - CandidateTable, usePipelineStatus, RunSelector 우선
-
 - [ ] **CI/CD 파이프라인**
   - GitHub Actions: lint + type-check + test
   - pre-commit hook으로 tsc --noEmit 강제
 
-- [ ] **api_server_legacy.py 제거**
-  - FastAPI 안정화 확인 후 레거시 서버 삭제
-  - 현재 백업용으로 보존 중
-
 ---
 
 ## Architecture Notes
+
+> 듀얼 파이프라인 통합 설계 → [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ```
 ai4sci-kaeri/
@@ -97,6 +96,7 @@ ai4sci-kaeri/
 │   │                       useCandidateSort, useValidation
 │   ├── contexts/        ← PipelineContext (M1)
 │   └── components/      ← CandidateTable (250줄), 12개 컴포넌트
+├── frontend/__tests__/  ← 32 Vitest tests (hooks + CandidateTable)
 ├── pyrosetta_flow/
 │   ├── runner.py        ← 메인 파이프라인 실행
 │   ├── schema.py        ← FlowConfig (Pydantic, M6)
