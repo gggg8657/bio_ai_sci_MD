@@ -121,7 +121,8 @@ iteration:
 │           ↓                                                  │
 │ ┌──────────────────────────────────────────────────────┐   │
 │ │ STEP 07: 구조 분석 & 시각화 (FoldMason + PyMOL)      │   │
-│ │ └─ lDDT >= 0.6 필터, 순위 테이블 생성                │   │
+│ │ ├─ lDDT >= 0.6 필터, 순위 테이블 생성                │   │
+│ │ └─ PyMOL 4-panel 렌더 스크립트 자동 생성             │   │
 │ └──────────────────────────────────────────────────────┘   │
 │           ↓                                                  │
 │ ┌──────────────────────────────────────────────────────┐   │
@@ -310,7 +311,37 @@ final_score_weights:
   selectivity: 0.20
 ```
 
-### 3. 설정 수정 시 주의사항
+### 3. PyRosetta Flow 모듈 설정 (`pyrosetta_flow/schema.py`)
+
+`FlowConfig` 데이터클래스가 PyRosetta Flow 모드의 모든 실행 파라미터를 정의한다:
+
+```python
+@dataclass
+class FlowConfig:
+    n_candidates: int = 8           # 반복당 변이 후보 수
+    max_iterations: int = 2         # 최대 반복 횟수
+    rosetta_ddg_max: float = -5.0   # ddG 게이트 임계값
+    rosetta_clash_max: int = 10     # clash 게이트 임계값
+    script_timeout: int = 300       # 서브프로세스 타임아웃 (초)
+    n_baseline_trials: int = 3      # Best-of-N 기준선 정밀화 시행 횟수
+    max_dedup_trials: int = 50      # 중복 제거 최대 시도 횟수
+    # ... (기타 필드)
+```
+
+#### runner.py 안전장치
+
+| 보호 | 코드 위치 | 설명 |
+|------|----------|------|
+| **C3: 타임아웃** | `_run_script(timeout=)` | `subprocess.run(timeout=config.script_timeout)` — 무한 행 방지 |
+| **C4: JSON 파싱** | `_run_script()` 하단 | `json.loads(lines[-1])` try-catch — stdout 오염 방지 |
+| **C5: 원자적 파일 쓰기** | `StatusEmitter.flush()` | `fcntl.flock` + 임시 파일 rename — 동시 쓰기 손상 방지 |
+
+#### StatusEmitter 변경사항
+
+- **원자적 파일 쓰기 (C5):** `flush()` 메서드가 `.lock` 파일에 `fcntl.flock(LOCK_EX)` 후 `.tmp` → `.json` 원자적 rename 수행
+- **PDB 아카이브:** `_save_archive()`에서 후보의 `pdb_path` PDB 파일을 `archives/{run_id}/` 디렉토리에 복사하고, 후보 경로를 아카이브 상대 경로로 업데이트
+
+### 4. 설정 수정 시 주의사항
 
 | 항목 | 권장값 | 주의 |
 |------|--------|------|
@@ -540,6 +571,20 @@ ScientistCritic: Reviewing Iteration 1 results
 - `lab_notebook_iter{N:02d}.md` (마크다운)
 - `decision_log_iter{N:02d}.md` (결정 기록)
 - `next_iteration_plan.yaml` (다음 계획)
+
+**PyMOL 스크립트 생성 규칙:**
+
+Reporter는 상위 후보마다 4-panel PyMOL 렌더 스크립트(`.pml`)를 생성한다:
+- Panel 1: Overview (전체 복합체 cartoon)
+- Panel 2: Closeup (결합 포켓 8Å zoom)
+- Panel 3: Interface contacts (H-bond + salt bridge)
+- Panel 4: Electrostatics (소수성 표면)
+
+> **PML 스크립팅 주의사항:**
+> - `load` 명령: 경로에 공백이 있을 수 있으므로 따옴표 필요 (`load "path/to/file.pdb", obj`)
+> - `png` 명령: 따옴표 없이 사용 (`png output/file.png, dpi=150`)
+> - PDB 경로는 절대 경로로 resolve하여 스크립트 이식성 보장
+> - PDB 파일 존재 여부를 사전 검증하고, 부재 시 에러 로깅
 
 **실행 예시:**
 ```
@@ -953,6 +998,6 @@ conda update -c rosettacommons pyrosetta
 
 **문서 작성일:** 2026-02-21
 **파이프라인 버전:** live_run_001
-**마지막 업데이트:** Iteration 1 완료 (조기 수렴)
+**마지막 업데이트:** 2026-03-04 — FlowConfig/runner.py/StatusEmitter 반영
 
 **질문 또는 피드백:** 파이프라인 관리자에게 문의

@@ -1,6 +1,7 @@
 # Refactoring Plan — AI-Scientist SSTR2 Pipeline Dashboard
 
-**Date**: 2026-03-03
+**Status**: COMPLETE (22/22 items done)
+**Date**: 2026-03-03 ~ 2026-03-04
 **Review Team**: viewer-analyst, frontend-reviewer, backend-reviewer, pipeline-reviewer
 **Scope**: Frontend (React/Vite), Backend (Python API), PyRosetta Pipeline
 
@@ -9,79 +10,74 @@
 ## Overview
 
 4-agent 병렬 코드 리뷰를 통해 도출된 리팩토링 계획.
-총 22개 이슈, 4단계 우선순위 (Critical → Low).
+총 22개 이슈, 4단계 우선순위 (Critical → Low). **전체 완료.**
 
 ---
 
 ## Critical — 즉시 수정
 
-| ID | 영역 | 이슈 | 파일 | 설명 |
-|----|------|------|------|------|
-| C1 | Backend | Path traversal 취약점 | api_server.py:454-469, 689-709 | `.startswith()` → `pathlib.relative_to()` 교체, symlink 차단 |
-| C2 | Backend | 캐시 뮤테이션 위험 | api_server.py:50-75 | `_read_status()` 반환 시 `copy.deepcopy()` 적용 |
-| C3 | Pipeline | subprocess timeout 없음 | runner.py (FlexPepDock 호출) | `subprocess.run(timeout=300)` 추가, 무한 행 방지 |
-| C4 | Pipeline | JSON stdout 파싱 미보호 | runner.py (flexpep_dock.py 결과) | `json.loads()` try/except + fallback |
-| C5 | Pipeline | StatusEmitter 파일 잠금 없음 | status_emitter.py:flush() | `fcntl.flock()` 적용, 병렬 쓰기 충돌 방지 |
+| ID | 영역 | 이슈 | 상태 | 완료일 | 커밋 |
+|----|------|------|:----:|--------|------|
+| C1 | Backend | Path traversal 취약점 | DONE | 2026-03-03 | `79845a8` |
+| C2 | Backend | 캐시 뮤테이션 위험 | DONE | 2026-03-03 | `79845a8` |
+| C3 | Pipeline | subprocess timeout 없음 | DONE | 2026-03-03 | `79845a8` |
+| C4 | Pipeline | JSON stdout 파싱 미보호 | DONE | 2026-03-03 | `79845a8` |
+| C5 | Pipeline | StatusEmitter 파일 잠금 없음 | DONE | 2026-03-03 | `79845a8` |
 
-## High — Sprint 1 (1-2일)
+## High — Sprint 1
 
-| ID | 영역 | 이슈 | 파일 | 설명 |
-|----|------|------|------|------|
-| H1 | 3D Viewer | 아카이브 모드 3D 버튼 | CandidateTable.tsx:649 | PDB 없는 아카이브에서 버튼 비활성화 |
-| H2 | Frontend | 폴링 레이스 컨디션 | usePipelineStatus.ts:259-295 | AbortController 추가, useReducer 전환 |
-| H3 | Frontend | CandidateTable 분리 | CandidateTable.tsx (708줄) | useCandidateSort, useAdmetBatch 훅 추출 |
-| H4 | Backend | 단일파일 라우팅 | api_server.py (735줄, if/elif 25개) | FastAPI 마이그레이션, 자동 OpenAPI 문서 |
-| H5 | Backend | Validation 엔드포인트 중복 | api_server.py, validation.py, unified_validation.py | 3개 → 1개 통합 facade |
-| H6 | Pipeline | 테스트 커버리지 0% | pyrosetta_flow/ | pytest 스위트 작성 (목표: 60%) |
+| ID | 영역 | 이슈 | 상태 | 완료일 | 커밋 |
+|----|------|------|:----:|--------|------|
+| H1 | 3D Viewer | 아카이브 모드 3D 버튼 | DONE | 2026-03-03 | `860472a` |
+| H2 | Frontend | 폴링 레이스 컨디션 | DONE | 2026-03-03 | `99104a7` |
+| H3 | Frontend | CandidateTable 분리 (useCandidateSort, useAdmetBatch) | DONE | 2026-03-03 | `99104a7` |
+| H4 | Backend | FastAPI 마이그레이션 (6 라우터) | DONE | 2026-03-03 | `10bdc03` |
+| H5 | Backend | Validation 엔드포인트 통합 | DONE | 2026-03-03 | `10bdc03` |
+| H6 | Pipeline | pytest 스위트 (118 tests, 93% cov) | DONE | 2026-03-03 | `10bdc03` |
 
-## Medium — Sprint 2 (2-3일)
+## Medium — Sprint 2
 
-| ID | 영역 | 이슈 | 파일 | 설명 |
-|----|------|------|------|------|
-| M1 | Frontend | Prop drilling | App.tsx → 7 depth | PipelineContext, CandidateContext 도입 |
-| M2 | Frontend | 접근성 보완 | CandidateTable, AgentMonitor, VisualizationPanel | 키보드 nav, aria-expanded, Escape 핸들러 |
-| M3 | Frontend | 미사용 파일 삭제 | src/mockData.ts (6,346B) | data/mockData.ts만 활성 — 중복 삭제 |
-| M4 | Backend | 에러 응답 불일관 | api_server.py 전체 | JSON 에러 응답 표준화 |
-| M5 | Backend | Status 스키마 검증 | POST /api/status | jsonschema 적용 |
-| M6 | Pipeline | 매직 넘버 하드코딩 | runner.py, adapter.py, schema.py | ConfigClass/YAML로 추출 |
-| M7 | Pipeline | 듀얼 아키텍처 중복 | AG_src/pipeline (8-step) vs pyrosetta_flow (2-step) | 통합 설계 문서 작성 |
+| ID | 영역 | 이슈 | 상태 | 완료일 | 커밋 |
+|----|------|------|:----:|--------|------|
+| M1 | Frontend | PipelineContext 도입 | DONE | 2026-03-03 | `99104a7` |
+| M2 | Frontend | 접근성 보완 | DONE | 2026-03-03 | `99104a7` |
+| M3 | Frontend | 미사용 mockData.ts 삭제 | DONE | 2026-03-03 | `99104a7` |
+| M4 | Backend | JSON 에러 응답 표준화 | DONE | 2026-03-03 | `10bdc03` |
+| M5 | Backend | Status 스키마 검증 | DONE | 2026-03-03 | `10bdc03` |
+| M6 | Pipeline | 매직 넘버 ConfigClass 추출 | DONE | 2026-03-03 | `10bdc03` |
+| M7 | Pipeline | 듀얼 아키텍처 설계 문서 | DONE | 2026-03-04 | `1e1f906` |
 
-## Low — Sprint 3 (1일)
+## Low — Sprint 3
 
-| ID | 영역 | 이슈 | 파일 | 설명 |
-|----|------|------|------|------|
-| L1 | Frontend | MetricCard 메모이제이션 | PharmacologyPanel.tsx:160 | React.memo 적용 |
-| L2 | Frontend | 색상/폰트 일관성 | 전체 컴포넌트 | text-[10px]/text-xs/text-[11px] 통일, 대비 보강 |
-| L3 | Backend | 실험 프로세스 관리 | api_server.py:349-410 | 타임아웃, 리소스 제한, 헬스체크 메트릭 |
-| L4 | Pipeline | 아카이브 PDB 포함 | archive 생성 로직 | 향후 아카이브에 PDB 바이너리 포함 |
+| ID | 영역 | 이슈 | 상태 | 완료일 | 커밋 |
+|----|------|------|:----:|--------|------|
+| L1 | Frontend | MetricCard React.memo | DONE | 2026-03-03 | `99104a7` |
+| L2 | Frontend | 색상/폰트 통일 | DONE | 2026-03-03 | `99104a7` |
+| L3 | Backend | 실험 watchdog + zombie reap | DONE | 2026-03-04 | `ed290aa` |
+| L4 | Pipeline | 아카이브 PDB 포함 | DONE | 2026-03-03 | `e4fb807` |
 
 ---
 
-## 개발 전략
+## 코드 품질 메트릭 (시작 → 최종)
 
-### 도구 활용
-- **Claude Code**: 아키텍처 설계, 복잡한 리팩토링, 코드 리뷰
-- **Codex CLI**: 반복적 수정 (파일 일괄 변환, 테스트 생성, lint 수정)
-- **tmux 팀원 모드**: 병렬 작업 (frontend/backend/pipeline 동시 진행)
-
-### 코드 품질 메트릭 (현재 → 목표)
-
-| 메트릭 | 현재 | 목표 |
+| 메트릭 | 시작 | 최종 |
 |--------|------|------|
-| Backend 파일 수 | 1 (735줄) | 6+ (모듈별 100-150줄) |
-| Frontend 최대 컴포넌트 | 708줄 | 300줄 이하 |
-| pyrosetta_flow 테스트 커버리지 | 0% | 60% |
+| Backend 파일 수 | 1 (735줄) | 8 (main.py + 6 routers + __init__) |
+| Frontend 최대 컴포넌트 | 708줄 | ~300줄 (훅 추출) |
+| pyrosetta_flow 테스트 커버리지 | 0% | 93% (118 tests) |
+| Frontend 테스트 | 0 | 32 tests (Vitest + RTL) |
 | 보안 취약점 | 2 (path traversal) | 0 |
-| TypeScript strict violations | ~10 | 0 |
 
-### 브랜치 전략
-```
-main
- └── refactor/critical-security    (C1-C5)
- └── refactor/frontend-arch        (H1-H3, M1-M3, L1-L2)
- └── refactor/backend-fastapi      (H4-H5, M4-M5, L3)
- └── refactor/pipeline-quality     (H6, M6-M7, L4)
-```
+---
+
+## 추가 작업 (리팩토링 이후 완료)
+
+| 작업 | 완료일 | 커밋 |
+|------|--------|------|
+| Vitest 인프라 + 32 프론트엔드 테스트 | 2026-03-04 | `3f95506` |
+| MoleculeViewer 4-mode preset 수정 | 2026-03-04 | `3c05269` |
+| Mol* applyPreset API 수정 | 2026-03-04 | `3ea0f2e` |
+| Legacy server 제거 | 2026-03-04 | `ed290aa` |
 
 ---
 
@@ -89,23 +85,24 @@ main
 
 ### 3D Viewer (Mol*)
 - Mol* v5.6.1 정상 설치, MoleculeViewer 코드 정상
-- **근본 원인**: 아카이브에 PDB 파일 미포함 → 404
-- 현재 실행(live)에서는 정상 작동 확인
+- **근본 원인**: 아카이브에 PDB 파일 미포함 → 404 (L4에서 해결)
+- 4가지 뷰 모드 (default, cartoon, ball-and-stick, surface) 정상 작동
 
-### Frontend (13 컴포넌트, 4,176줄)
-- CandidateTable 708줄 (8 useState, 복잡한 메모이제이션)
-- usePipelineStatus 19필드 대형 상태 객체
-- 접근성 기본 수준 (aria 51개) 이나 키보드 nav 부족
-- 미사용 mockData.ts 존재
+### Frontend (React 19 + TypeScript)
+- CandidateTable → 훅 추출로 ~300줄 축소 (H3)
+- 6개 커스텀 훅: useSelection, useCandidateSort, useAdmetBatch, useValidation, usePipelineStatus, useExperiment
+- PipelineContext 도입 (M1), 접근성 보강 (M2)
+- 32 Vitest 테스트 (hooks + CandidateTable)
 
-### Backend (api_server.py 735줄)
-- 34+ 엔드포인트, if/elif 체인 라우팅
-- path traversal 취약점 2건 (structures, images)
-- 3개 validation 모듈 중복
-- 캐시 thread-safety 미흡
+### Backend (FastAPI)
+- 6개 라우터 모듈 (admet, analysis, experiment, static, status, validation)
+- path traversal 수정 (C1), 캐시 deepcopy (C2)
+- 통합 validation facade (H5), JSON 에러 표준화 (M4)
+- 실험 watchdog + zombie reap (L3)
 
-### Pipeline (runner.py 844줄 중심)
-- AG_src/pipeline (8-step)과 pyrosetta_flow (2-step) 이중 구조
-- subprocess timeout 없음, JSON 파싱 미보호
-- StatusEmitter 파일 잠금 없음
-- pyrosetta_flow 테스트 0%
+### Pipeline (pyrosetta_flow)
+- subprocess timeout 추가 (C3), JSON 파싱 보호 (C4)
+- StatusEmitter fcntl.flock (C5)
+- 118 pytest tests, 93% coverage (H6)
+- ConfigClass/YAML 매직 넘버 추출 (M6)
+- ARCHITECTURE.md 듀얼 파이프라인 설계 문서 (M7)

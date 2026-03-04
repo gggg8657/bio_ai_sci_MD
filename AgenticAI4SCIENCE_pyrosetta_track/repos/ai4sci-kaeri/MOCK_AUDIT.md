@@ -1,12 +1,32 @@
 # Mock / Fake / Hardcoded Data Audit Report
 
 **Auditor**: QA Integrity Audit
-**Date**: 2026-02-25
+**Date**: 2026-02-25 (audited) | **Last updated**: 2026-03-04
 **Scope**: All pipeline, agent, frontend, and demo files in `ai4sci-kaeri/`
 **Severity Scale**:
 - **CRITICAL** -- Value presented as real computation but is fabricated; corrupts scientific conclusions
 - **MAJOR** -- Misleading to a reader who does not check source code carefully
 - **MINOR** -- Acceptable fallback, clearly labeled, or test-only code
+
+## Remediation Status (2026-03-04)
+
+The refactoring plan (22 items completed) addressed several security and code quality
+issues, but **the mock/hardcoded data findings remain largely unchanged** as they are
+by-design for the current PyRosetta-only (Silo B) mode:
+
+| Finding | Status | Notes |
+|---------|--------|-------|
+| #1 (runner.py hardcoded metrics) | **Open — by design** | Silo B only computes ddG via PyRosetta; pLDDT/lDDT/dock_score require NIM APIs (Silo A) |
+| #2 (run_pipeline_live.py simulations) | **Open — by design** | Live pipeline uses simulation fallbacks when NIM/PyRosetta unavailable |
+| #3 (run_pipeline_demo.py) | **Accepted** | Clearly labeled demo file |
+| #4 (frontend mock fallback) | **Improved** | Mock label more visible; live/mock state clearly distinguished |
+| #5-8 (stub results) | **Open** | Stub/fallback values remain for tool-unavailable scenarios |
+| #9-12 (minor fallbacks) | **Accepted** | Defensive fallbacks with clear labeling |
+
+> **Key insight**: Most CRITICAL findings are inherent to the dual-pipeline architecture.
+> Silo B (pyrosetta_flow) only produces real ddG values. Full metric computation requires
+> Silo A (AG_src/pipeline) with NIM API integration. See [ARCHITECTURE.md](ARCHITECTURE.md)
+> and [TODO_NIM_FULL_PIPELINE.md](TODO_NIM_FULL_PIPELINE.md) for the integration roadmap.
 
 ---
 
@@ -437,6 +457,19 @@ For clarity, these values **are** computed by actual tools when the tools are av
 | Selectivity (run_pipeline_live.py) | PyRosetta off-target docking | Only when PyRosetta + AlphaFold structures available |
 
 The mutation generation (`generate_random_mutant` in adapter.py) is legitimate -- it uses seeded RNG to produce sequence variants, which is standard practice.
+
+---
+
+## Security Fixes Applied (2026-03-04)
+
+While mock data findings remain open by design, the following security issues from
+the related CODE_REVIEW.md have been resolved:
+
+- **C1 Path traversal**: `pathlib.relative_to()` replaces `.startswith()` in all file-serving endpoints
+- **C2 Cache mutation**: `copy.deepcopy()` on all `_read_status()` returns
+- **C3 Subprocess timeout**: 300s timeout on FlexPepDock subprocess calls
+- **C4 JSON parse guard**: `try/except (JSONDecodeError, ValueError)` around stdout parsing
+- **C5 File locking**: `fcntl.flock()` in `StatusEmitter.flush()` prevents concurrent write corruption
 
 ---
 

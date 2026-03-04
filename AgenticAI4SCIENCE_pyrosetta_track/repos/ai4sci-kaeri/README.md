@@ -189,14 +189,15 @@ finalScore = (pLDDT / 100) * 0.15
 
 ### 사전 요구사항
 
-- Python 3.10+
-- `bio-tools` conda 환경 (PyRosetta v2026.06 설치)
-- Node.js 18+ (프론트엔드 대시보드용)
+- Python 3.12 (`bio-tools` conda 환경)
+- PyRosetta v2026.06, PyMOL 3.1.0 (`conda install -n bio-tools`)
+- Node.js 20+ / npm 11+ (프론트엔드 대시보드용)
 - NVIDIA NIM API 키
 
 ### 파이프라인 실행
 
 ```bash
+conda activate bio-tools
 export NVIDIA_NIM_API_KEY="your-key-here"
 python run_pipeline_live.py
 ```
@@ -204,9 +205,15 @@ python run_pipeline_live.py
 ### 대시보드 실행
 
 ```bash
-bash start_monitoring.sh
+# 백엔드 API (FastAPI + uvicorn)
+python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8787
+
+# 프론트엔드 (별도 터미널)
+cd frontend && npm run dev
+
 # 프론트엔드: http://localhost:5173
 # API:        http://localhost:8787/api/status
+# OpenAPI:    http://localhost:8787/docs
 ```
 
 `NVIDIA_NIM_API_KEY` 환경변수가 설정되지 않은 경우 `PRST_N_FM/bionemo/.env`에서 API 키를 자동으로 로드합니다.
@@ -220,11 +227,54 @@ AG_src/                 # 핵심 파이프라인 소스
   pipeline/             # 단계별 구현 (step01-09)
   schemas/              # 데이터 스키마 (io_schemas, rank_table)
   scripts/              # 독립 PyRosetta 스크립트
-frontend/               # React/TypeScript 대시보드 (Vite)
-backend/                # API 서버 + 상태 이미터
+frontend/               # React 19 / TypeScript 대시보드 (Vite)
+  src/
+    components/         # UI 컴포넌트 (CandidateTable, MoleculeViewer 등)
+      __tests__/        # 컴포넌트 테스트 (Vitest + RTL)
+    hooks/              # 커스텀 훅 6개
+      __tests__/        # 훅 테스트
+    contexts/           # PipelineContext (전역 상태)
+    types/              # TypeScript 타입 정의
+backend/                # FastAPI API 서버
+  routers/              # 6개 라우터 모듈
+    admet.py            #   ADMET 예측
+    analysis.py         #   분석 엔드포인트
+    experiment.py       #   실험 관리 (watchdog 포함)
+    static.py           #   정적 파일 서빙
+    status.py           #   파이프라인 상태
+    validation.py       #   통합 검증
+pyrosetta_flow/         # PyRosetta mutate→dock→ddG 파이프라인
+  tests/                # pytest 스위트 (118 tests, 93% coverage)
 runs/                   # 파이프라인 출력 (실행별 결과)
 run_pipeline_live.py    # 메인 파이프라인 진입점
+ARCHITECTURE.md         # 듀얼 파이프라인 아키텍처 설계 문서
 ```
+
+### 테스트
+
+```bash
+# 프론트엔드 (32 tests — Vitest + React Testing Library)
+cd frontend && npx vitest run
+
+# 백엔드 + 파이프라인 (118 tests — pytest)
+python -m pytest pyrosetta_flow/tests/ -v
+```
+
+### 프론트엔드 훅
+
+| 훅 | 역할 |
+|------|------|
+| `useSelection` | 후보 선택 상태 관리 |
+| `useCandidateSort` | 테이블 정렬 로직 |
+| `useAdmetBatch` | ADMET 일괄 예측 |
+| `useValidation` | 검증 데이터 관리 |
+| `usePipelineStatus` | 파이프라인 상태 폴링 (AbortController) |
+| `useExperiment` | 실험 실행/모니터링 |
+
+### MoleculeViewer (Mol* v5.6.1)
+
+4가지 뷰 모드: `default` | `cartoon` | `ball-and-stick` | `surface`
+— `plugin.managers.structure.component.applyPreset()` API 사용
 
 ### PyRosetta Notebook Fitted Flow
 
@@ -234,8 +284,6 @@ Planner가 iteration별 목표 모드를 선택(`ddg_only` 또는 `ddg_plus_cons
 Critic/Reporter가 결과 분석과 기록을 수행합니다.
 
 ```bash
-cd /home/helloworld/Documents/workspace/repos/AgenticAI4SCIENCE_pyrosetta_track/repos/ai4sci-kaeri
-
 # dedicated runner
 python scripts/run_pyrosetta_flow.py \
   --input <template_complex.pdb> \

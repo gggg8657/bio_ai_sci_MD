@@ -38,6 +38,10 @@ SSTR2 (Somatostatin Receptor Type 2)는 신경내분비 종양의 핵심 치료 
 - **End-to-End 파이프라인**: OpenFold3 구조 예측부터 PyMOL 시각화까지 7단계(Step01~07)를 자동으로 실행한다.
 - **자기 설계 루프**: Scientist Critic 에이전트가 매 iteration 결과를 분석하고, 다음 iteration의 파라미터를 자동 조정하여 지속적으로 설계를 개선한다.
 
+> **듀얼 파이프라인 아키텍처**: 이 시스템은 Silo A (3-ARM full NIM pipeline, `AG_src/pipeline/`)와
+> Silo B (SST-14 mutation simulation, `pyrosetta_flow/`)로 구성된다.
+> 전체 설계는 [ARCHITECTURE.md](../ARCHITECTURE.md) 참조.
+
 ### 설계 원본 및 참조
 
 - **`prompt/001_ag_set`**: Co-Scientist 에이전트 구성 원본 프롬프트. 5개 에이전트 역할, 게이트 기반 QC 루프, 도구 호출 인터페이스 등을 정의한 마스터 설계서이다.
@@ -1167,6 +1171,22 @@ AG_SRC/
 ---
 
 ## 14. Changelog
+
+### v0.3.0 - Refactoring Complete & Dual Pipeline Architecture (2026-03-04)
+
+**개요**: 22개 리팩토링 항목 전체 완료. 보안 수정, 코드 품질 개선, 테스트 커버리지 확보.
+
+#### 주요 변경사항
+- **보안**: C1-C5 전체 수정 (path traversal, deepcopy, timeout, JSON guard, fcntl)
+- **프론트엔드**: CandidateTable 분리 (useCandidateSort, useAdmetBatch 훅 추출), 접근성 보완, Context 도입
+- **백엔드**: FastAPI 라우터 모듈화, validation facade 통합, 에러 응답 표준화
+- **파이프라인**: 118 tests (93% coverage), 수렴 감지 로직, 매직 넘버 ConfigClass 추출
+- **아키텍처**: [ARCHITECTURE.md](../ARCHITECTURE.md) — 듀얼 파이프라인 설계 문서 (Silo A vs Silo B)
+- **프론트엔드 테스트**: 32 Vitest + RTL tests (hooks + CandidateTable)
+
+> 상세: [REFACTORING_PLAN.md](../REFACTORING_PLAN.md)
+
+---
 
 ### v0.2.0 - Approach B: BLOSUM62 Text-Level Mutation Pipeline (2026-02-20)
 

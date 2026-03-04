@@ -2,7 +2,7 @@
 
 > PyRosetta-only agentic mutate→dock 실행 결과 확인 및 검증 절차
 >
-> **최종 업데이트: 2026-03-03**
+> **최종 업데이트: 2026-03-04**
 
 ## 1) Iteration 산출물 위치
 
@@ -15,7 +15,8 @@
 | 검증 결과 | `runs/pyrosetta_flow/09_validation/validation_*.json` |
 | 전체 아티팩트 | `runs/pyrosetta_flow/pyrosetta_flow_artifacts.json` |
 | 실험 로그 (누적) | `runs/pyrosetta_flow/experiment_log.jsonl` |
-| 아카이브 (과거 실행) | `runs/pyrosetta_flow/archives/*_dashboard.json` |
+| 아카이브 (과거 실행) | `runs/pyrosetta_flow/archives/*_dashboard.json` + PDB 파일 |
+| Paper validation 데이터 | `runs/pyrosetta_flow/paper_validation_4paper/{ID}*.pdb` |
 
 ## 2) 3D 확인 절차
 
@@ -172,3 +173,55 @@ result = compute_pharmacology("AGCKVFFWKTFHSC", reference="AGCKNFFWKTFTSC")
 print(json.dumps(result, indent=2, default=str))
 PY
 ```
+
+## 7) Paper Validation 데이터 (`paper_validation_4paper`)
+
+논문용 벤치마크 검증 데이터로, **top-3 mean of 10 trials** 메트릭을 사용한다.
+
+### 구조
+
+7개 펩타이드 × (1 baseline + 5 trials) = 41 PDB 파일:
+
+| ID | 서열 | 유형 | ddG (best) |
+|----|------|------|------------|
+| **NOV-01** | YSCKNFFWKTFTSN | Novel analog | **-43.52** |
+| NOV-02 | AGCKNDFWKTFGSE | Novel analog | -43.28 |
+| LIT-03 | APCKNFFWKTFSSC | 문헌 analog | -42.36 |
+| LIT-02 | FCCKNFFWKTCTSC | 문헌 analog | -42.35 |
+| SAN-02 | AGCKNFFWATFTSC | Sanity (K10→A) | -40.70 |
+| SAN-01 | AGCKNFFAKTFTSC | Sanity (W9→A) | -38.34 |
+| **LIT-01** | AGCKNFFWKTFTSC | **SST-14 native** | **-36.71** |
+
+**주요 결과:** NOV-01이 rank 1, LIT-01 (SST-14 native)이 rank 7 — novel analog가 native 서열을 유의미하게 능가함을 입증.
+
+### 파일 명명 규칙
+
+```
+{ID}_{SEQUENCE}.pdb        ← baseline (best-of-N)
+{ID}_{SEQUENCE}_t0.pdb     ← trial 0
+{ID}_{SEQUENCE}_t1.pdb     ← trial 1
+...
+{ID}_{SEQUENCE}_t4.pdb     ← trial 4
+```
+
+> **참고:** LIT-03은 `_t1.pdb`가 누락되어 5개 파일만 존재한다.
+
+## 8) 아카이브 구조 (L4)
+
+`StatusEmitter._save_archive()`가 실행 종료 시 자동으로 아카이브를 생성한다:
+
+```
+runs/pyrosetta_flow/archives/
+  +-- {run_id}/
+       +-- dashboard.json          ← 대시보드 상태 스냅샷
+       +-- iter_01/                ← PDB 파일 복사본
+       |    +-- cand_001.pdb
+       |    +-- cand_002.pdb
+       +-- iter_02/
+            +-- cand_001.pdb
+            +-- ...
+```
+
+- PDB 파일은 후보의 `pdb_path` 필드에서 자동 복사됨
+- 후보 JSON의 `pdb_path`가 아카이브 상대 경로로 업데이트됨
+- `fcntl.flock` 기반 원자적 쓰기로 동시 접근 안전

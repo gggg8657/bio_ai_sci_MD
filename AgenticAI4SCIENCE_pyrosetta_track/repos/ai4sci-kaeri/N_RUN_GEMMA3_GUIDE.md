@@ -1,9 +1,11 @@
 ﻿# Gemma3 1B + N-Iteration Run Guide
 
+> **최종 업데이트: 2026-03-04**
+
 ## 1) Configure defaults
 - `AG_src/config/pipeline_config.yaml`
   - `iteration.max_iterations: 10`
-  - `llm.model: "gemma3:1b"`
+  - `llm.model: "qwen3:8b"` (기본값) 또는 `"gemma3:1b"` (경량 폴백)
   - `llm.provider: "ollama"`
 
 ## 2) Start from Web UI control panel

@@ -1,9 +1,24 @@
 # TODO: NIM Full-Pipeline Integration
 
-> Status: **Planning** | Created: 2026-02-28
+> Status: **Planning** | Created: 2026-02-28 | Updated: 2026-03-04
 >
-> 현재 UI에서는 PyRosetta-only 모드(step06)만 연결됨.
-> NIM API를 사용하는 전체 3-arm 파이프라인(steps 01-07+)을 UI에 통합하기 위한 계획.
+> 현재 UI에서는 PyRosetta-only 모드(Silo B)만 연결됨.
+> NIM API를 사용하는 전체 3-arm 파이프라인(Silo A, steps 01-09)을 UI에 통합하기 위한 계획.
+>
+> **참조**: [ARCHITECTURE.md](ARCHITECTURE.md) — 듀얼 파이프라인 설계 문서 (Silo A vs Silo B)
+
+---
+
+## 아키텍처 개요
+
+이 프로젝트는 **듀얼 파이프라인** 구조로 운영된다:
+
+| Silo | 경로 | 설명 | 상태 |
+|------|------|------|------|
+| **Silo A** (3-ARM) | `AG_src/pipeline/` | De novo backbone → 8 NIM API steps | 코드 완료, UI 미연결 |
+| **Silo B** (Mutation) | `pyrosetta_flow/` | SST-14 guided mutation → PyRosetta dock | ✅ UI 연결, 운영 중 |
+
+> NIM API는 **클라우드 엔드포인트** (health.api.nvidia.com)를 사용한다. Docker 컨테이너 불필요 — NGC API 키만 있으면 호출 가능.
 
 ---
 
@@ -11,11 +26,13 @@
 
 | 구분 | 구현 상태 | UI 연결 |
 |------|----------|---------|
-| `pyrosetta_flow/runner.py` (PyRosetta-only) | ✅ 완료 | ✅ 연결됨 |
-| `AG_src/pipeline/orchestrator.py` (Full pipeline) | ✅ 완료 | ❌ 미연결 |
+| `pyrosetta_flow/runner.py` (Silo B, PyRosetta-only) | ✅ 완료 (118 tests, 93% cov) | ✅ 연결됨 |
+| `AG_src/pipeline/orchestrator.py` (Silo A, Full pipeline) | ✅ 완료 | ❌ 미연결 |
 | NIM Tool Wrappers (`AG_src/tools/api/`) | ✅ 8개 구현 | ❌ 미연결 |
 | Step01-08 (`AG_src/pipeline/step*.py`) | ✅ 완료 | ❌ 미연결 |
 | Step09 MolMIM | ⚠️ Tool만 있음 | ❌ 미연결 |
+| Dashboard (React/Vite) | ✅ 12 components, 6 hooks, 32 tests | ✅ Silo B 연결 |
+| Backend (FastAPI) | ✅ 리팩토링 완료 | ✅ Silo B 연결 |
 
 ### 구현된 NIM Tool Wrappers
 - `esmfold_tool.py` — ESMFold 구조 예측

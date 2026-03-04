@@ -3,7 +3,7 @@
 > **AI-Scientist: SSTR2 Peptide Binder Design Pipeline**
 > Agentic Multi-Step Optimization Monitor v0.3
 >
-> **최종 업데이트: 2026-03-03**
+> **최종 업데이트: 2026-03-04**
 
 ---
 
@@ -408,6 +408,15 @@ PyRosetta Flow 모드 선택 시 추가 파라미터(Candidates/Iter, Objective,
 
 #### 5.3.3 Candidate Table (후보 테이블)
 
+`CandidateTable.tsx` (약 610줄)는 커스텀 훅으로 관심사를 분리한 구조이다:
+
+| 훅 | 파일 | 역할 |
+|----|------|------|
+| `useSelection` | `hooks/useSelection.ts` | 체크박스 선택 상태 관리 (전체 선택 / 개별 토글) |
+| `useCandidateSort` | `hooks/useCandidateSort.ts` | 컬럼별 정렬 + 필터 로직 |
+| `useAdmetBatch` | `hooks/useAdmetBatch.ts` | ADMET 일괄 계산 (후보 변경 시 자동 호출) |
+| `useValidation` | `hooks/useValidation.ts` | 검증 워크플로우 (선택된 후보 → 통합 검증) |
+
 현재 반복에서 생성된 모든 변이 후보의 상세 정보를 테이블로 보여준다:
 
 | 컬럼 | 설명 |
@@ -487,10 +496,12 @@ PyRosetta Flow 모드에서만 표시되며, 각 반복의 세부 이벤트를 �
 - **View Mode 전환 버튼** (4가지):
   | 모드 | 설명 | Mol* 프리셋 |
   |------|------|------------|
-  | Complex | 기본 다색 표현 (수용체 + 펩타이드) | `polymer-and-ligand` |
-  | Backbone | 카툰 리본 표현 | `polymer-cartoon` |
-  | Contacts | 단백질-핵산 상호작용 강조 | `protein-and-nucleic` |
-  | Electrostatics | 분자 표면 (전하 분포) | `molecular-surface` |
+  | Complex | Cartoon + ligand/water/ion sticks | `polymer-and-ligand` |
+  | Cartoon | 깔끔한 backbone ribbon만 표시 | `polymer-cartoon` |
+  | Ball & Stick | 모든 원자를 sphere + bond로 표시 | `atomic-detail` |
+  | Surface | 분자 표면 표현 | `molecular-surface` |
+
+  > **Mol* v5.6.1 API 패턴:** `plugin.managers.structure.component.applyPreset([struct], provider)` — 구조체를 배열로 감싸고 `PresetStructureRepresentations` 맵에서 provider를 선택한다.
 
 - 마우스 조작: 회전(좌클릭 드래그), 줌(스크롤), 이동(우클릭 드래그)
 
@@ -571,7 +582,31 @@ GET /api/structures/pyrosetta_flow/sst14_agentic_mutdock/iter_01/cand_001.pdb
 
 **사용법:** Candidate Table에서 후보를 선택하면 자동으로 `POST /api/pharmacology/batch`를 호출하여 결과가 카드 형태로 표시된다.
 
-### 6.4 Agent Flow Diagram (`AgentFlowDiagram`)
+### 6.4 VisualizationPanel 빈 상태 처리
+
+`VisualizationPanel.tsx`는 `visualization_images` 배열이 비어 있을 때 기존의 빈 화면 대신 안내 메시지를 표시한다:
+
+> **"No visualization images available yet"**
+
+이미지가 아직 생성되지 않은 파이프라인 초기 단계에서 사용자에게 명확한 피드백을 제공한다.
+
+### 6.5 PipelineContext (M1)
+
+`contexts/PipelineContext.tsx`는 **prop drilling 없이** 파이프라인 상태를 하위 컴포넌트에 전달하는 React Context이다.
+
+- **타입:** `PipelineContextValue = PipelineStatus & { switchRun: (runId: string | null) => void }`
+- **사용:** `usePipelineContext()` 훅으로 접근 (Provider 바깥에서 호출 시 에러)
+- **역할:** 아카이브 실행 전환(`switchRun`)을 모든 하위 컴포넌트에서 접근 가능하게 함
+
+### 6.6 usePipelineStatus AbortController (H2)
+
+`hooks/usePipelineStatus.ts`는 **AbortController**를 사용하여 이전 fetch 요청을 자동 취소한다:
+
+- `switchRun()` 호출 시 진행 중인 `/api/status` fetch를 `abort()` 후 새 요청 시작
+- `DOMException(AbortError)`를 graceful하게 무시
+- 컴포넌트 unmount 시 cleanup으로 메모리 누수 방지
+
+### 6.7 Agent Flow Diagram (`AgentFlowDiagram`)
 
 6개 에이전트 간의 데이터 흐름을 시각적 다이어그램으로 표현한다. 현재 활성 에이전트가 하이라이트되며, 각 에이전트의 상태(idle/active/error)가 색상으로 표시된다.
 
@@ -1390,9 +1425,15 @@ frontend/src/
   |     +-- ConvergenceGraph.tsx     # 수렴 그래프
   |     +-- LoopTimeline.tsx         # 반복 타임라인
   |     +-- VisualizationPanel.tsx   # 이미지 시각화
+  +-- contexts/
+  |     +-- PipelineContext.tsx       # M1: PipelineStatus + switchRun 컨텍스트 (prop drilling 제거)
   +-- hooks/
-  |     +-- usePipelineStatus.ts     # 상태 폴링 훅
+  |     +-- usePipelineStatus.ts     # H2: 상태 폴링 훅 (AbortController로 이전 fetch 취소)
   |     +-- useExperiment.ts         # 실험 제어 훅
+  |     +-- useSelection.ts          # 체크박스 선택 상태 관리
+  |     +-- useCandidateSort.ts      # 후보 테이블 정렬/필터
+  |     +-- useAdmetBatch.ts         # ADMET 일괄 계산
+  |     +-- useValidation.ts         # 통합 검증 워크플로우
   +-- types/
         +-- index.ts                 # TypeScript 타입 정의
 ```
