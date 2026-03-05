@@ -799,6 +799,107 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
                 }
             )
 
+    # -- Optional: multi-trial validation for final candidates --
+    validation_stats: Dict[str, Any] = {}
+    if config.validation_n_trials > 1 and final_selected:
+        print(
+            f"\n{'='*60}\n"
+            f"  Multi-trial validation: {config.validation_n_trials} trials × "
+            f"{len(final_selected)} candidates\n"
+            f"{'='*60}",
+            file=sys.stderr,
+        )
+        emitter.append_timeline_event(
+            config.max_iterations, "validation", "running",
+            f"Running {config.validation_n_trials}-trial validation for {len(final_selected)} candidates",
+        )
+        for cand in final_selected:
+            trial_ddgs: List[float] = [cand.ddg]  # trial 0 = existing result
+            cand_pdb = flow_dir / f"iter_{cand.iteration:02d}" / f"cand_{int(cand.candidate_id.split('cand')[1]):03d}.pdb"
+
+            def _run_validation_trial(trial_idx: int) -> float:
+                try:
+                    result = _run_script(
+                        flexpep_script,
+                        [
+                            "--input", config.template_pdb,
+                            "--output", str(cand_pdb.with_suffix(f".val{trial_idx}.pdb")),
+                            "--protocol", "flexpep_refine",
+                            "--reference-complex", config.template_pdb,
+                            "--target-sequence", cand.sequence,
+                            "--peptide-chain", str(config.peptide_chain),
+                        ],
+                        config.conda_env,
+                        repo_root,
+                        timeout=config.script_timeout,
+                    )
+                    return float(result.get("ddg", 999.0))
+                except Exception:
+                    return 999.0
+
+            remaining_trials = config.validation_n_trials - 1
+            workers = min(remaining_trials, config.validation_max_workers, os.cpu_count() or 4)
+            early_stopped = False
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                # Submit trials in batches to allow early stopping
+                batch_size = max(workers, 4)
+                trial_idx = 1
+                while trial_idx <= remaining_trials:
+                    batch_end = min(trial_idx + batch_size, remaining_trials + 1)
+                    futures = {
+                        pool.submit(_run_validation_trial, t): t
+                        for t in range(trial_idx, batch_end)
+                    }
+                    for fut in as_completed(futures):
+                        ddg = fut.result()
+                        if ddg < 900:  # filter catastrophic failures
+                            trial_ddgs.append(ddg)
+                    trial_idx = batch_end
+
+                    # Early stopping: check CV after ≥5 valid trials
+                    if (
+                        config.validation_early_stop_cv > 0
+                        and len(trial_ddgs) >= 5
+                    ):
+                        sane = [d for d in trial_ddgs if d <= 0]
+                        if len(sane) >= 4:
+                            cv = abs(statistics.stdev(sane) / statistics.mean(sane)) if statistics.mean(sane) != 0 else 999
+                            if cv < config.validation_early_stop_cv:
+                                early_stopped = True
+                                break
+
+            # Compute stats from sane trials (ddG ≤ 0)
+            sane_ddgs = sorted([d for d in trial_ddgs if d <= 0])
+            if not sane_ddgs:
+                sane_ddgs = sorted(trial_ddgs)  # fallback
+            top3_mean = statistics.mean(sane_ddgs[:3]) if len(sane_ddgs) >= 3 else statistics.mean(sane_ddgs)
+            cand_stats = {
+                "n_trials": len(trial_ddgs),
+                "n_sane": len(sane_ddgs),
+                "top3_mean": round(top3_mean, 4),
+                "median": round(statistics.median(sane_ddgs), 4),
+                "mean": round(statistics.mean(sane_ddgs), 4),
+                "stdev": round(statistics.stdev(sane_ddgs), 4) if len(sane_ddgs) > 1 else 0.0,
+                "best": round(min(sane_ddgs), 4),
+                "early_stopped": early_stopped,
+            }
+            validation_stats[cand.candidate_id] = cand_stats
+            # Update candidate ddG to top-3 mean for downstream ranking
+            cand.ddg = top3_mean
+            es_tag = " [early-stop]" if early_stopped else ""
+            print(
+                f"  {cand.candidate_id}: top3_mean={top3_mean:.2f} "
+                f"stdev={cand_stats['stdev']:.2f} "
+                f"({cand_stats['n_sane']}/{cand_stats['n_trials']} ok){es_tag}",
+                file=sys.stderr,
+            )
+
+        emitter.append_timeline_event(
+            config.max_iterations, "validation", "completed",
+            f"Validation complete: {len(validation_stats)} candidates validated",
+        )
+
     summary = {
         "mode": "agentic_mutate_then_dock",
         "objective_mode_requested": config.objective_mode,
@@ -807,6 +908,7 @@ def run_pyrosetta_agentic_mutdock_flow(config: FlowConfig) -> FlowArtifacts:
         "run_status": run_status,
         "failure_stage": run_failure_stage,
         "error_summary": run_error_summary,
+        "validation_stats": validation_stats if validation_stats else None,
     }
     if run_status == "failed":
         run_records.append(

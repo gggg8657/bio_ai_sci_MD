@@ -34,6 +34,9 @@ class FlowConfig:
     bandit_n_focus: int = 3  # Thompson sampling focus positions
     max_dedup_trials: int = 50  # Max trials before accepting duplicate
     max_random_mutations: int = 3  # Max simultaneous random mutations per candidate
+    validation_n_trials: int = 1  # Multi-trial validation (1=off, 10=paper standard)
+    validation_max_workers: int = 4  # Parallel workers for validation trials
+    validation_early_stop_cv: float = 0.15  # CV threshold for early stopping (0=disabled)
 
 
 @dataclass
