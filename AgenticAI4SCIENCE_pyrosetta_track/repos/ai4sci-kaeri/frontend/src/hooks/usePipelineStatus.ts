@@ -294,6 +294,7 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
     }
   }, [fetchLiveStatus])
 
+  /* eslint-disable react-hooks/set-state-in-effect -- bootstrap polling on mount */
   useEffect(() => {
     fetchLiveStatus()
     fetchArchivedRuns()
@@ -308,6 +309,7 @@ export function usePipelineStatus(pollInterval = 2000): PipelineStatus & { switc
       abortRef.current?.abort()
     }
   }, [fetchLiveStatus, fetchArchivedRuns, pollInterval])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   return { ...status, switchRun }
 }

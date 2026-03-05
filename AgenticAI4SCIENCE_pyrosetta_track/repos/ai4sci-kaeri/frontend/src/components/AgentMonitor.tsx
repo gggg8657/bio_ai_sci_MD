@@ -17,12 +17,12 @@ function formatRelativeTime(isoString: string): string {
 function ConfiguredOnlyBadge({ tooltip }: { tooltip?: string }) {
   const [showTip, setShowTip] = useState(false)
   return (
-    <span className="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-slate-700/40 text-slate-500 border border-slate-600/30">
+    <span className="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-slate-700/40 text-slate-400 border border-slate-600/30">
       <Settings2 className="w-2.5 h-2.5" />
       Configured only
       {tooltip && (
         <button
-          className="text-slate-500 hover:text-slate-300 transition-colors"
+          className="text-slate-400 hover:text-slate-300 transition-colors"
           onMouseEnter={() => setShowTip(true)}
           onMouseLeave={() => setShowTip(false)}
           aria-label="Why inactive"
@@ -80,7 +80,7 @@ function StatusIndicator({ status }: { status: AgentStatus }) {
           'text-[10px] font-medium',
           status === 'active' && 'text-green-400',
           status === 'error'  && 'text-red-400',
-          status === 'idle'   && 'text-slate-500'
+          status === 'idle'   && 'text-slate-400'
         )}
       >
         {label}
@@ -130,7 +130,7 @@ function ReportPanel({ report }: { report: AgentReport }) {
         )}
         {report.strategy && (
           <div className="mt-1.5">
-            <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Strategy: </span>
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Strategy: </span>
             <span className="text-xs text-slate-400">{report.strategy}</span>
           </div>
         )}
@@ -152,7 +152,7 @@ function ReportPanel({ report }: { report: AgentReport }) {
         )}
         {report.proposed_changes && report.proposed_changes.length > 0 && (
           <div className="mt-2 space-y-1.5">
-            <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Proposed Changes</p>
+            <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Proposed Changes</p>
             {report.proposed_changes.map((change, i) => (
               <div key={i} className="bg-slate-900/60 rounded px-2 py-1.5">
                 <div className="text-xs font-semibold text-slate-300">
@@ -161,7 +161,7 @@ function ReportPanel({ report }: { report: AgentReport }) {
                   {' → '}
                   <span className="text-green-400">{change.new}</span>
                 </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">{change.rationale}</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">{change.rationale}</div>
               </div>
             ))}
           </div>
@@ -217,11 +217,13 @@ function AgentCard({
     ? AGENT_INACTIVE_TOOLTIPS[agent.id]?.[executionMode]
     : undefined
 
+  /* eslint-disable react-hooks/set-state-in-effect -- sync external signal → local state */
   useEffect(() => {
     if (expandTarget !== null) {
       setExpanded(expandTarget)
     }
   }, [expandSignal, expandTarget])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   return (
     <article
@@ -247,18 +249,18 @@ function AgentCard({
           </div>
           <StatusIndicator status={agent.status} />
         </div>
-        <div className="flex flex-col items-end gap-0.5 text-slate-600 flex-shrink-0">
+        <div className="flex flex-col items-end gap-0.5 text-slate-400 flex-shrink-0">
           <div className="flex items-center gap-1">
             <Clock className="w-3 h-3" />
             <span className="text-[10px]">{agent.taskCount} tasks</span>
           </div>
           {agent.taskCount > 0 && iteration > 0 && (
-            <span className="text-[10px] text-slate-600">
+            <span className="text-[10px] text-slate-400">
               ~{(agent.taskCount / iteration).toFixed(1)}/iter
             </span>
           )}
           {agent.lastActiveTs && (
-            <span className="text-[10px] text-slate-600">
+            <span className="text-[10px] text-slate-400">
               {formatRelativeTime(agent.lastActiveTs)}
             </span>
           )}
@@ -282,7 +284,7 @@ function AgentCard({
             onClick={() => setExpanded(prev => !prev)}
             onKeyDown={e => { if (e.key === 'Escape' && expanded) { setExpanded(false); e.stopPropagation() } }}
             aria-expanded={expanded}
-            className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors"
+            className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-slate-300 transition-colors"
           >
             {expanded
               ? <ChevronDown className="w-3 h-3" />

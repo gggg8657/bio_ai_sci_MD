@@ -20,6 +20,7 @@ const PipelineContext = createContext<PipelineContextValue | null>(null)
 
 export const PipelineProvider = PipelineContext.Provider
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePipelineContext(): PipelineContextValue {
   const ctx = useContext(PipelineContext)
   if (!ctx) {

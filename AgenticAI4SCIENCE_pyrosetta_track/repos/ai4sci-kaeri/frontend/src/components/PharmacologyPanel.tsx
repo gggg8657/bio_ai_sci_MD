@@ -116,7 +116,7 @@ const MetricCard = memo(function MetricCard({
 }) {
   return (
     <div className={cn('bg-slate-800/50 border border-slate-700/60 rounded-lg p-3', className)}>
-      <div className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-1.5">
+      <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold mb-1.5">
         {label}
       </div>
       <div className="text-sm">{children}</div>
@@ -178,7 +178,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
     return map
   }, [candidates])
 
-  // Default to best candidate's sequence
+  /* eslint-disable react-hooks/set-state-in-effect -- init from props + fetch lifecycle */
   useEffect(() => {
     if (!selectedSeq && candidates.length > 0) {
       const best = [...candidates].sort((a, b) => a.rank - b.rank)[0]
@@ -186,7 +186,6 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
     }
   }, [candidates, selectedSeq])
 
-  // Fetch pharmacology data
   useEffect(() => {
     if (uniqueSequences.length === 0 || seqKey === fetchedRef.current) return
     fetchedRef.current = seqKey
@@ -220,6 +219,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
 
     return () => controller.abort()
   }, [seqKey, uniqueSequences])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (candidates.length === 0) return null
 
@@ -234,7 +234,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
             Pharmacological Properties
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             13 computational methods for peptide characterization
           </p>
         </div>
@@ -249,11 +249,11 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
               {bestCandidate ? bestCandidate.id : selectedSeq.slice(0, 10) + '...'}
             </span>
             {bestCandidate && (
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-slate-400">
                 Rank {bestCandidate.rank}
               </span>
             )}
-            <ChevronDown className="w-3 h-3 text-slate-500" />
+            <ChevronDown className="w-3 h-3 text-slate-400" />
           </button>
           {dropdownOpen && (
             <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl overflow-hidden max-h-64 overflow-y-auto">
@@ -273,7 +273,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                       <span className="font-mono font-medium">{cand?.id ?? seq.slice(0, 14)}</span>
                       {isCurrent && <span className="text-cyan-400 text-[10px]">(viewing)</span>}
                     </div>
-                    <div className="flex gap-3 mt-0.5 text-[10px] text-slate-500">
+                    <div className="flex gap-3 mt-0.5 text-[10px] text-slate-400">
                       {cand && <span>Rank {cand.rank}</span>}
                       {cand && <span>ddG {cand.ddG.toFixed(1)}</span>}
                       <span className="font-mono tracking-wider">{seq}</span>
@@ -313,7 +313,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
               )}>
                 {data.gravy.toFixed(4)}
               </span>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 {data.gravy >= -2 && data.gravy <= 1 ? 'Normal range [-2, 1]' : 'Outside normal range'}
               </div>
             </MetricCard>
@@ -325,7 +325,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
               )}>
                 {data.boman_index.toFixed(4)}
               </span>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 {data.boman_index >= 2.48
                   ? 'High protein binding potential'
                   : 'Below GPCR threshold (2.48)'}
@@ -351,7 +351,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
               <span className="font-mono tabular-nums font-semibold text-slate-200">
                 {data.aliphatic_index.toFixed(2)}
               </span>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 Relative aliphatic side-chain volume
               </div>
             </MetricCard>
@@ -368,18 +368,18 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
             <MetricCard label="Extinction Coeff. (280 nm)">
               <div className="space-y-0.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] text-slate-500">SS bonded</span>
+                  <span className="text-[10px] text-slate-400">SS bonded</span>
                   <span className="font-mono tabular-nums text-slate-200 text-xs">
                     {data.extinction_coefficient.epsilon_280_ss.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] text-slate-500">Reduced</span>
+                  <span className="text-[10px] text-slate-400">Reduced</span>
                   <span className="font-mono tabular-nums text-slate-200 text-xs">
                     {data.extinction_coefficient.epsilon_280_reduced.toLocaleString()}
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-600 mt-0.5">
+                <div className="text-[10px] text-slate-400 mt-0.5">
                   {data.extinction_coefficient.n_trp}W / {data.extinction_coefficient.n_tyr}Y / {data.extinction_coefficient.n_disulfide}SS
                 </div>
               </div>
@@ -399,7 +399,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                   }
                 />
               </div>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 N-term: {data.n_end_rule.n_terminal_residue}
               </div>
             </MetricCard>
@@ -408,7 +408,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
               <span className="font-mono tabular-nums font-semibold text-slate-200">
                 {data.hydrophobic_moment.mu_h_max.toFixed(4)}
               </span>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 angle={data.hydrophobic_moment.angle_deg} / win={data.hydrophobic_moment.window}
               </div>
             </MetricCard>
@@ -430,7 +430,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                   label={data.wimley_white.interpretation === 'aqueous-favorable' ? 'AQUEOUS' : 'MEMBRANE'}
                   color={data.wimley_white.interpretation === 'aqueous-favorable' ? 'green' : 'red'}
                 />
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-400">
                   {data.wimley_white.ww_per_residue.toFixed(3)}/res
                 </span>
               </div>
@@ -439,13 +439,13 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
             <MetricCard label="Charge at pH 7.4 vs 6.5">
               <div className="space-y-0.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] text-slate-500">pH 7.4 (plasma)</span>
+                  <span className="text-[10px] text-slate-400">pH 7.4 (plasma)</span>
                   <span className="font-mono tabular-nums text-slate-200 text-xs">
                     {data.charge_ph_profile.charge_at_ph74 >= 0 ? '+' : ''}{data.charge_ph_profile.charge_at_ph74.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] text-slate-500">pH 6.5 (tumor)</span>
+                  <span className="text-[10px] text-slate-400">pH 6.5 (tumor)</span>
                   <span className="font-mono tabular-nums text-slate-200 text-xs">
                     {data.charge_ph_profile.charge_at_ph65 >= 0 ? '+' : ''}{data.charge_ph_profile.charge_at_ph65.toFixed(2)}
                   </span>
@@ -470,7 +470,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                         'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border',
                         entry.count > 0
                           ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                          : 'bg-slate-700/30 text-slate-500 border-slate-600/30',
+                          : 'bg-slate-700/30 text-slate-400 border-slate-600/30',
                       )}
                       title={entry.count > 0 ? `Positions: ${entry.positions.join(', ')}` : 'No sites'}
                     >
@@ -479,7 +479,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                   )
                 })}
               </div>
-              <div className="text-[10px] text-slate-500 mt-1">
+              <div className="text-[10px] text-slate-400 mt-1">
                 Total: {data.protease_sites.total_sites} sites
               </div>
             </MetricCard>
@@ -498,7 +498,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                   }
                 />
               </div>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-[10px] text-slate-400 mt-0.5">
                 {data.metal_coordination.n_strong} strong binding
               </div>
             </MetricCard>
@@ -506,12 +506,12 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
 
           {/* Row 4: BLOSUM62 Mutation Analysis (full width) */}
           <div className="bg-slate-800/50 border border-slate-700/60 rounded-lg p-3">
-            <div className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-2">
+            <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold mb-2">
               BLOSUM62 Mutation Analysis vs SST-14
             </div>
 
             {data.blosum62.n_mutations === 0 ? (
-              <span className="text-xs text-slate-500">No mutations relative to reference</span>
+              <span className="text-xs text-slate-400">No mutations relative to reference</span>
             ) : (
               <>
                 {/* Mutation table */}
@@ -519,11 +519,11 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-slate-700/50 bg-slate-900/60">
-                        <th className="px-2 py-1.5 text-left text-slate-500 font-semibold">Pos</th>
-                        <th className="px-2 py-1.5 text-left text-slate-500 font-semibold">From</th>
-                        <th className="px-2 py-1.5 text-left text-slate-500 font-semibold">To</th>
-                        <th className="px-2 py-1.5 text-left text-slate-500 font-semibold">Score</th>
-                        <th className="px-2 py-1.5 text-left text-slate-500 font-semibold">Category</th>
+                        <th className="px-2 py-1.5 text-left text-slate-400 font-semibold">Pos</th>
+                        <th className="px-2 py-1.5 text-left text-slate-400 font-semibold">From</th>
+                        <th className="px-2 py-1.5 text-left text-slate-400 font-semibold">To</th>
+                        <th className="px-2 py-1.5 text-left text-slate-400 font-semibold">Score</th>
+                        <th className="px-2 py-1.5 text-left text-slate-400 font-semibold">Category</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -558,11 +558,11 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
 
                 {/* Summary */}
                 <div className="flex items-center gap-3 mt-2 text-[10px]">
-                  <span className="text-slate-500">{data.blosum62.n_mutations} mutations</span>
+                  <span className="text-slate-400">{data.blosum62.n_mutations} mutations</span>
                   <span className="text-green-400">{data.blosum62.n_conservative} conservative</span>
                   <span className="text-amber-400">{data.blosum62.n_semi_conservative} semi-conservative</span>
                   <span className="text-red-400">{data.blosum62.n_non_conservative} non-conservative</span>
-                  <span className="text-slate-500 ml-auto">
+                  <span className="text-slate-400 ml-auto">
                     Avg score: <span className="font-mono font-semibold text-slate-300">{data.blosum62.avg_score.toFixed(2)}</span>
                   </span>
                 </div>
@@ -574,7 +574,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
 
       {/* No data yet and not loading */}
       {!data && !loading && !error && (
-        <div className="text-xs text-slate-500 py-4 text-center">
+        <div className="text-xs text-slate-400 py-4 text-center">
           Select a candidate to view pharmacological properties
         </div>
       )}
