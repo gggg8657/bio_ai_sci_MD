@@ -89,22 +89,62 @@ const VALIDATION_PRESETS = [
 
 export function SettingsPage() {
   const [settings, setSettings] = useState<PipelineSettings>(DEFAULT_SETTINGS)
-  const [saved, setSaved] = useState(false)
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const update = <K extends keyof PipelineSettings>(key: K, value: PipelineSettings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }))
-    setSaved(false)
+    setSaveState('idle')
+    setSaveError(null)
   }
 
-  const handleSave = () => {
-    // TODO: POST to /api/settings
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+  const toExecutionStrategy = (strategy: ExecutionStrategy): 'sequential' | 'parallel' => {
+    if (strategy === 'parallel') return 'parallel'
+    return 'sequential'
+  }
+
+  const handleSave = async () => {
+    setSaveState('saving')
+    setSaveError(null)
+    try {
+      const payload: Record<string, string | number> = {
+        execution_strategy: toExecutionStrategy(settings.executionStrategy),
+        max_iterations: settings.siloBIterations,
+        n_candidates: settings.siloBCandidates,
+        top_k: settings.siloBTopK,
+        llm_model: settings.siloBLlmModel,
+        validation_n_trials: settings.siloBValidationTrials,
+      }
+
+      if (settings.nimApiKey.trim()) {
+        payload.nim_api_key = settings.nimApiKey.trim()
+      }
+      if (settings.nimMode === 'local' || settings.nimMode === 'cloud') {
+        payload.nim_endpoint_mode = settings.nimMode
+      }
+
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`)
+      }
+
+      setSaveState('saved')
+      setTimeout(() => setSaveState('idle'), 2000)
+    } catch (err) {
+      setSaveState('error')
+      setSaveError(err instanceof Error ? err.message : 'Failed to save settings')
+    }
   }
 
   const handleReset = () => {
     setSettings(DEFAULT_SETTINGS)
-    setSaved(false)
+    setSaveState('idle')
+    setSaveError(null)
   }
 
   const needsNimKey = settings.executionStrategy !== 'silo_b_only'
@@ -133,18 +173,31 @@ export function SettingsPage() {
             </button>
             <button
               onClick={handleSave}
+              disabled={saveState === 'saving'}
               className={cn(
                 'flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all',
-                saved
+                saveState === 'saved'
                   ? 'bg-green-500/20 text-green-300 border border-green-500/40'
-                  : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30'
+                  : saveState === 'error'
+                    ? 'bg-red-500/20 text-red-300 border border-red-500/40'
+                    : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30',
+                saveState === 'saving' && 'opacity-70 cursor-not-allowed'
               )}
             >
               <Save className="w-3 h-3" />
-              {saved ? 'Saved!' : 'Save Settings'}
+              {saveState === 'saving'
+                ? 'Saving...'
+                : saveState === 'saved'
+                  ? 'Saved!'
+                  : saveState === 'error'
+                    ? 'Save failed'
+                    : 'Save Settings'}
             </button>
           </div>
         </div>
+        {saveError && (
+          <p className="mt-2 text-[11px] text-red-300">Save error: {saveError}</p>
+        )}
       </section>
 
       {/* Execution Strategy */}
