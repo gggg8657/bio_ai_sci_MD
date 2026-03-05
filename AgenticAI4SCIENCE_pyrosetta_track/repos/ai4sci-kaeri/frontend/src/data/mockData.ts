@@ -8,20 +8,10 @@ import type {
 } from '../types'
 import { generateSequence, randomInRange } from '../lib/utils'
 
-// ─── Pipeline Steps ───────────────────────────────────────────────────────────
+// ─── Pipeline Steps (Silo B: PyRosetta mutation → dock loop) ─────────────────
 export const PIPELINE_STEPS: PipelineStep[] = [
-  { id: 'step01', label: 'Receptor Prep', shortLabel: 'Step01', status: 'completed', duration: '12s' },
-  { id: 'step02', label: 'RFdiffusion', shortLabel: 'Step02', status: 'completed', duration: '34m' },
-  { id: 'step03', label: 'ProteinMPNN', shortLabel: 'Step03', status: 'completed', duration: '8m' },
-  { id: 'step03b', label: 'BLOSUM Mutation', shortLabel: 'Step03b', status: 'completed', duration: '2s' },
-  { id: 'step03b_qc', label: 'Stability QC', shortLabel: 'Step03b-QC', status: 'completed', duration: '1s' },
-  { id: 'step04', label: 'ESMFold QC', shortLabel: 'Step04', status: 'running', duration: undefined },
-  { id: 'step05', label: 'DiffDock', shortLabel: 'Step05', status: 'pending', duration: undefined },
-  { id: 'step06', label: 'PyRosetta', shortLabel: 'Step06', status: 'pending', duration: undefined },
-  { id: 'step05b', label: 'Selectivity', shortLabel: 'Step05b', status: 'pending', duration: undefined },
-  { id: 'step07', label: 'Analysis', shortLabel: 'Step07', status: 'pending', duration: undefined },
-  { id: 'step08', label: 'Stability', shortLabel: 'Step08', status: 'pending', duration: undefined },
-  { id: 'step09', label: 'MolMIM', shortLabel: 'Step09', status: 'pending', duration: undefined },
+  { id: 'step06', label: 'PyRosetta FlexPepDock', shortLabel: 'Rosetta', status: 'completed', duration: '4m 12s' },
+  { id: 'step07', label: 'Analysis', shortLabel: 'Analysis', status: 'running', duration: undefined },
 ]
 
 export const CURRENT_ITERATION = 3
@@ -34,23 +24,15 @@ export const AGENTS: Agent[] = [
     name: 'Planner',
     type: 'LLM',
     status: 'idle',
-    lastMessage: 'Iteration 3 strategy finalized. Targeting SSTR2 binding loop.',
+    lastMessage: 'Iteration 3 strategy: focus mutations on positions 7-10 (FWKT pharmacophore)',
     taskCount: 12,
-  },
-  {
-    id: 'builder',
-    name: 'Builder',
-    type: 'Code',
-    status: 'active',
-    lastMessage: 'Running ESMFold on 50 candidates... (23/50 complete)',
-    taskCount: 47,
   },
   {
     id: 'qc-ranker',
     name: 'QC & Ranker',
     type: 'Code',
     status: 'idle',
-    lastMessage: 'Gate1 passed: 38/50. Gate2 in queue.',
+    lastMessage: 'ddG gate passed: 6/8. Clash gate: 5/6.',
     taskCount: 9,
   },
   {
@@ -58,12 +40,13 @@ export const AGENTS: Agent[] = [
     name: 'DiversityMgr',
     type: 'Code',
     status: 'idle',
-    lastMessage: 'Cluster analysis ready. 6 diverse clusters identified.',
-    taskCount: 6,
+    lastMessage: 'Configured only (structural diversity via FoldMason)',
+    taskCount: 0,
+    isRuntimeActive: false,
   },
   {
     id: 'critic',
-    name: 'Critic',
+    name: 'Scientist Critic',
     type: 'LLM',
     status: 'idle',
     lastMessage: 'Iteration 2 review: ddG improvement +0.8 kcal/mol vs baseline.',
@@ -73,8 +56,8 @@ export const AGENTS: Agent[] = [
     id: 'reporter',
     name: 'Reporter',
     type: 'LLM',
-    status: 'error',
-    lastMessage: 'ERROR: Report generation failed — missing selectivity data.',
+    status: 'idle',
+    lastMessage: 'Iteration 2 report saved to lab notebook.',
     taskCount: 2,
   },
 ]
