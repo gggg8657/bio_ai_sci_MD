@@ -15,6 +15,7 @@ export interface ExperimentConfig {
   top_k: number
   llm_model: string
   objective_mode: string
+  validation_n_trials: number
   features: FeatureToggles
 }
 
@@ -45,6 +46,7 @@ const DEFAULT_CONFIG: ExperimentConfig = {
   top_k: 5,
   llm_model: 'qwen3:8b',
   objective_mode: 'auto',
+  validation_n_trials: 1,
   features: DEFAULT_FEATURES,
 }
 

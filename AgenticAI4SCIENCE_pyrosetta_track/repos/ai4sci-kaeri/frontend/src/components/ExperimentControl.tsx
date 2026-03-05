@@ -1,7 +1,14 @@
-import { Play, Square, Loader2, FlaskConical, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { Play, Square, Loader2, FlaskConical, AlertCircle, ChevronDown, ChevronUp, FlaskRound } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../lib/utils'
 import type { ExperimentState, FeatureToggles } from '../hooks/useExperiment'
+
+const VALIDATION_PRESETS = [
+  { value: 1,  label: 'Off',      desc: 'No multi-trial validation' },
+  { value: 3,  label: '3 Quick',  desc: '~10 min extra' },
+  { value: 5,  label: '5 Std',    desc: '~15 min extra' },
+  { value: 10, label: '10 Paper', desc: '~30 min extra' },
+]
 
 const OBJECTIVE_MODES = [
   { value: 'auto', label: 'Auto' },
@@ -93,7 +100,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3 items-end">
         {/* Iterations */}
         <div className="space-y-1">
           <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold" title="Planner-Critic feedback loop count. Each iteration generates candidates, docks them, and refines the hypothesis.">
@@ -187,6 +194,33 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
                 )}
               >
                 {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Validation Trials */}
+        <div className="space-y-1">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold flex items-center gap-1" title="Multi-trial validation for final candidates. Higher trial counts reduce FlexPepDock stochastic variance via top-3 mean aggregation.">
+            <FlaskRound className="w-2.5 h-2.5" />
+            Validation
+          </label>
+          <div className="flex gap-1 flex-wrap">
+            {VALIDATION_PRESETS.map(preset => (
+              <button
+                key={preset.value}
+                onClick={() => setConfig({ validation_n_trials: preset.value })}
+                disabled={running}
+                title={preset.desc}
+                className={cn(
+                  'px-1.5 py-1 rounded text-[10px] font-medium transition-all border',
+                  config.validation_n_trials === preset.value
+                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600',
+                  running && 'opacity-40 cursor-not-allowed'
+                )}
+              >
+                {preset.label}
               </button>
             ))}
           </div>
