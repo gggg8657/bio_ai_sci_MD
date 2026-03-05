@@ -1,0 +1,13 @@
+# AI-Scientist SSTR2 Pipeline — Python Dependencies
+# pip install -r requirements.txt
+
+# Web Framework
+fastapi==0.135.1
+uvicorn[standard]==0.41.0
+pydantic==2.12.5
+
+# HTTP
+requests==2.32.5
+
+# Testing
+pytest>=7.0

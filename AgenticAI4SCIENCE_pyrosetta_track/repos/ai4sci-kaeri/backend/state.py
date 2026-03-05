@@ -95,3 +95,17 @@ DEFAULT_EXPERIMENT_CONFIG = {
     "llm_model": "qwen3:8b",
     "objective_mode": "auto",
 }
+
+# ---------------------------------------------------------------------------
+# Runtime settings (mutable, updated via /api/settings)
+# ---------------------------------------------------------------------------
+runtime_settings: dict = {
+    "execution_strategy": "sequential",
+    "max_iterations": 5,
+    "n_candidates": 8,
+    "top_k": 5,
+    "llm_model": "qwen3:8b",
+    "nim_api_key": os.environ.get("NVIDIA_NIM_API_KEY", ""),
+    "nim_endpoint_mode": "cloud",
+    "validation_n_trials": 10,
+}

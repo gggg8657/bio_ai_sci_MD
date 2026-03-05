@@ -190,10 +190,11 @@ Tab bar at top — 0% content area reduction vs sidebar.
 
 | Page | Route | Content |
 |------|-------|---------|
-| Silo B | `/pipeline/silo-b` | Current dashboard (as-is) |
-| Silo A | `/pipeline/silo-a` | NIM pipeline dashboard |
+| Silo B | `/silo-b` | Current dashboard (as-is) |
+| Silo A | `/silo-a` | NIM pipeline dashboard |
 | Combined | `/combined` | Cross-silo ranking, convergence overlay |
 | Settings | `/settings` | NIM config, trial presets, API keys |
+| About | `/about` | System features, architecture, references |
 
 ### 4.3 Routing (react-router v6)
 
@@ -202,9 +203,9 @@ Tab bar at top — 0% content area reduction vs sidebar.
 <BrowserRouter>
   <AppLayout>           {/* tabs + header */}
     <Routes>
-      <Route path="/" element={<Navigate to="/pipeline/silo-b" />} />
-      <Route path="/pipeline/silo-b" element={<PipelineDetailPage pipeline="silo_b" />} />
-      <Route path="/pipeline/silo-a" element={<PipelineDetailPage pipeline="silo_a" />} />
+      <Route path="/" element={<Navigate to="/silo-b" />} />
+      <Route path="/silo-b" element={<PipelineDetailPage pipeline="silo_b" />} />
+      <Route path="/silo-a" element={<PipelineDetailPage pipeline="silo_a" />} />
       <Route path="/combined" element={<CombinedPage />} />
       <Route path="/settings" element={<SettingsPage />} />
     </Routes>
@@ -283,8 +284,8 @@ Backend `FlowConfig.validation_n_trials` already supports this (added 2026-03-04
 
 | Task | Files | Risk |
 |------|-------|------|
-| Add react-router v6 | frontend/package.json, App.tsx | None (wraps existing) |
-| Split App.tsx → AppLayout + PipelineDetailPage | frontend/src/ | Refactor only |
+| Add react-router v6 | frontend/package.json, App.tsx | **Done** |
+| Split App.tsx → AppLayout + PipelineDetailPage | frontend/src/ | **Done** |
 | Validation trial preset UI | ExperimentControl.tsx | **Done** |
 | `validation_n_trials` in ExperimentConfig | useExperiment.ts | **Done** |
 

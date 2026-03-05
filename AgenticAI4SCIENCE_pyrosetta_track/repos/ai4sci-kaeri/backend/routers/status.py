@@ -78,7 +78,9 @@ def list_runs():
 
 @router.get("/runs/{run_id}")
 def get_archived_run(run_id: str):
-    archive_path = ARCHIVE_DIR / f"{run_id}_dashboard.json"
+    archive_path = (ARCHIVE_DIR / f"{run_id}_dashboard.json").resolve()
+    if not str(archive_path).startswith(str(ARCHIVE_DIR.resolve())):
+        raise HTTPException(status_code=400, detail="Invalid run_id")
     if not archive_path.exists():
         raise HTTPException(status_code=404, detail=f"Run {run_id} not found")
     try:

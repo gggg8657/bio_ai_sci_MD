@@ -9,9 +9,15 @@ import { ConvergenceGraph } from '../components/ConvergenceGraph'
 import { RiskMatrix } from '../components/RiskMatrix'
 import { VisualizationPanel } from '../components/VisualizationPanel'
 import { AgentFlowDiagram } from '../components/AgentFlowDiagram'
+import { SequenceLogo } from '../components/SequenceLogo'
+import { MutationAnalysis } from '../components/MutationAnalysis'
+import { PositionEnrichment } from '../components/PositionEnrichment'
 import { ExperimentControl } from '../components/ExperimentControl'
 import { MoleculeViewer } from '../components/MoleculeViewer'
 import { LoopTimeline } from '../components/LoopTimeline'
+import { DdGDistribution } from '../components/DdGDistribution'
+import { SARHeatmap } from '../components/SARHeatmap'
+import { RunComparisonPanel } from '../components/RunComparisonPanel'
 import type { VisualizationImage } from '../types'
 import { usePipelineContext } from '../contexts/PipelineContext'
 import { useExperiment } from '../hooks/useExperiment'
@@ -120,14 +126,23 @@ export function SiloBPage() {
         <CandidateTable candidates={candidates} historicalCandidates={isLive ? live.historicalCandidates : []} onView3D={handleView3D} onSelectionChange={setSelectedCandidateIds} archiveRunId={live.viewingArchive} />
       </div>
 
+      <DdGDistribution candidates={candidates} />
+
       <ValidationPanel candidates={candidates} selectedIds={selectedCandidateIds} />
       <PharmacologyPanel candidates={candidates} />
+      <SARHeatmap candidates={candidates} />
       <AgentFlowDiagram agents={agents} rosettaSubsteps={rosettaSubsteps} iteration={iteration} totalIterations={totalIterations} />
+
+      <SequenceLogo candidates={candidates} />
+      <MutationAnalysis candidates={candidates} />
+      <PositionEnrichment candidates={candidates} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <QCGateChart gates={qcGates} />
         <ConvergenceGraph data={convergence} />
       </div>
+
+      <RunComparisonPanel runs={isLive ? live.archivedRuns : []} currentRunId={isLive ? live.runId : null} />
 
       <RiskMatrix />
 

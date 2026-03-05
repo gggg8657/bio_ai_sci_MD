@@ -113,7 +113,7 @@ ai4sci-kaeri/
 │   ├── hooks/           ← usePipelineStatus, useSelection, useAdmetBatch,
 │   │                       useCandidateSort, useValidation
 │   ├── contexts/        ← PipelineContext (M1)
-│   └── components/      ← CandidateTable (250줄), 12개 컴포넌트
+│   └── components/      ← CandidateTable (609줄), 14개 컴포넌트
 ├── frontend/__tests__/  ← 32 Vitest tests (hooks + CandidateTable)
 ├── pyrosetta_flow/
 │   ├── runner.py        ← 메인 파이프라인 실행

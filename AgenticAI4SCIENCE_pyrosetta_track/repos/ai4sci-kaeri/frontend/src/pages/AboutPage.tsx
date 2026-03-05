@@ -308,7 +308,7 @@ export function AboutPage() {
 │                            │                                    │
 │  De novo backbone design   │  SST-14 guided mutation            │
 │  8 NVIDIA NIM APIs         │  Local PyRosetta only              │
-│  10-step pipeline          │  2-step: mutate → dock             │
+│  8-step pipeline          │  2-step: mutate → dock             │
 ├───────────────────────────┴──────────────────────────────────┤
 │                     Shared Components                          │
 │  Agents: Planner, Critic, Reporter, QC&Ranker, DiversityMgr   │

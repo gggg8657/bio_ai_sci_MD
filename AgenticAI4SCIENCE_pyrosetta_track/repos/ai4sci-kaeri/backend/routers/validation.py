@@ -29,7 +29,9 @@ def _load_experiment_records() -> list:
 
 def _validate_candidates(candidate_ids: list[str], run_id: str | None = None) -> dict:
     if run_id:
-        archive_path = ARCHIVE_DIR / f"{run_id}_dashboard.json"
+        archive_path = (ARCHIVE_DIR / f"{run_id}_dashboard.json").resolve()
+        if not str(archive_path).startswith(str(ARCHIVE_DIR.resolve())):
+            return {"error": "Invalid run_id", "results": []}
         if archive_path.exists():
             data = json.loads(archive_path.read_text(encoding="utf-8"))
             all_candidates = data.get("candidates", [])

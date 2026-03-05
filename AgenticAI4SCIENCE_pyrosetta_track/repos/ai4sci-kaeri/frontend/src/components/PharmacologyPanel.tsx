@@ -202,7 +202,7 @@ export function PharmacologyPanel({ candidates }: PharmacologyPanelProps) {
     })
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then(data => {
-        if (!data?.results) return
+        if (!data?.results) { setLoading(false); return }
         const map = new Map<string, PharmacologyResult>()
         for (const r of data.results as PharmacologyResult[]) {
           if (r.sequence) map.set(r.sequence, r)

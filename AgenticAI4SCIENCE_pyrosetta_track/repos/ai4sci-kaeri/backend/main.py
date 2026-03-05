@@ -16,7 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.routers import status, analysis, validation, experiment, admet, static
+from backend.routers import status, analysis, validation, experiment, admet, static, settings
 from backend.state import PORT
 
 
@@ -41,7 +41,7 @@ def create_app() -> FastAPI:
     # CORS — replaces manual header injection in legacy server
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["http://localhost:5173", "http://localhost:8787"],
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
@@ -52,8 +52,8 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=500,
             content={
-                "error": type(exc).__name__,
-                "detail": str(exc),
+                "error": "InternalServerError",
+                "detail": "Internal server error",
                 "status_code": 500,
             },
         )
@@ -93,6 +93,7 @@ def create_app() -> FastAPI:
     app.include_router(experiment.router,  prefix="/api", tags=["experiment"])
     app.include_router(admet.router,       prefix="/api", tags=["admet"])
     app.include_router(static.router,      prefix="/api", tags=["static"])
+    app.include_router(settings.router,    prefix="/api", tags=["settings"])
 
     return app
 
