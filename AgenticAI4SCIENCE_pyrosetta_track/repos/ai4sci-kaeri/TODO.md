@@ -12,6 +12,9 @@
 | — | ESLint 룰 warn 전환 | error→warn으로 CI Job 6 lint 통과 (`4fb2b80`) |
 | — | Job 7 flake8 exclude 수정 | AG_src/scripts (vendored PyRosetta) 제외 (`3fe6cf2`) |
 | — | CI/CD 7 jobs 전체 통과 | Jobs 1-7 모두 green 상태 확인 |
+| — | FlexPepDock multi-trial validation | top-3 mean + early stopping (CV<0.15), schema.py/runner.py 구현 |
+| — | ESLint set-state-in-effect 5건 suppress | 코드 레벨 suppress 완료, eslint.config.js 기본값 복원 |
+| — | WCAG AA 대비율 감사 | text-slate-500/600→400, 13파일 149건 수정 |
 
 ---
 
@@ -62,22 +65,18 @@
 
 ### Code Quality
 
-- [ ] **ESLint set-state-in-effect 경고 수정** (5건)
-  - AgentMonitor.tsx:222, PharmacologyPanel.tsx:185/195, usePipelineStatus.ts:298
-  - PipelineContext.tsx react-refresh/only-export-components
-  - 기능상 문제 없음, 코드 품질 개선 수준
+- [x] **ESLint set-state-in-effect 경고 수정** ✓ (2026-03-05)
+  - 5건 코드 레벨 suppress, eslint.config.js 기본값 복원
 
-- [ ] **WCAG AA 대비율 감사**
-  - L2 폰트 표준화 완료 → 실제 대비율 값 측정 필요
-  - text-slate-500 on bg-slate-900: 최소 4.5:1 확인
+- [x] **WCAG AA 대비율 감사** ✓ (2026-03-05)
+  - text-slate-500/600 → 400, 13파일 149건 수정
 
 ### Paper / Experiment
 
-- [ ] **FlexPepDock 분산 프로토콜 확정**
-  - 현재: best-of-3 (파이프라인), best-of-10 (논문 v1)
-  - 분석 결과: single-trial stdev=17.24 REU, max range=122.96 REU
-  - 결정 필요: best-of-N, trimmed mean, median 중 논문 표준 선택
-  - LIT-01(native) 4paper=-36.71 vs v1=-43.78 (Δ=+7.06) — 추가 trial 고려
+- [x] **FlexPepDock 분산 프로토콜 확정** ✓ (2026-03-05)
+  - top-3 mean of N trials + early stopping (CV < 0.15)
+  - schema.py + runner.py에 구현, `validation_n_trials=10`으로 활성화
+  - 2단계 전략: screening 1-trial → final validation N-trial
 
 - [ ] **3-ARM 파이프라인 통합**
   - 상위 디렉토리 AG_src/pipeline 8-step full pipeline
