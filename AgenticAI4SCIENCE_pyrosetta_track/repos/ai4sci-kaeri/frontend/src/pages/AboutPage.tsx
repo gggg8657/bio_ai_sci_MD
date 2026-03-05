@@ -342,6 +342,9 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* Validation Criteria Reference */}
+      <ValidationCriteriaReference />
+
       {/* Contact */}
       <section className="card border border-slate-800/80">
         <div className="flex items-center justify-center gap-3 py-2">
@@ -358,6 +361,257 @@ export function AboutPage() {
         </div>
       </section>
     </div>
+  )
+}
+
+// ── Validation Criteria Reference Data ──────────────────────────────────────
+
+interface CriterionRef {
+  id: string
+  label: string
+  formula: string
+  scale: string
+  threshold: string
+  interpretation: string
+}
+
+const CRITERIA_GROUPS: { group: string; color: string; items: CriterionRef[] }[] = [
+  {
+    group: 'Pharmacological',
+    color: 'border-rose-500/40 text-rose-300',
+    items: [
+      {
+        id: 'gravy',
+        label: 'GRAVY (소수성)',
+        formula: 'GRAVY = (1/N) × Σ H_i',
+        scale: 'Kyte-Doolittle (1982) hydropathy scale. H_i: per-residue hydropathy value (-4.5 to +4.5)',
+        threshold: '-2.0 ≤ GRAVY ≤ 1.0',
+        interpretation: '음수 = 친수성 (주사제 적합), 양수 과다 → 간 흡수 증가, 수용성 저하',
+      },
+      {
+        id: 'boman_index',
+        label: 'Boman Index (단백질 결합력)',
+        formula: 'BI = -(1/N) × Σ S_i',
+        scale: 'Radzicka-Wolfenden (1988) 용해 자유에너지 스케일. S_i: cyclohexane→water transfer energy (kcal/mol)',
+        threshold: 'BI ≥ 2.48 kcal/mol',
+        interpretation: '≥2.48 → 강한 단백질 결합 잠재력 (GPCR 리간드 필수)',
+      },
+      {
+        id: 'instability_index',
+        label: 'Instability Index (안정성)',
+        formula: 'II = (10/N) × Σ DIWV[x_i][x_{i+1}]',
+        scale: 'Guruprasad et al. (1990) dipeptide instability weight values (DIWV). 400개 디펩타이드 조합별 가중치 테이블',
+        threshold: 'II < 40.0',
+        interpretation: '<40 = 안정한 단백질, ≥40 = 불안정 (in vivo 분해 가속)',
+      },
+      {
+        id: 'aliphatic_index',
+        label: 'Aliphatic Index (지방족 지수)',
+        formula: 'AI = x_A + 2.9·x_V + 3.9·(x_I + x_L)',
+        scale: 'Ikai (1980). x_A, x_V, x_I, x_L = Ala, Val, Ile, Leu의 몰 분율 (%)',
+        threshold: 'AI ≤ 150.0',
+        interpretation: '높으면 열안정성 증가하나 응집·수용성 저하. 과도히 높으면 fail',
+      },
+      {
+        id: 'isoelectric_point',
+        label: 'pI (등전점)',
+        formula: 'Henderson-Hasselbalch 이분법 (200 iterations)',
+        scale: 'N-term/C-term + 측쇄 pKa 값 (D:3.65, E:4.25, H:6.0, C:8.18, Y:10.07, K:10.53, R:12.48)',
+        threshold: '4.0 ≤ pI ≤ 10.0',
+        interpretation: '극단적 pI → 비특이적 조직 흡수. 생리적 pH(7.4) 근처가 이상적',
+      },
+      {
+        id: 'extinction_coefficient',
+        label: 'ε₂₈₀ (몰 흡광계수)',
+        formula: 'ε₂₈₀ = n_W × 5500 + n_Y × 1490 + n_SS × 125',
+        scale: 'Pace et al. (1995). n_W = Trp 개수, n_Y = Tyr 개수, n_SS = disulfide bond 개수',
+        threshold: 'ε₂₈₀ ≥ 1000 M⁻¹cm⁻¹',
+        interpretation: '0이면 UV280 정량 불가 → QC 어려움. Trp/Tyr 없는 서열은 대안 정량법 필요',
+      },
+      {
+        id: 'n_end_rule',
+        label: 'N-end Rule (세포내 반감기)',
+        formula: 'Lookup: N-말단 잔기 → 반감기 테이블',
+        scale: 'Varshavsky (1996) mammalian reticulocyte 시스템. M,V,G,P → >30h; R,K,F,L,W,Y,H → 2-10 min',
+        threshold: '반감기 ≥ 2.0 hours',
+        interpretation: '안정화 잔기(M/V/G/P/A/S/T) = 장시간 안정. 불안정 잔기 → 유비퀴틴-프로테아좀 급속 분해',
+      },
+      {
+        id: 'hydrophobic_moment',
+        label: 'μH (소수성 모멘트)',
+        formula: 'μH = √(A² + B²) / N, A = Σ H_i·sin(i·δ), B = Σ H_i·cos(i·δ)',
+        scale: 'Eisenberg et al. (1982). δ = 100° (α-helix 기준). Sliding window (11 residues) 중 최대값',
+        threshold: 'μH ≤ 0.6',
+        interpretation: '높은 μH → 양친매성 = 비특이적 막 결합 위험. 막 투과 펩타이드는 높은 값 필요',
+      },
+      {
+        id: 'wimley_white',
+        label: 'Wimley-White (막 상호작용)',
+        formula: 'WW_total = Σ WW_i (kcal/mol)',
+        scale: 'Wimley & White (1996) water→membrane interface ΔG 스케일. 잔기별 막 분배 에너지',
+        threshold: 'WW_total ≥ -5.0 kcal/mol',
+        interpretation: '음수 = 막 선호, 양수 = 수상 선호. 과도한 음수 → 비특이적 막 삽입 위험',
+      },
+      {
+        id: 'protease_sites',
+        label: 'Protease Sites (절단 부위)',
+        formula: 'Δ = candidate_sites - native_sites',
+        scale: '4 프로테아제 규칙: Chymotrypsin (F/Y/W 후), Trypsin (K/R 후), NEP (소수성-소수성), Pepsin (F/Y/L 사이)',
+        threshold: 'Δ ≤ +2 vs native (SST-14)',
+        interpretation: 'native SST-14 대비 절단 부위 증가가 ≤2개이면 통과. 많으면 in vivo 급속 분해',
+      },
+      {
+        id: 'charge_ph_profile',
+        label: 'Charge vs pH (전하 프로파일)',
+        formula: 'Q(pH) = Σ Henderson-Hasselbalch 각 잔기',
+        scale: 'pH 7.4 (혈장), pH 6.5 (종양 미세환경), pH 2.0/5.0 각각에서 순전하 계산',
+        threshold: '|Q(pH 7.4)| ≤ 5.0',
+        interpretation: '과도한 전하 → 비특이적 조직 결합. pH 7.4↔6.5 차이 → 종양 선택적 전하 변화 가능',
+      },
+      {
+        id: 'blosum62',
+        label: 'BLOSUM62 (변이 보존성)',
+        formula: 'avg_score = (1/N_mut) × Σ BLOSUM62[native_i][mutant_i]',
+        scale: 'Henikoff & Henikoff (1992) BLOSUM62 치환 행렬. 양수 = 보존적 치환, 음수 = 비보존적',
+        threshold: 'avg_score ≥ -2.0',
+        interpretation: '평균 점수 < -2 → 진화적으로 비보존적 변이가 많음 → 기능 손실 위험',
+      },
+    ],
+  },
+  {
+    group: 'Radiopharmaceutical',
+    color: 'border-orange-500/40 text-orange-300',
+    items: [
+      {
+        id: 'metal_coordination',
+        label: 'Metal Coordination (금속 배위)',
+        formula: 'n_strong = count(H, C in seq)',
+        scale: '강 배위 잔기: His(이미다졸), Cys(티올). 약 배위: Asp, Glu, Met. 킬레이터(DOTA/NOTA) 간섭 평가',
+        threshold: 'n_strong ≤ 1',
+        interpretation: '강한 금속 배위 잔기 ≥2 → DOTA/NOTA 킬레이터 금속 착물 안정성 저해 위험',
+      },
+      {
+        id: 'nephrotox',
+        label: 'Nephrotox (신독성)',
+        formula: 'Score = min(100, (n_K + n_R) × 20 + max(0, net_charge) × 15)',
+        scale: '양이온 잔기(K, R) 기반 신장 세뇨관 재흡수 위험. DOTATATE 참조: 1 Lys, score ~25 (Low)',
+        threshold: 'Risk ≤ Moderate (score ≤ 60)',
+        interpretation: 'Low(<30): 안전, Moderate(30-60): 아미노산 co-infusion 권장, High(>60): 신독성 위험 높음',
+      },
+    ],
+  },
+  {
+    group: 'Statistical',
+    color: 'border-blue-500/40 text-blue-300',
+    items: [
+      {
+        id: 'rank_stability',
+        label: 'Rank Stability (순위 안정성)',
+        formula: 'appearances = count(seq ∈ top-K, for each repeat)',
+        scale: '복수 반복 실험에서 top-K 순위 내 출현 횟수. 안정적 후보 = 매번 top-K에 포함',
+        threshold: 'appearances ≥ 2',
+        interpretation: '1회만 top-K → 우연. ≥2회 반복 등장 → 통계적으로 신뢰 가능한 후보',
+      },
+      {
+        id: 'score_consistency',
+        label: 'Score Consistency (점수 일관성)',
+        formula: 'CV = σ(ddG_trials) / |μ(ddG_trials)|',
+        scale: 'ddG 변동계수 (coefficient of variation). 복수 trial 결과의 분산 대비 평균',
+        threshold: 'CV ≤ 0.5',
+        interpretation: 'CV > 0.5 → ddG 값이 trial마다 크게 변동 → 해당 후보의 결합력 불확실',
+      },
+      {
+        id: 'no_dominance',
+        label: 'No Dominance (독점 검출)',
+        formula: 'dominance = (top1_appearances / total_repeats) > 0.8',
+        scale: '단일 후보가 전체 반복의 80% 이상 1위를 독점하는지 검사',
+        threshold: 'dominance = false',
+        interpretation: '독점 시 → 탐색 다양성 부족 or 과적합. 복수 후보가 경쟁적으로 순위 교차해야 건강',
+      },
+    ],
+  },
+]
+
+function ValidationCriteriaReference() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <section className="card border border-slate-800/80">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between"
+      >
+        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
+          Validation Criteria Reference
+        </h2>
+        <div className="flex items-center gap-2 text-[10px] text-slate-400">
+          <span>{open ? 'Hide' : 'Show'} 17 criteria details</span>
+          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </div>
+      </button>
+
+      {open && (
+        <div className="mt-4 space-y-4">
+          <p className="text-[10px] text-slate-400 leading-relaxed">
+            각 후보 펩타이드 서열에 대해 아래 17개 기준을 순수 물리화학적 계산으로 평가합니다.
+            외부 ML 모델 없이 아미노산 서열만으로 계산되며, 모든 threshold는 사용자 조정 가능합니다.
+          </p>
+
+          {CRITERIA_GROUPS.map(grp => (
+            <div key={grp.group}>
+              <h3 className={`text-[11px] font-bold uppercase tracking-wider mb-2 pl-2 border-l-2 ${grp.color}`}>
+                {grp.group} ({grp.items.length})
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[10px] border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-700 text-slate-400 uppercase tracking-wider">
+                      <th className="text-left py-1.5 px-2 w-[140px]">Criterion</th>
+                      <th className="text-left py-1.5 px-2 w-[200px]">Formula</th>
+                      <th className="text-left py-1.5 px-2">Scale / Data Source</th>
+                      <th className="text-left py-1.5 px-2 w-[130px]">Threshold</th>
+                      <th className="text-left py-1.5 px-2">Interpretation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {grp.items.map(c => (
+                      <tr key={c.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                        <td className="py-2 px-2 text-slate-200 font-medium align-top">{c.label}</td>
+                        <td className="py-2 px-2 font-mono text-cyan-300/80 align-top">{c.formula}</td>
+                        <td className="py-2 px-2 text-slate-400 align-top leading-relaxed">{c.scale}</td>
+                        <td className="py-2 px-2 font-mono text-amber-300/80 align-top whitespace-nowrap">{c.threshold}</td>
+                        <td className="py-2 px-2 text-slate-300 align-top leading-relaxed">{c.interpretation}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+
+          <div className="bg-slate-800/40 rounded-lg p-3 border border-slate-700/40">
+            <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">References</h4>
+            <div className="space-y-1">
+              {[
+                'Kyte & Doolittle (1982) — A simple method for displaying the hydropathic character of a protein. J Mol Biol 157(1):105-132',
+                'Boman (2003) — Antibacterial peptides: basic facts and emerging concepts. J Intern Med 254(3):197-215',
+                'Guruprasad et al. (1990) — Correlation between stability of a protein and its dipeptide composition. Protein Eng 4(2):155-161',
+                'Ikai (1980) — Thermostability and aliphatic index of globular proteins. J Biochem 88(6):1895-1898',
+                'Pace et al. (1995) — How to measure and predict the molar absorption coefficient of a protein. Protein Sci 4(11):2411-2423',
+                'Varshavsky (1996) — The N-end rule: functions, mysteries, uses. PNAS 93(22):12142-12149',
+                'Eisenberg et al. (1982) — The hydrophobic moment detects periodicity in protein hydrophobicity. PNAS 81:140-144',
+                'Wimley & White (1996) — Experimentally determined hydrophobicity scale for proteins at membrane interfaces. Nat Struct Biol 3:842-848',
+                'Henikoff & Henikoff (1992) — Amino acid substitution matrices from protein blocks. PNAS 89(22):10915-10919',
+              ].map((r, i) => (
+                <p key={i} className="text-[10px] text-slate-400 leading-relaxed pl-3 border-l-2 border-slate-700">
+                  [{i + 1}] {r}
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 
