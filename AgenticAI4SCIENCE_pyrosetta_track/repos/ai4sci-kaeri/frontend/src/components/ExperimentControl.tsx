@@ -96,7 +96,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
         {/* Iterations */}
         <div className="space-y-1">
-          <label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold" title="Planner-Critic feedback loop count. Each iteration generates candidates, docks them, and refines the hypothesis.">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold" title="Planner-Critic feedback loop count. Each iteration generates candidates, docks them, and refines the hypothesis.">
             Iterations
           </label>
           <div className="flex items-center gap-2">
@@ -108,13 +108,13 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
               disabled={running}
               className="w-16 text-xs font-mono bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 focus:border-cyan-500 focus:outline-none disabled:opacity-40 text-center"
             />
-            <span className="text-[10px] text-slate-600 leading-tight">mutate-dock-score loops</span>
+            <span className="text-[10px] text-slate-400 leading-tight">mutate-dock-score loops</span>
           </div>
         </div>
 
         {/* Candidates */}
         <div className="space-y-1">
-          <label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold" title="Number of peptide mutant variants generated per iteration. Each candidate undergoes FlexPepDock refinement and ddG scoring.">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold" title="Number of peptide mutant variants generated per iteration. Each candidate undergoes FlexPepDock refinement and ddG scoring.">
             Candidates
           </label>
           <div className="flex items-center gap-2">
@@ -128,12 +128,12 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
             />
             <span className="text-xs font-mono text-cyan-300 w-5 text-right">{config.n_candidates}</span>
           </div>
-          <p className="text-[10px] text-slate-600 leading-tight">mutants per iteration</p>
+          <p className="text-[10px] text-slate-400 leading-tight">mutants per iteration</p>
         </div>
 
         {/* Top-K */}
         <div className="space-y-1">
-          <label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold" title="After QC gating, the top-K candidates by ddG are passed to the Critic agent for analysis and to the next iteration as seed sequences.">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold" title="After QC gating, the top-K candidates by ddG are passed to the Critic agent for analysis and to the next iteration as seed sequences.">
             Top-K
           </label>
           <div className="flex items-center gap-2">
@@ -147,12 +147,12 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
             />
             <span className="text-xs font-mono text-cyan-300 w-5 text-right">{config.top_k}</span>
           </div>
-          <p className="text-[10px] text-slate-600 leading-tight">best passed to critic</p>
+          <p className="text-[10px] text-slate-400 leading-tight">best passed to critic</p>
         </div>
 
         {/* LLM Model dropdown */}
         <div className="space-y-1">
-          <label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
             LLM Model
           </label>
           <select
@@ -169,7 +169,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
 
         {/* Objective mode */}
         <div className="space-y-1">
-          <label className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
+          <label className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
             Objective
           </label>
           <div className="flex gap-1">
@@ -182,7 +182,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
                   'px-2 py-1 rounded text-[10px] font-medium transition-all border',
                   config.objective_mode === mode.value
                     ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:border-slate-600',
+                    : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600',
                   running && 'opacity-40 cursor-not-allowed'
                 )}
               >
@@ -218,11 +218,11 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
       <div className="mt-3 border-t border-slate-800/60 pt-2">
         <button
           onClick={() => setShowFeatures(!showFeatures)}
-          className="flex items-center gap-1.5 text-[10px] text-slate-500 uppercase tracking-wider font-semibold hover:text-slate-400 transition-colors w-full"
+          className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wider font-semibold hover:text-slate-400 transition-colors w-full"
         >
           {showFeatures ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           Add-on Features
-          <span className="text-[10px] font-mono text-slate-600 ml-1">
+          <span className="text-[10px] font-mono text-slate-400 ml-1">
             ({enabledCount}/{totalCount} on)
           </span>
         </button>
@@ -263,7 +263,7 @@ export function ExperimentControl({ experiment, iteration, totalIterations }: Ex
                       </div>
                     </div>
                   </div>
-                  <span className="text-[10px] text-slate-500 leading-tight">{meta.desc}</span>
+                  <span className="text-[10px] text-slate-400 leading-tight">{meta.desc}</span>
                 </button>
               ),
             )}

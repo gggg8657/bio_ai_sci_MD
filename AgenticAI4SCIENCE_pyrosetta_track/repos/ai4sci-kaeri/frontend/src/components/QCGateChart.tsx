@@ -88,7 +88,7 @@ export function QCGateChart({ gates }: QCGateChartProps) {
         <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
           QC Gate Funnel
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-400 mt-0.5">
           Candidate pass-through per quality gate
         </p>
       </div>
@@ -118,7 +118,7 @@ export function QCGateChart({ gates }: QCGateChartProps) {
                   : 'bg-slate-800/60 border-slate-700/50 text-slate-300 hover:border-slate-500'
               }`}
             >
-              <div className="text-[10px] text-slate-500 font-medium">{gate.name}</div>
+              <div className="text-[10px] text-slate-400 font-medium">{gate.name}</div>
               <div className="text-lg font-bold text-slate-100 my-0.5">{rate}%</div>
               <div className="text-[10px] text-green-400">{gate.passed}/{gate.total}</div>
               <div className="mt-1.5 h-1 bg-slate-700 rounded-full overflow-hidden">
@@ -179,7 +179,7 @@ export function QCGateChart({ gates }: QCGateChartProps) {
       <div className="grid grid-cols-2 gap-1.5">
         {visibleGates.map(gate => (
           <div key={gate.name} className="flex items-center gap-1.5 text-[10px]">
-            <span className="text-slate-500 font-semibold w-12 shrink-0">{gate.name}:</span>
+            <span className="text-slate-400 font-semibold w-12 shrink-0">{gate.name}:</span>
             <span className="text-slate-400 font-mono">{gate.criterion}</span>
           </div>
         ))}

@@ -40,7 +40,7 @@ function ResultBadge({
       )}
       {result === 'FAIL' && failReason && (
         <button
-          className="text-slate-500 hover:text-slate-300 transition-colors"
+          className="text-slate-400 hover:text-slate-300 transition-colors"
           onMouseEnter={() => setShow(true)}
           onMouseLeave={() => setShow(false)}
           onFocus={() => setShow(true)}
@@ -63,7 +63,7 @@ function ResultBadge({
 }
 
 function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; sortDir: SortDir }) {
-  if (col !== sortKey) return <ChevronsUpDown className="w-3 h-3 text-slate-600" />
+  if (col !== sortKey) return <ChevronsUpDown className="w-3 h-3 text-slate-400" />
   return sortDir === 'asc'
     ? <ChevronUp className="w-3 h-3 text-blue-400" />
     : <ChevronDown className="w-3 h-3 text-blue-400" />
@@ -156,7 +156,7 @@ function TrialBadge({ source }: { source?: 'live' | 'historical' }) {
 function ValidationBadge({ result }: { result?: import('../types').ValidationResult }) {
   const [showDetail, setShowDetail] = useState(false)
 
-  if (!result) return <span className="text-[10px] text-slate-600">--</span>
+  if (!result) return <span className="text-[10px] text-slate-400">--</span>
   if (result.validation === 'pending') {
     return <Loader2 className="w-3 h-3 text-slate-400 animate-spin" />
   }
@@ -171,7 +171,7 @@ function ValidationBadge({ result }: { result?: import('../types').ValidationRes
           passed
             ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
             : result.validation === 'not_found'
-            ? 'bg-slate-700/40 text-slate-500 border border-slate-600/30'
+            ? 'bg-slate-700/40 text-slate-400 border border-slate-600/30'
             : 'bg-orange-500/15 text-orange-400 border border-orange-500/30'
         )}
       >
@@ -180,7 +180,7 @@ function ValidationBadge({ result }: { result?: import('../types').ValidationRes
       </span>
       {result.checks.length > 0 && (
         <button
-          className="text-slate-500 hover:text-slate-300 transition-colors"
+          className="text-slate-400 hover:text-slate-300 transition-colors"
           onMouseEnter={() => setShowDetail(true)}
           onMouseLeave={() => setShowDetail(false)}
           onFocus={() => setShowDetail(true)}
@@ -201,7 +201,7 @@ function ValidationBadge({ result }: { result?: import('../types').ValidationRes
                 {check.passed ? 'PASS' : 'FAIL'}
               </span>
               <span className="text-slate-400">{check.rule}</span>
-              <span className="text-slate-500 ml-auto">{check.value.toFixed(2)}</span>
+              <span className="text-slate-400 ml-auto">{check.value.toFixed(2)}</span>
             </div>
           ))}
         </div>
@@ -264,7 +264,7 @@ function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
         onKeyDown={e => { if (e.key === 'Escape') setShowDetail(false) }}
       >
         {stats.median.toFixed(1)}
-        <span className="text-[10px] text-slate-500 ml-0.5">({stats.count}x)</span>
+        <span className="text-[10px] text-slate-400 ml-0.5">({stats.count}x)</span>
       </span>
       {showDetail && (
         <div className="absolute left-0 top-5 z-50 w-48 bg-slate-800 border border-slate-700 rounded-lg p-2 shadow-xl text-[10px] text-slate-300 leading-relaxed">
@@ -280,7 +280,7 @@ function ReproducibilityBadge({ stats }: { stats?: DdGStats }) {
 }
 
 function DruglikenessBadge({ score }: { score?: number }) {
-  if (score === undefined) return <span className="text-[10px] text-slate-600">--</span>
+  if (score === undefined) return <span className="text-[10px] text-slate-400">--</span>
   const color = score >= 75 ? 'text-green-400 bg-green-500/15 border-green-500/30'
     : score >= 50 ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
     : 'text-red-400 bg-red-500/15 border-red-500/30'
@@ -299,7 +299,7 @@ const NEPHROTOX_COLORS: Record<NephrotoxRiskLevel, string> = {
 
 function NephrotoxBadge({ risk }: { risk?: { risk_level: NephrotoxRiskLevel; renal_risk_score: number; warning: string } }) {
   const [showTip, setShowTip] = useState(false)
-  if (!risk) return <span className="text-[10px] text-slate-600">--</span>
+  if (!risk) return <span className="text-[10px] text-slate-400">--</span>
   const color = NEPHROTOX_COLORS[risk.risk_level]
   return (
     <div className="relative inline-flex items-center gap-1">
@@ -363,14 +363,14 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
             Candidate Ranking
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             {candidates.length} candidates &middot;
             <span className="text-green-400 ml-1">{sort.passCount} pass</span>
-            <span className="text-slate-500 mx-1">/</span>
+            <span className="text-slate-400 mx-1">/</span>
             <span className="text-red-400">{sort.failCount} fail</span>
             {sort.refCount > 0 && (
               <>
-                <span className="text-slate-500 mx-1">/</span>
+                <span className="text-slate-400 mx-1">/</span>
                 <span className="text-cyan-400">{sort.refCount} ref</span>
               </>
             )}
@@ -404,7 +404,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
               'px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5',
               selection.selectedIds.size > 0 && !validation.validating
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30'
-                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-50'
+                : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed opacity-50'
             )}
           >
             {validation.validating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Shield className="w-3 h-3" />}
@@ -436,7 +436,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                 >
                   <div className="flex items-center gap-1">
                     <span>{col.label}</span>
-                    {col.unit && <span className="text-slate-600 text-[10px]">({col.unit})</span>}
+                    {col.unit && <span className="text-slate-400 text-[10px]">({col.unit})</span>}
                     <SortIcon col={col.key} sortKey={sort.sortKey} sortDir={sort.sortDir} />
                   </div>
                   <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
@@ -450,7 +450,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
               <th className="px-3 py-2.5 text-left font-semibold text-slate-400 whitespace-nowrap group/th relative">
                 <div className="flex items-center gap-1">
                   <span>Repro.</span>
-                  <span className="text-slate-600 text-[10px]">(ddG)</span>
+                  <span className="text-slate-400 text-[10px]">(ddG)</span>
                 </div>
                 <div className="absolute left-0 top-full mt-1 z-50 w-64 bg-slate-800 border border-slate-700 rounded-lg p-2.5 shadow-xl text-[10px] text-slate-300 leading-relaxed font-normal hidden group-hover/th:block">
                   ddG reproducibility across multiple trials/seeds for the same sequence. Shows median and trial count. &quot;unverified&quot; = single trial only. Range &gt;50 is red, &gt;20 is amber.
@@ -508,7 +508,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
                       {c.rank}
                     </span>
                   ) : (
-                    <span className="text-slate-500">{c.rank}</span>
+                    <span className="text-slate-400">{c.rank}</span>
                   )}
                 </td>
                 <td className="px-3 py-2">
@@ -565,7 +565,7 @@ export function CandidateTable({ candidates, historicalCandidates = [], onView3D
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-slate-400">
         <span>
           Showing {sort.sorted.length === 0 ? 0 : sort.page * 12 + 1}–{Math.min((sort.page + 1) * 12, sort.sorted.length)} of {sort.sorted.length}
         </span>

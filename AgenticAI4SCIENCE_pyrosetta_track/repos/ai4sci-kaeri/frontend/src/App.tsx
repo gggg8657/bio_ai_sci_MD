@@ -99,7 +99,7 @@ function App() {
               <h1 className="text-sm font-bold text-slate-100 leading-tight tracking-tight">
                 AI-Scientist: SSTR2 Peptide Binder Design Pipeline
               </h1>
-              <p className="text-xs text-slate-500 leading-tight">
+              <p className="text-xs text-slate-400 leading-tight">
                 Agentic Multi-Step Optimization &middot; AG_src Monitor
               </p>
             </div>
@@ -134,11 +134,11 @@ function App() {
             )}
 
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-slate-500 text-[10px]">Last sync</span>
+              <span className="text-slate-400 text-[10px]">Last sync</span>
               <span className="text-slate-300 font-medium">{timeSince}</span>
             </div>
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-slate-500 text-[10px]">Target</span>
+              <span className="text-slate-400 text-[10px]">Target</span>
               <span className="text-slate-300 font-mono font-medium">ddG &le; -8.5</span>
             </div>
 
@@ -178,8 +178,8 @@ function App() {
                 </>
               ) : (
                 <>
-                  <WifiOff className="w-3 h-3 text-slate-500" />
-                  <span className="text-slate-500 font-semibold text-xs">Mock</span>
+                  <WifiOff className="w-3 h-3 text-slate-400" />
+                  <span className="text-slate-400 font-semibold text-xs">Mock</span>
                 </>
               )}
             </div>
@@ -198,7 +198,7 @@ function App() {
           <p className="text-xs text-slate-300">
             Iteration loop: <span className="font-mono text-blue-300">mutate -&gt; dock -&gt; QC -&gt; Critic -&gt; Reporter</span>
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             Each iteration records reporter output and critic hypotheses before advancing to the next cycle.
           </p>
         </section>
@@ -226,7 +226,7 @@ function App() {
               <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
                 Loop Timeline
               </h2>
-              <span className="text-xs text-slate-500">{timeline.length} events</span>
+              <span className="text-xs text-slate-400">{timeline.length} events</span>
             </div>
             <LoopTimeline events={timeline} />
           </section>
@@ -264,11 +264,11 @@ function App() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-slate-800/60 mt-6">
-        <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between text-xs text-slate-600">
+        <div className="max-w-[1800px] mx-auto px-5 py-3 flex items-center justify-between text-xs text-slate-400">
           <span>AI4SCI KAERI &middot; Agentic Pipeline Monitor v0.2</span>
           <span className="flex items-center gap-2">
             {isLive && live.runId && (
-              <span className="text-slate-500">Run: {live.runId}</span>
+              <span className="text-slate-400">Run: {live.runId}</span>
             )}
             <span>SSTR2 Peptide Binder Design &middot; 2026</span>
           </span>
@@ -293,7 +293,7 @@ function ApiBadge({ name, status }: { name: string; status: string }) {
     ? 'bg-green-500/15 text-green-400 border-green-500/30'
     : status === 'failed'
       ? 'bg-red-500/15 text-red-400 border-red-500/30'
-      : 'bg-slate-800 text-slate-500 border-slate-700'
+      : 'bg-slate-800 text-slate-400 border-slate-700'
 
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${color}`}>
@@ -358,7 +358,7 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
             <summary className="cursor-pointer text-xs text-slate-300 font-semibold mb-2">
               Iteration {iter}
               {nTotal > 0 && (
-                <span className="ml-2 text-[10px] text-slate-500 font-normal">
+                <span className="ml-2 text-[10px] text-slate-400 font-normal">
                   ({nDone}/{nTotal} docked{nFailed > 0 ? `, ${nFailed} failed` : ''}{nRunning > 0 ? `, ${nRunning} running` : ''})
                 </span>
               )}
@@ -374,7 +374,7 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
                         {event.status.toUpperCase()}
                       </span>
                       <span className="text-slate-300 font-mono">{event.stage}</span>
-                      {event.message && <span className="text-slate-500 truncate max-w-[400px]">{event.message}</span>}
+                      {event.message && <span className="text-slate-400 truncate max-w-[400px]">{event.message}</span>}
                     </div>
                     {/* Render refine children as tree branches */}
                     {isRefineParent && refineChildren.length > 0 && (
@@ -391,7 +391,7 @@ function LoopTimeline({ events }: { events: TimelineEvent[] }) {
                               <span className="text-slate-400 font-mono text-[10px]">{candId}</span>
                               {child.message && (
                                 <span className={`truncate max-w-[350px] text-[10px] ${
-                                  child.status === 'failed' ? 'text-red-400' : child.status === 'completed' ? 'text-green-400/70' : 'text-slate-500'
+                                  child.status === 'failed' ? 'text-red-400' : child.status === 'completed' ? 'text-green-400/70' : 'text-slate-400'
                                 }`}>
                                   {child.message.replace(`${candId}: `, '')}
                                 </span>
@@ -433,7 +433,7 @@ function RunSelector({
       >
         <History className="w-3 h-3 text-slate-400" />
         <span className="font-medium">Runs ({runs.length})</span>
-        <ChevronDown className="w-3 h-3 text-slate-500" />
+        <ChevronDown className="w-3 h-3 text-slate-400" />
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl overflow-hidden">
@@ -469,7 +469,7 @@ function RunSelector({
                     {isCurrent && <span className="text-amber-400 text-[10px]">(viewing)</span>}
                   </span>
                 </div>
-                <div className="flex gap-3 mt-0.5 text-[10px] text-slate-500">
+                <div className="flex gap-3 mt-0.5 text-[10px] text-slate-400">
                   <span>iter {run.iteration}/{run.total_iterations}</span>
                   <span>{run.n_candidates} candidates</span>
                   {run.best_ddg != null && <span>best: {run.best_ddg.toFixed(1)}</span>}

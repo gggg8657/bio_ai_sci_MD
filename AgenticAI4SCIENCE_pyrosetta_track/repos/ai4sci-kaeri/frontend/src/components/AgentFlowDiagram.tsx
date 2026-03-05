@@ -117,12 +117,12 @@ function DetailPanel({ agent, onClose }: { agent: Agent; onClose: () => void }) 
           <span className="text-sm font-semibold text-slate-100">{agent.name}</span>
           <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
             agent.status === 'active' ? 'bg-green-500/15 text-green-400' :
-            agent.status === 'error' ? 'bg-red-500/15 text-red-400' : 'bg-slate-800 text-slate-500'
+            agent.status === 'error' ? 'bg-red-500/15 text-red-400' : 'bg-slate-800 text-slate-400'
           }`}>
             {agent.status}
           </span>
         </div>
-        <button onClick={onClose} className="text-slate-500 hover:text-slate-300 transition-colors p-1 -mr-1">
+        <button onClick={onClose} className="text-slate-400 hover:text-slate-300 transition-colors p-1 -mr-1">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -130,7 +130,7 @@ function DetailPanel({ agent, onClose }: { agent: Agent; onClose: () => void }) 
       <div className="px-4 py-3 space-y-3">
         {/* Last message */}
         <div>
-          <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Latest Message</span>
+          <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Latest Message</span>
           <p className="text-xs text-slate-300 mt-1 font-mono leading-relaxed bg-slate-800/60 rounded-md px-2 py-1.5">
             {agent.lastMessage || 'No messages yet'}
           </p>
@@ -155,7 +155,7 @@ function ReportDisplay({ report }: { report: AgentReport }) {
         )}
         {report.strategy && (
           <div>
-            <span className="text-[10px] text-slate-500">Strategy: </span>
+            <span className="text-[10px] text-slate-400">Strategy: </span>
             <span className="text-xs text-slate-400">{report.strategy}</span>
           </div>
         )}
@@ -174,14 +174,14 @@ function ReportDisplay({ report }: { report: AgentReport }) {
         )}
         {report.proposed_changes && report.proposed_changes.length > 0 && (
           <div className="space-y-1">
-            <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Proposed Changes</span>
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Proposed Changes</span>
             {report.proposed_changes.map((ch, i) => (
               <div key={i} className="bg-slate-800/60 rounded-md px-2 py-1.5 text-[10px]">
                 <span className="text-slate-300 font-semibold">{ch.parameter}: </span>
                 <span className="text-red-400 line-through">{ch.old}</span>
-                <span className="text-slate-500"> → </span>
+                <span className="text-slate-400"> → </span>
                 <span className="text-green-400">{ch.new}</span>
-                <p className="text-slate-500 mt-0.5">{ch.rationale}</p>
+                <p className="text-slate-400 mt-0.5">{ch.rationale}</p>
               </div>
             ))}
           </div>
@@ -274,7 +274,7 @@ export function AgentFlowDiagram({ agents, rosettaSubsteps = [], iteration, tota
         </h2>
         <div className="flex items-center gap-3">
           {/* Legend */}
-          <div className="hidden sm:flex items-center gap-3 text-[10px] text-slate-500">
+          <div className="hidden sm:flex items-center gap-3 text-[10px] text-slate-400">
             <span className="flex items-center gap-1">
               <span className="w-4 h-0 border-t-2 border-blue-500 inline-block" /> Generation
             </span>
@@ -287,9 +287,9 @@ export function AgentFlowDiagram({ agents, rosettaSubsteps = [], iteration, tota
           </div>
           {/* Iteration badge */}
           <div className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
-            <span className="text-[10px] text-slate-500">Iteration</span>
+            <span className="text-[10px] text-slate-400">Iteration</span>
             <span className="text-sm font-bold text-blue-400 font-mono">{iteration}</span>
-            <span className="text-[10px] text-slate-600">/ {totalIterations}</span>
+            <span className="text-[10px] text-slate-400">/ {totalIterations}</span>
           </div>
         </div>
       </div>

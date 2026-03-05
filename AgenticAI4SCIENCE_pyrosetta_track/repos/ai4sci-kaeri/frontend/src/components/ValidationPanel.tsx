@@ -36,7 +36,7 @@ function CheckRow({ check }: { check: CriterionCheck }) {
         className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-800/50 transition-colors text-left"
       >
         {check.skipped ? (
-          <MinusCircle className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+          <MinusCircle className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
         ) : check.passed ? (
           <CheckCircle2 className="w-3.5 h-3.5 text-green-400 flex-shrink-0" />
         ) : (
@@ -45,18 +45,18 @@ function CheckRow({ check }: { check: CriterionCheck }) {
         <span className="text-xs text-slate-300 flex-1 truncate">{check.label}</span>
         <span className={cn(
           'text-xs font-mono tabular-nums',
-          check.skipped ? 'text-slate-500' : check.passed ? 'text-green-400' : 'text-red-400',
+          check.skipped ? 'text-slate-400' : check.passed ? 'text-green-400' : 'text-red-400',
         )}>
           {check.value !== null && check.value !== undefined ? (typeof check.value === 'number' ? check.value.toFixed(2) : check.value) : '--'}
           {check.unit ? ` ${check.unit}` : ''}
         </span>
-        {expanded ? <ChevronUp className="w-3 h-3 text-slate-500" /> : <ChevronDown className="w-3 h-3 text-slate-500" />}
+        {expanded ? <ChevronUp className="w-3 h-3 text-slate-400" /> : <ChevronDown className="w-3 h-3 text-slate-400" />}
       </button>
       {expanded && (
         <div className="px-3 pb-2 pl-8 space-y-1">
-          <p className="text-[10px] text-slate-500">{check.description}</p>
+          <p className="text-[10px] text-slate-400">{check.description}</p>
           {check.detail && <p className="text-[10px] text-slate-400 font-mono">{check.detail}</p>}
-          <p className="text-[10px] text-slate-600">
+          <p className="text-[10px] text-slate-400">
             Threshold: {JSON.stringify(check.threshold)}
           </p>
         </div>
@@ -106,11 +106,11 @@ function ValidationDetailModal({
 
         {/* Summary bar */}
         <div className="flex items-center gap-4 px-4 py-2 border-b border-slate-800 bg-slate-900/50 flex-shrink-0">
-          <span className="text-[10px] text-slate-500 font-mono truncate max-w-[200px]">{result.sequence}</span>
+          <span className="text-[10px] text-slate-400 font-mono truncate max-w-[200px]">{result.sequence}</span>
           <div className="flex gap-3 text-[10px]">
             <span className="text-green-400">{result.n_passed} passed</span>
             <span className="text-red-400">{result.n_failed} failed</span>
-            {result.n_skipped > 0 && <span className="text-slate-500">{result.n_skipped} skipped</span>}
+            {result.n_skipped > 0 && <span className="text-slate-400">{result.n_skipped} skipped</span>}
           </div>
           {/* Pass rate bar */}
           <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -125,19 +125,19 @@ function ValidationDetailModal({
         <div className="flex-1 overflow-y-auto">
           {groups.pharmacological.length > 0 && (
             <div>
-              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pharmacological</div>
+              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Pharmacological</div>
               {groups.pharmacological.map(c => <CheckRow key={c.id} check={c} />)}
             </div>
           )}
           {groups.radiopharmaceutical.length > 0 && (
             <div>
-              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Radiopharmaceutical</div>
+              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Radiopharmaceutical</div>
               {groups.radiopharmaceutical.map(c => <CheckRow key={c.id} check={c} />)}
             </div>
           )}
           {groups.statistical.length > 0 && (
             <div>
-              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Statistical</div>
+              <div className="px-4 py-1.5 bg-slate-800/50 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Statistical</div>
               {groups.statistical.map(c => <CheckRow key={c.id} check={c} />)}
             </div>
           )}
@@ -248,7 +248,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
         <div className="flex items-center gap-2">
           <Shield className="w-4 h-4 text-cyan-400" />
           <span className="text-sm font-semibold text-slate-200">Unified Validation</span>
-          <span className="text-[10px] text-slate-500">
+          <span className="text-[10px] text-slate-400">
             {selectedCriteria.size} criteria selected
           </span>
         </div>
@@ -267,7 +267,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
               'px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center gap-1.5',
               selectedIds.size > 0 && !running
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30'
-                : 'bg-slate-800 text-slate-600 border border-slate-700 cursor-not-allowed',
+                : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed',
             )}
           >
             {running ? <Loader2 className="w-3 h-3 animate-spin" /> : <Shield className="w-3 h-3" />}
@@ -281,7 +281,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
         <div className="border-b border-slate-800 p-4 space-y-3">
           {/* Presets */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider w-14">Preset</span>
+            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider w-14">Preset</span>
             {Object.entries(presets).map(([key, preset]) => (
               <button
                 key={key}
@@ -313,7 +313,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
           <div className="grid grid-cols-3 gap-4">
             {/* Pharmacological */}
             <div>
-              <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Pharmacological</div>
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Pharmacological</div>
               {criteriaGroups.pharmacological.map(([id, def]) => (
                 <label key={id} className="flex items-center gap-2 py-0.5 cursor-pointer group">
                   <input
@@ -328,7 +328,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
             </div>
             {/* Radiopharmaceutical */}
             <div>
-              <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Radiopharmaceutical</div>
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Radiopharmaceutical</div>
               {criteriaGroups.radiopharmaceutical.map(([id, def]) => (
                 <label key={id} className="flex items-center gap-2 py-0.5 cursor-pointer group">
                   <input
@@ -341,7 +341,7 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
                 </label>
               ))}
               {/* Statistical */}
-              <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 mt-3">Statistical</div>
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 mt-3">Statistical</div>
               {criteriaGroups.statistical.map(([id, def]) => (
                 <label key={id} className="flex items-center gap-2 py-0.5 cursor-pointer group">
                   <input
@@ -356,9 +356,9 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
             </div>
             {/* Info column */}
             <div className="bg-slate-800/30 rounded-lg p-3">
-              <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Selected</div>
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Selected</div>
               <div className="text-2xl font-bold text-cyan-400 tabular-nums">{selectedCriteria.size}</div>
-              <div className="text-[10px] text-slate-500 mt-1">criteria will be evaluated</div>
+              <div className="text-[10px] text-slate-400 mt-1">criteria will be evaluated</div>
               {activePreset && presets[activePreset] && (
                 <div className="mt-2 text-[10px] text-slate-400">
                   {presets[activePreset].description}
@@ -373,15 +373,15 @@ export function ValidationPanel({ candidates, selectedIds }: ValidationPanelProp
       {results.length > 0 && (
         <div className="divide-y divide-slate-800">
           <div className="px-4 py-1.5 bg-slate-800/30 flex items-center gap-3">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Results</span>
-            <span className="text-[10px] text-slate-500">{results.length} candidates</span>
+            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Results</span>
+            <span className="text-[10px] text-slate-400">{results.length} candidates</span>
           </div>
           {results.map((r, i) => {
             const candidate = candidates.find(c => c.sequence === r.sequence)
             return (
               <div key={i} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-800/30 transition-colors">
                 <span className="text-xs font-mono text-slate-400 w-28 truncate">{candidate?.id ?? r.sequence.slice(0, 12)}</span>
-                <span className="text-[10px] font-mono text-slate-500 w-32 truncate">{r.sequence}</span>
+                <span className="text-[10px] font-mono text-slate-400 w-32 truncate">{r.sequence}</span>
                 <VerdictBadge verdict={r.verdict} passRate={r.pass_rate} />
                 <div className="flex-1 flex items-center gap-1">
                   {r.checks.filter(c => !c.skipped).map(c => (

@@ -12,7 +12,7 @@ function StatusIcon({ status }: { status: StepStatus }) {
   if (status === 'failed') {
     return <XCircle className="w-5 h-5 text-red-400" aria-label="failed" />
   }
-  return <Circle className="w-5 h-5 text-slate-600" aria-label="pending" />
+  return <Circle className="w-5 h-5 text-slate-400" aria-label="pending" />
 }
 
 function stepColor(status: StepStatus): string {
@@ -20,7 +20,7 @@ function stepColor(status: StepStatus): string {
     case 'completed': return 'border-green-500 bg-green-500/10 text-green-300'
     case 'running':   return 'border-blue-500 bg-blue-500/10 text-blue-300'
     case 'failed':    return 'border-red-500 bg-red-500/10 text-red-300'
-    default:          return 'border-slate-700 bg-slate-800/40 text-slate-500'
+    default:          return 'border-slate-700 bg-slate-800/40 text-slate-400'
   }
 }
 
@@ -107,7 +107,7 @@ export function PipelineStatus({
           <p className="text-lg font-bold text-slate-100 mt-0.5">
             Iteration{' '}
             <span className="text-blue-400">{iteration}</span>
-            <span className="text-slate-500"> / {totalIterations}</span>
+            <span className="text-slate-400"> / {totalIterations}</span>
             {completed && (
               <span className="ml-2 text-sm text-green-400 font-medium">Complete</span>
             )}
@@ -120,7 +120,7 @@ export function PipelineStatus({
         </div>
         <div className="text-right">
           <div className="text-2xl font-bold text-slate-100">{progress}%</div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-400">
             {completedCount}/{steps.length} visible steps done
           </div>
         </div>
@@ -171,7 +171,7 @@ export function PipelineStatus({
         ).map(({ label, color }) => (
           <div key={label} className="flex items-center gap-1.5">
             <div className={cn('w-2 h-2 rounded-full', color)} aria-hidden="true" />
-            <span className="text-xs text-slate-500">{label}</span>
+            <span className="text-xs text-slate-400">{label}</span>
           </div>
         ))}
       </div>

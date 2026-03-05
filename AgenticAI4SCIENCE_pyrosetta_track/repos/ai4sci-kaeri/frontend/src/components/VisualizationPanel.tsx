@@ -69,12 +69,12 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
     return (
       <section className="card flex flex-col gap-3" aria-label="Structure Visualization">
         <div className="flex items-center gap-2">
-          <Image className="w-4 h-4 text-slate-500" />
+          <Image className="w-4 h-4 text-slate-400" />
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
             Structure Visualization
           </h2>
         </div>
-        <div className="flex items-center justify-center py-8 text-slate-600 text-xs">
+        <div className="flex items-center justify-center py-8 text-slate-400 text-xs">
           No visualization images available yet
         </div>
       </section>
@@ -105,7 +105,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
             className="group relative aspect-square rounded-lg overflow-hidden border border-slate-800 hover:border-cyan-500/40 transition-all bg-slate-900"
           >
             {failedImages.has(img.type) ? (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-600">
+              <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-400">
                 <Image className="w-6 h-6" />
                 <span className="text-[10px]">{LABELS[img.type] || img.label}</span>
               </div>
@@ -154,7 +154,7 @@ export function VisualizationPanel({ images, iteration }: VisualizationPanelProp
               <X className="w-4 h-4 text-slate-300" />
             </button>
             {failedImages.has(selected.type) ? (
-              <div className="flex flex-col items-center justify-center gap-3 w-96 h-64 rounded-lg border border-slate-700 bg-slate-900 text-slate-500">
+              <div className="flex flex-col items-center justify-center gap-3 w-96 h-64 rounded-lg border border-slate-700 bg-slate-900 text-slate-400">
                 <Image className="w-10 h-10" />
                 <span className="text-sm">Image not available</span>
               </div>

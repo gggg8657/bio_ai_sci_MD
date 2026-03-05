@@ -142,7 +142,7 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 flex-shrink-0">
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold text-slate-200">3D Structure</span>
-            <span className="text-xs text-slate-500 font-mono">{candidateId}</span>
+            <span className="text-xs text-slate-400 font-mono">{candidateId}</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -212,15 +212,15 @@ export function MoleculeViewer({ pdbUrl, candidateId, onClose }: MoleculeViewerP
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80">
               <div className="flex flex-col items-center gap-3 text-center px-4">
                 <span className="text-red-400 text-sm font-semibold">Failed to load structure</span>
-                <span className="text-xs text-slate-500 max-w-md">{error}</span>
-                <span className="text-[10px] text-slate-600 font-mono">{pdbUrl}</span>
+                <span className="text-xs text-slate-400 max-w-md">{error}</span>
+                <span className="text-[10px] text-slate-400 font-mono">{pdbUrl}</span>
               </div>
             </div>
           )}
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between px-4 py-1.5 border-t border-slate-800 bg-slate-900/90 text-[10px] text-slate-600 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-1.5 border-t border-slate-800 bg-slate-900/90 text-[10px] text-slate-400 flex-shrink-0">
           <span>Mol* Viewer &middot; Drag to rotate, Scroll to zoom, Shift+Drag to translate</span>
           <span className="font-mono">{pdbUrl.split('/').pop()}</span>
         </div>

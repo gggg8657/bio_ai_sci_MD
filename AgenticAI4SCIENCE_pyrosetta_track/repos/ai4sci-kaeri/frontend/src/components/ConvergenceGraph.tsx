@@ -59,7 +59,7 @@ export function ConvergenceGraph({ data }: ConvergenceGraphProps) {
         <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
           Convergence Graph
         </h2>
-        <p className="text-xs text-slate-500">Waiting for iteration data...</p>
+        <p className="text-xs text-slate-400">Waiting for iteration data...</p>
       </section>
     )
   }
@@ -78,7 +78,7 @@ export function ConvergenceGraph({ data }: ConvergenceGraphProps) {
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
             Convergence Graph
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Best ddG per iteration &middot; threshold &Delta; &lt; 0.5 kcal/mol
           </p>
         </div>
@@ -100,23 +100,23 @@ export function ConvergenceGraph({ data }: ConvergenceGraphProps) {
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-slate-800/60 border border-slate-700/50 rounded-lg p-2 text-center">
-          <div className="text-[10px] text-slate-500">Best ddG</div>
+          <div className="text-[10px] text-slate-400">Best ddG</div>
           <div className="text-base font-bold text-cyan-400 font-mono">{bestDdG.toFixed(1)}</div>
-          <div className="text-[10px] text-slate-600">kcal/mol</div>
+          <div className="text-[10px] text-slate-400">kcal/mol</div>
         </div>
         <div className="bg-slate-800/60 border border-slate-700/50 rounded-lg p-2 text-center">
-          <div className="text-[10px] text-slate-500">Last &Delta;ddG</div>
+          <div className="text-[10px] text-slate-400">Last &Delta;ddG</div>
           <div className={`text-base font-bold font-mono ${lastDelta < 0.5 ? 'text-green-400' : 'text-orange-400'}`}>
             {lastDelta < 100 ? lastDelta.toFixed(2) : '—'}
           </div>
-          <div className="text-[10px] text-slate-600">kcal/mol</div>
+          <div className="text-[10px] text-slate-400">kcal/mol</div>
         </div>
         <div className="bg-slate-800/60 border border-slate-700/50 rounded-lg p-2 text-center">
-          <div className="text-[10px] text-slate-500">Top Candidates</div>
+          <div className="text-[10px] text-slate-400">Top Candidates</div>
           <div className="text-base font-bold text-purple-400 font-mono">
             {data[data.length - 1]?.topCandidates ?? 0}
           </div>
-          <div className="text-[10px] text-slate-600">iter {currentIteration}</div>
+          <div className="text-[10px] text-slate-400">iter {currentIteration}</div>
         </div>
       </div>
 

@@ -68,7 +68,7 @@ function RiskDetailModal({ item, onClose }: RiskDetailModalProps) {
       <div className="relative bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-sm w-full shadow-2xl animate-slide-in">
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-slate-500 hover:text-slate-300 transition-colors"
+          className="absolute top-3 right-3 text-slate-400 hover:text-slate-300 transition-colors"
           aria-label="Close"
         >
           <X className="w-4 h-4" />
@@ -90,11 +90,11 @@ function RiskDetailModal({ item, onClose }: RiskDetailModalProps) {
 
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="bg-slate-800 rounded-lg p-2">
-            <div className="text-slate-500 text-[10px] mb-0.5">Probability</div>
+            <div className="text-slate-400 text-[10px] mb-0.5">Probability</div>
             <div className="font-semibold text-slate-200">{item.probability}</div>
           </div>
           <div className="bg-slate-800 rounded-lg p-2">
-            <div className="text-slate-500 text-[10px] mb-0.5">Impact</div>
+            <div className="text-slate-400 text-[10px] mb-0.5">Impact</div>
             <div className="font-semibold text-slate-200">{item.impact}</div>
           </div>
         </div>
@@ -154,7 +154,7 @@ export function RiskMatrix() {
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">
             Risk Matrix
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             {RISK_ITEMS.length} risk scenarios &middot; click to view details
           </p>
         </div>
@@ -169,7 +169,7 @@ export function RiskMatrix() {
               >
                 {p}
               </span>
-              <span className="text-[10px] text-slate-500">{count}</span>
+              <span className="text-[10px] text-slate-400">{count}</span>
             </div>
           ))}
         </div>
@@ -182,7 +182,7 @@ export function RiskMatrix() {
           <div className="grid grid-cols-[80px_1fr_1fr_1fr] gap-1 mb-1">
             <div />
             {PROBABILITIES.map(prob => (
-              <div key={prob} className="text-center text-[10px] font-semibold text-slate-500 py-1">
+              <div key={prob} className="text-center text-[10px] font-semibold text-slate-400 py-1">
                 {prob}
               </div>
             ))}
@@ -192,13 +192,13 @@ export function RiskMatrix() {
           <div className="flex gap-1">
             {/* Row labels */}
             <div className="flex flex-col gap-1 w-20 shrink-0">
-              <div className="text-[10px] text-slate-600 text-center mb-1">
+              <div className="text-[10px] text-slate-400 text-center mb-1">
                 Impact →<br />Prob ↓
               </div>
               {IMPACTS.map(impact => (
                 <div
                   key={impact}
-                  className="flex items-center justify-end pr-2 text-[10px] font-semibold text-slate-500"
+                  className="flex items-center justify-end pr-2 text-[10px] font-semibold text-slate-400"
                   style={{ minHeight: '80px' }}
                 >
                   {impact}
@@ -244,7 +244,7 @@ export function RiskMatrix() {
 
           {/* Legend */}
           <div className="flex gap-3 mt-3 flex-wrap items-center">
-            <Shield className="w-3 h-3 text-slate-600" />
+            <Shield className="w-3 h-3 text-slate-400" />
             {(
               [
                 { p: 'P0' as RiskPriority, label: 'Critical — immediate action' },
@@ -257,7 +257,7 @@ export function RiskMatrix() {
                 <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded border', PRIORITY_STYLES[p].badge)}>
                   {p}
                 </span>
-                <span className="text-[10px] text-slate-500">{label}</span>
+                <span className="text-[10px] text-slate-400">{label}</span>
               </div>
             ))}
           </div>
